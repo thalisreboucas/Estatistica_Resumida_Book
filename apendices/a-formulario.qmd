@@ -99,3 +99,46 @@ Todas as fórmulas do livro em um só lugar, na mesma notação. A referência e
 | Wilks | $\Lambda = \lvert\mathbf{W}\rvert/\lvert\mathbf{B}+\mathbf{W}\rvert$ |
 
 : Modelagem [@sec-regressao; @sec-mlg; @sec-multivariada; @sec-sobrevivencia] {#tbl-f-modelos}
+
+## Inferência avançada
+
+| Resultado | Fórmula |
+|---|---|
+| Posteriori | $p(\theta\mid y) \propto p(y\mid\theta)\,p(\theta)$ |
+| Beta-Binomial | Beta$(a,b)$ + $x$ em $n$ → Beta$(a+x,\ b+n-x)$ |
+| Metropolis | aceita com prob. $\min\{1,\ p(\theta^*\mid y)/p(\theta^{(t)}\mid y)\}$ |
+| $\hat R$ | $\sqrt{\left(\frac{n-1}{n}W + \frac{1}{n}B\right)/W}$ |
+| ELBO | $\mathbb{E}_q[\log p(y,\theta)] - \mathbb{E}_q[\log q(\theta)]$ |
+| ATE | $\mathbb{E}[Y(1) - Y(0)]$ |
+| IPW | $\frac{1}{n}\sum\left[\frac{T_iY_i}{\hat e_i} - \frac{(1-T_i)Y_i}{1-\hat e_i}\right]$ |
+| DiD | $(\bar Y_{T,1} - \bar Y_{T,0}) - (\bar Y_{C,1} - \bar Y_{C,0})$ |
+| IV (Wald) | $\mathrm{cov}(Z,Y)/\mathrm{cov}(Z,T)$ |
+| Modelo misto | $\mathbf{y} = \mathbf{X}\boldsymbol\beta + \mathbf{Z}\mathbf{b} + \boldsymbol\varepsilon$ |
+| ICC | $\sigma_b^2/(\sigma_b^2 + \sigma^2)$ |
+| Ridge | $(\mathbf{X}^\top\mathbf{X} + n\lambda\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y}$ |
+| Soft-threshold | $S(z,\lambda) = \mathrm{sinal}(z)(\lvert z\rvert - \lambda)_+$ |
+
+: Bayes, causalidade, mistos e alta dimensão [@sec-bayes; @sec-causal; @sec-mistos; @sec-alta-dimensao] {#tbl-f-avancada}
+
+## Aprendizado de máquina e IA
+
+| Resultado | Fórmula |
+|---|---|
+| Viés-variância | $\sigma^2 + \text{viés}^2 + \text{variância}$ |
+| Validação cruzada | $\frac{1}{k}\sum_j \mathrm{Erro}_j$ |
+| Brier / Log-loss | $\frac{1}{n}\sum(\hat p_i - y_i)^2$ / $-\frac{1}{n}\sum[y_i\log\hat p_i + (1-y_i)\log(1-\hat p_i)]$ |
+| Conformal | $\hat q = $ quantil $\lceil (n_c+1)(1-\alpha)\rceil/n_c$ dos escores |
+| Gini | $\sum_k \hat p_k(1-\hat p_k)$ |
+| Boosting | $F_m = F_{m-1} + \nu\,h_m$ |
+| Softmax | $e^{z_k}/\sum_j e^{z_j}$ |
+| Adam | $\theta_t = \theta_{t-1} - \eta\,\hat m_t/(\sqrt{\hat v_t} + \epsilon)$ |
+| Bigrama (MV) | $C(w_{t-1}, w_t)/C(w_{t-1})$ |
+| Perplexidade | $\exp\left(-\frac{1}{N}\sum\log P(w_t\mid\text{contexto})\right)$ |
+| TF-IDF | $\text{tf}(t,d)\log(N/\text{df}(t))$ |
+| PPMI | $\max(\log\frac{P(w,c)}{P(w)P(c)}, 0)$ |
+| Atenção | $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k} + \mathbf{M})\mathbf{V}$ |
+| Parâmetros de um transformer | $N \approx 12Ld^2 + Vd$ |
+| Chinchilla | $L(N,D) = E + A/N^\alpha + B/D^\beta$ |
+| Bradley-Terry | $\sigma(r(x,y_a) - r(x,y_b))$ |
+
+: Aprendizado de máquina, linguagem e transformers [@sec-ml; @sec-arvores; @sec-deep; @sec-linguagem; @sec-transformers] {#tbl-f-ml}

@@ -53,6 +53,19 @@ book:
         - parte-3/15-multivariada.qmd
         - parte-3/16-series-temporais.qmd
         - parte-3/17-sobrevivencia.qmd
+    - part: "Inferência avançada"
+      chapters:
+        - parte-4/18-bayes.qmd
+        - parte-4/19-causal.qmd
+        - parte-4/20-mistos-gam.qmd
+        - parte-4/21-alta-dimensao.qmd
+    - part: "Aprendizado de máquina e IA"
+      chapters:
+        - parte-5/22-fundamentos-ml.qmd
+        - parte-5/23-arvores-ensembles.qmd
+        - parte-5/24-deep-learning.qmd
+        - parte-5/25-linguagem.qmd
+        - parte-5/26-transformers-llm.qmd
     - references.qmd
   appendices:
     - apendices/a-formulario.qmd
@@ -79,6 +92,8 @@ execute:
 knitr:
   opts_chunk:
     dev: "ragg_png"
+    dev.args:
+      bg: "#080808"
     dpi: 160
     fig.width: 7.5
     fig.height: 4.2

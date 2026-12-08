@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://thalisreboucas.com.br/index.html</loc>
-    <lastmod>2026-12-08T13:48:20.964Z</lastmod>
+    <lastmod>2026-12-08T14:03:30.697Z</lastmod>
   </url>
   <url>
     <loc>https://thalisreboucas.com.br/parte-1/01-introducao.html</loc>
@@ -73,19 +73,55 @@
     <lastmod>2026-12-08T13:45:29.455Z</lastmod>
   </url>
   <url>
+    <loc>https://thalisreboucas.com.br/parte-4/18-bayes.html</loc>
+    <lastmod>2026-12-08T13:54:28.196Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-4/19-causal.html</loc>
+    <lastmod>2026-12-08T13:55:15.177Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-4/20-mistos-gam.html</loc>
+    <lastmod>2026-12-08T13:55:44.340Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-4/21-alta-dimensao.html</loc>
+    <lastmod>2026-12-08T14:00:25.792Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-5/22-fundamentos-ml.html</loc>
+    <lastmod>2026-12-08T13:57:01.680Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-5/23-arvores-ensembles.html</loc>
+    <lastmod>2026-12-08T13:57:46.702Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-5/24-deep-learning.html</loc>
+    <lastmod>2026-12-08T13:58:46.177Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-5/25-linguagem.html</loc>
+    <lastmod>2026-12-08T14:06:55.302Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-5/26-transformers-llm.html</loc>
+    <lastmod>2026-12-08T14:02:54.832Z</lastmod>
+  </url>
+  <url>
     <loc>https://thalisreboucas.com.br/references.html</loc>
     <lastmod>2026-12-08T13:47:17.102Z</lastmod>
   </url>
   <url>
     <loc>https://thalisreboucas.com.br/apendices/a-formulario.html</loc>
-    <lastmod>2026-12-08T13:45:52.146Z</lastmod>
+    <lastmod>2026-12-08T14:03:30.709Z</lastmod>
   </url>
   <url>
     <loc>https://thalisreboucas.com.br/apendices/b-qual-teste.html</loc>
-    <lastmod>2026-12-08T13:46:06.334Z</lastmod>
+    <lastmod>2026-12-08T14:03:30.709Z</lastmod>
   </url>
   <url>
     <loc>https://thalisreboucas.com.br/apendices/c-respostas.html</loc>
-    <lastmod>2026-12-08T13:48:08.126Z</lastmod>
+    <lastmod>2026-12-08T14:04:30.243Z</lastmod>
   </url>
 </urlset>

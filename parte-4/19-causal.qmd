@@ -1,0 +1,201 @@
+# Inferência causal {#sec-causal}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Prever é perguntar o que vai acontecer. **Inferir causa é perguntar o que aconteceria se fizéssemos diferente.**
+:::
+
+## Resultados potenciais
+
+No modelo de Neyman-Rubin, cada unidade $i$ tem dois resultados potenciais: $Y_i(1)$ se tratada e $Y_i(0)$ se não tratada. O efeito causal individual é $Y_i(1) - Y_i(0)$, mas só um dos dois é observado. Esse é o **problema fundamental da inferência causal**. O que se estima são médias:
+
+$$
+\text{ATE} = \mathbb{E}[Y(1) - Y(0)], \qquad \text{ATT} = \mathbb{E}[Y(1) - Y(0) \mid T = 1].
+$$ {#eq-ate}
+
+A diferença ingênua entre tratados e não tratados se decompõe em efeito mais viés de seleção:
+
+$$
+\mathbb{E}[Y\mid T=1] - \mathbb{E}[Y\mid T=0] = \underbrace{\text{ATT}}_{\text{efeito}} + \underbrace{\mathbb{E}[Y(0)\mid T=1] - \mathbb{E}[Y(0)\mid T=0]}_{\text{viés de seleção}}.
+$$
+
+A aleatorização zera o viés de seleção. Sem ela, o efeito só é identificado sob hipóteses:
+
+1. **Ignorabilidade condicional**: $\{Y(0), Y(1)\} \perp T \mid X$. Dado $X$, o tratamento é "como se aleatório". Não é testável.
+2. **Positividade**: $0 < P(T = 1 \mid X) < 1$ para todo $X$. Toda combinação de covariáveis tem tratados e controles.
+3. **SUTVA**: o tratamento de uma unidade não afeta as outras, e há uma só versão do tratamento.
+
+## Grafos causais (DAGs)
+
+Um grafo acíclico direcionado codifica hipóteses causais: uma seta $A \to B$ diz que $A$ afeta $B$ diretamente. Três estruturas decidem o que controlar:
+
+| Estrutura | Forma | Controlar $Z$? |
+|---|---|---|
+| **Confundidor** | $T \leftarrow Z \rightarrow Y$ | **Sim**: fecha o caminho espúrio |
+| **Mediador** | $T \rightarrow Z \rightarrow Y$ | **Não**, se o interesse é o efeito total |
+| **Colisor** | $T \rightarrow Z \leftarrow Y$ | **Nunca**: controlar abre um caminho espúrio |
+
+: As três estruturas elementares {#tbl-dag}
+
+O **critério de porta dos fundos** (*back-door*, Pearl) diz que um conjunto $X$ identifica o efeito de $T$ em $Y$ se nenhum elemento de $X$ descende de $T$ e se $X$ bloqueia todo caminho entre $T$ e $Y$ que começa com uma seta entrando em $T$.
+
+```{r}
+#| label: colisor
+# Viés de colisor: talento e beleza independentes; só quem tem um ou outro vira ator
+n <- 5000
+talento <- rnorm(n); beleza <- rnorm(n)
+ator <- (talento + beleza + rnorm(n, sd = 0.5)) > 1.5
+c(populacao = cor(talento, beleza), so_atores = cor(talento[ator], beleza[ator]))
+```
+
+Entre atores, talento e beleza parecem negativamente associados, embora sejam independentes na população. Selecionar a amostra por um colisor cria a associação.
+
+## Simulação de referência
+
+Usaremos um cenário em que o efeito verdadeiro é conhecido. Clientes mais engajados recebem mais um programa de fidelidade **e** gastam mais por conta própria.
+
+```{r}
+#| label: dados-causal
+n <- 4000
+engaj <- rnorm(n); renda <- rnorm(n)
+ps_real <- plogis(-0.3 + 1.2 * engaj + 0.5 * renda)
+trat <- rbinom(n, 1, ps_real)
+Y <- 100 + 15 * trat + 25 * engaj + 10 * renda + rnorm(n, sd = 20)   # efeito verdadeiro = 15
+dc <- data.frame(Y, T = trat, engaj, renda)
+c(ingenuo = mean(Y[trat == 1]) - mean(Y[trat == 0]),
+  regressao = unname(coef(lm(Y ~ T + engaj + renda, data = dc))["T"]))
+```
+
+A comparação ingênua quase dobra o efeito. Ajustar pelos confundidores recupera o valor verdadeiro, desde que o modelo de $Y$ esteja certo.
+
+## Escore de propensão
+
+O **escore de propensão** $e(X) = P(T = 1 \mid X)$ resume as covariáveis em um número: se a ignorabilidade vale dado $X$, vale dado $e(X)$ (Rosenbaum e Rubin, 1983).
+
+### Ponderação pelo inverso da probabilidade (IPW)
+
+$$
+\widehat{\text{ATE}}_{IPW} = \frac{1}{n}\sum_{i=1}^n\left[\frac{T_iY_i}{\hat{e}(X_i)} - \frac{(1-T_i)Y_i}{1-\hat{e}(X_i)}\right].
+$$ {#eq-ipw}
+
+A versão normalizada (Hájek) divide cada soma pela soma dos pesos e é mais estável.
+
+### Duplamente robusto (AIPW)
+
+Combina um modelo para o desfecho, $\hat{\mu}_t(X)$, com o escore de propensão:
+
+$$
+\widehat{\text{ATE}}_{AIPW} = \frac{1}{n}\sum_{i=1}^n\left[\hat{\mu}_1(X_i) - \hat{\mu}_0(X_i) + \frac{T_i(Y_i - \hat{\mu}_1(X_i))}{\hat{e}(X_i)} - \frac{(1-T_i)(Y_i - \hat{\mu}_0(X_i))}{1 - \hat{e}(X_i)}\right].
+$$ {#eq-aipw}
+
+É consistente se **um dos dois** modelos estiver correto. Com modelos flexíveis de machine learning e validação cruzada para estimar $\hat\mu$ e $\hat e$, vira o **Double/Debiased Machine Learning** (Chernozhukov et al., 2018).
+
+```{r}
+#| label: ipw-aipw
+ps <- fitted(glm(T ~ engaj + renda, data = dc, family = binomial))
+w <- ifelse(dc$T == 1, 1 / ps, 1 / (1 - ps))
+ipw_hajek <- weighted.mean(dc$Y[dc$T == 1], w[dc$T == 1]) - weighted.mean(dc$Y[dc$T == 0], w[dc$T == 0])
+
+m1 <- lm(Y ~ engaj + renda, data = subset(dc, T == 1))
+m0 <- lm(Y ~ engaj + renda, data = subset(dc, T == 0))
+mu1 <- predict(m1, dc); mu0 <- predict(m0, dc)
+aipw <- mean(mu1 - mu0 + dc$T * (dc$Y - mu1) / ps - (1 - dc$T) * (dc$Y - mu0) / (1 - ps))
+c(IPW = ipw_hajek, AIPW = aipw)
+```
+
+### Diagnóstico: sobreposição e balanceamento
+
+- **Sobreposição**: as distribuições de $\hat{e}(X)$ em tratados e controles precisam se sobrepor. Pesos extremos (escores perto de 0 ou 1) inflam a variância; apare ou trunque.
+- **Balanceamento**: depois da ponderação, a **diferença média padronizada** de cada covariável, $\text{SMD} = (\bar{x}_1 - \bar{x}_0)/\sqrt{(s_1^2 + s_0^2)/2}$, deve ficar abaixo de 0,1.
+
+```{r}
+#| label: fig-love
+#| fig-cap: "Gráfico de Love: diferença média padronizada antes e depois da ponderação"
+smd <- function(x, t, w = rep(1, length(x))) {
+  m1 <- weighted.mean(x[t == 1], w[t == 1]); m0 <- weighted.mean(x[t == 0], w[t == 0])
+  (m1 - m0) / sqrt((var(x[t == 1]) + var(x[t == 0])) / 2)
+}
+bal <- data.frame(var = rep(c("engajamento", "renda"), 2),
+                  momento = rep(c("antes", "depois (IPW)"), each = 2),
+                  smd = c(smd(dc$engaj, dc$T), smd(dc$renda, dc$T),
+                          smd(dc$engaj, dc$T, w), smd(dc$renda, dc$T, w)))
+ggplot(bal, aes(abs(smd), var, colour = momento)) +
+  geom_vline(xintercept = 0.1, linetype = 2) +
+  geom_point(size = 4) +
+  scale_colour_manual(values = c(antes = thr$cinza_esc, `depois (IPW)` = thr$branco), name = NULL) +
+  labs(title = "Balanceado depois da ponderação.", x = "|SMD|", y = NULL)
+```
+
+## Diferenças em diferenças
+
+Quando há um grupo tratado e um controle, observados antes e depois de uma intervenção:
+
+$$
+\widehat{\text{DiD}} = (\bar{Y}_{T,\text{depois}} - \bar{Y}_{T,\text{antes}}) - (\bar{Y}_{C,\text{depois}} - \bar{Y}_{C,\text{antes}}).
+$$ {#eq-did}
+
+Equivale ao coeficiente da interação em $Y = \beta_0 + \beta_1\,\text{tratado} + \beta_2\,\text{depois} + \beta_3\,(\text{tratado}\times\text{depois}) + \varepsilon$. A hipótese central é a de **tendências paralelas**: sem o tratamento, os dois grupos teriam evoluído igual. Verifique com um **estudo de eventos** nos períodos anteriores.
+
+```{r}
+#| label: did
+lojas <- expand.grid(loja = 1:200, mes = 1:12)
+lojas$tratada <- as.integer(lojas$loja <= 100)
+lojas$depois <- as.integer(lojas$mes >= 7)
+efeito_loja <- rnorm(200, 0, 8)
+lojas$vendas <- 50 + 5 * lojas$tratada + 0.8 * lojas$mes + 6 * lojas$tratada * lojas$depois +
+  efeito_loja[lojas$loja] + rnorm(nrow(lojas), 0, 4)   # efeito verdadeiro = 6
+coef(summary(lm(vendas ~ tratada * depois, data = lojas)))["tratada:depois", ]
+```
+
+Erros padrão em DiD devem ser **agrupados por unidade** (*cluster-robust*), porque as observações da mesma loja são correlacionadas. Com adoção escalonada (cada unidade tratada em um momento diferente), o estimador de efeitos fixos duplos (TWFE) é viesado; use os estimadores de Callaway e Sant'Anna ou de Sun e Abraham.
+
+## Variáveis instrumentais
+
+Quando há confundidores não observados, um **instrumento** $Z$ resolve se:
+
+1. **Relevância**: $Z$ afeta $T$ (testável: estatística F do primeiro estágio > 10).
+2. **Exclusão**: $Z$ afeta $Y$ só através de $T$ (não testável).
+3. **Independência**: $Z$ não compartilha causas com $Y$.
+
+O estimador de **mínimos quadrados em dois estágios** (2SLS) regride $T$ em $Z$, depois $Y$ nos valores previstos $\hat{T}$. Com um instrumento e um tratamento, $\hat{\beta}_{IV} = \mathrm{cov}(Z, Y)/\mathrm{cov}(Z, T)$.
+
+```{r}
+#| label: iv
+n <- 5000
+U <- rnorm(n)                                 # confundidor não observado
+Z <- rbinom(n, 1, 0.5)                        # ex.: sorteio de convite
+Tt <- 0.8 * Z + 0.9 * U + rnorm(n)
+Yv <- 2 * Tt + 3 * U + rnorm(n)               # efeito verdadeiro = 2
+primeiro <- lm(Tt ~ Z)
+c(MQO_viesado = unname(coef(lm(Yv ~ Tt))[2]),
+  IV = cov(Z, Yv) / cov(Z, Tt),
+  F_primeiro_estagio = unname(summary(primeiro)$fstatistic[1]))
+```
+
+Os erros padrão do 2SLS feito "à mão" em dois `lm` estão errados; use `ivreg` (pacote `AER` ou `ivreg`).
+
+## Outros desenhos
+
+- **Regressão descontínua**: o tratamento muda em um limiar de uma variável contínua (nota de corte, idade). Compara unidades logo acima e logo abaixo.
+- **Controle sintético**: uma unidade tratada (um estado, um país) comparada com uma combinação ponderada de unidades de controle que reproduz sua trajetória pré-tratamento.
+- **Descoberta causal**: algoritmos como PC, FCI e LiNGAM tentam inferir o DAG a partir dos dados, sob hipóteses fortes.
+
+## Análise de sensibilidade
+
+Toda conclusão observacional depende de "não há confundidor omitido". Quantifique o quanto um confundidor oculto precisaria ser forte para anular o efeito: os limites de **Rosenbaum** ou o **valor E** (VanderWeele e Ding, 2017), que para uma razão de riscos $RR$ é
+
+$$
+E = RR + \sqrt{RR\,(RR - 1)}.
+$$
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Desenhe o DAG do exemplo do programa de fidelidade. Quais variáveis formam um conjunto de ajuste válido?
+2. Ajuste a regressão do exemplo controlando também por uma variável `gasto_pos = Y + rnorm(n)`. O que acontece com o efeito estimado? Por quê?
+3. Retire `renda` do modelo de propensão e recalcule IPW e AIPW. Qual é mais afetado?
+4. No exemplo de IV, reduza o coeficiente de $Z$ em $T$ para 0,05. O que acontece com a estatística F e com a estimativa?
+5. Calcule o valor E para uma razão de riscos observada de 1,8 e interprete.

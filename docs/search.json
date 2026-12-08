@@ -14,7 +14,7 @@
     "href": "index.html#para-quem-é",
     "title": "Estatística Resumida.",
     "section": "Para quem é",
-    "text": "Para quem é\nPara quem já tem dados e precisa confiar neles: estudantes de graduação em estatística, ciência de dados e engenharia, e profissionais que tomam decisão com número. Matemática do ensino médio basta para a Parte I. A Parte III supõe álgebra matricial básica.",
+    "text": "Para quem é\nPara quem já tem dados e precisa confiar neles: estudantes de graduação e pós-graduação em estatística, ciência de dados e engenharia, e profissionais que tomam decisão com número. Matemática do ensino médio basta para a Parte I. As Partes III a V supõem álgebra matricial e cálculo de várias variáveis.",
     "crumbs": [
       "Prefácio"
     ]
@@ -24,7 +24,7 @@
     "href": "index.html#como-ler",
     "title": "Estatística Resumida.",
     "section": "Como ler",
-    "text": "Como ler\n\nTrês partes\n\n\nFundamentos (capítulos 1 a 4). Tipos de dados, probabilidade, estatística descritiva e visualização.\nInferência (capítulos 5 a 12). Da amostra para a população: estimação, testes paramétricos e não paramétricos, dados categóricos, correlação, ANOVA e poder.\nModelagem (capítulos 13 a 17). Regressão linear, modelos lineares generalizados, métodos multivariados, séries temporais e análise de sobrevivência.\n\nOs apêndices trazem o formulário completo, um guia para escolher o teste certo e as respostas dos exercícios.",
+    "text": "Como ler\n\nCinco partes\n\n\nFundamentos (capítulos 1 a 4). Tipos de dados, probabilidade, estatística descritiva e visualização.\nInferência (capítulos 5 a 12). Da amostra para a população: estimação, testes paramétricos e não paramétricos, dados categóricos, correlação, ANOVA e poder.\nModelagem (capítulos 13 a 17). Regressão linear, modelos lineares generalizados, métodos multivariados, séries temporais e análise de sobrevivência.\nInferência avançada (capítulos 18 a 21). Bayes e MCMC, inferência causal, modelos mistos e GAM, alta dimensão e regularização. Nível de mestrado.\nAprendizado de máquina e IA (capítulos 22 a 26). Validação, calibração e predição conformal; árvores, florestas, boosting e SVM; deep learning; tokens, n-gramas e embeddings; transformers e LLMs.\n\nOs apêndices trazem o formulário completo, um guia para escolher o teste certo e as respostas dos exercícios.",
     "crumbs": [
       "Prefácio"
     ]
@@ -34,7 +34,7 @@
     "href": "index.html#convenções",
     "title": "Estatística Resumida.",
     "section": "Convenções",
-    "text": "Convenções\n\n\n\nSímbolo\nSignificado\n\n\n\n\n\\mu,\\ \\sigma^2\nmédia e variância populacionais\n\n\n\\bar{x},\\ s^2\nmédia e variância amostrais\n\n\nn\ntamanho da amostra\n\n\n\\alpha\nnível de significância\n\n\nH_0,\\ H_1\nhipótese nula e alternativa\n\n\n\\hat{\\theta}\nestimador do parâmetro \\theta\n\n\n\\mathbb{E}[X],\\ \\mathrm{Var}(X)\nesperança e variância de X\n\n\n\nTodo código usa R 4.x com os pacotes ggplot2, dplyr, MASS, cluster, survival, boot e patchwork. A semente fixa (set.seed(2026)) garante os mesmos números deste texto.\ninstall.packages(c(\"ggplot2\", \"dplyr\", \"MASS\", \"cluster\", \"survival\", \"boot\", \"patchwork\"))",
+    "text": "Convenções\n\n\n\nSímbolo\nSignificado\n\n\n\n\n\\mu,\\ \\sigma^2\nmédia e variância populacionais\n\n\n\\bar{x},\\ s^2\nmédia e variância amostrais\n\n\nn\ntamanho da amostra\n\n\n\\alpha\nnível de significância\n\n\nH_0,\\ H_1\nhipótese nula e alternativa\n\n\n\\hat{\\theta}\nestimador do parâmetro \\theta\n\n\n\\mathbb{E}[X],\\ \\mathrm{Var}(X)\nesperança e variância de X\n\n\n\nTodo código usa R 4.x. Redes neurais, atenção, tokenizador BPE e n-gramas são escritos do zero em R base, para que cada passo fique visível. Os demais métodos usam os pacotes abaixo. A semente fixa (set.seed(2026)) garante os mesmos números deste texto.\ninstall.packages(c(\"ggplot2\", \"dplyr\", \"tidyr\", \"MASS\", \"cluster\", \"survival\", \"boot\", \"patchwork\",\n                   \"lme4\", \"mgcv\", \"glmnet\", \"rpart\", \"randomForest\", \"e1071\"))",
     "crumbs": [
       "Prefácio"
     ]
@@ -44,7 +44,7 @@
     "href": "index.html#o-que-mudou-na-2ª-edição",
     "title": "Estatística Resumida.",
     "section": "O que mudou na 2ª edição",
-    "text": "O que mudou na 2ª edição\n\nNova identidade visual e nova estrutura em três partes.\nSete capítulos novos: probabilidade, estimação, testes paramétricos, poder, MLG, séries temporais e sobrevivência.\nFórmulas revisadas. As de McNemar, qui-quadrado, variância amostral e Bonferroni estavam incorretas na 1ª edição.\nTodos os métodos com código reproduzível e exercícios.",
+    "text": "O que mudou na 2ª edição\n\nNova identidade visual e nova estrutura em cinco partes.\nDezesseis capítulos novos: probabilidade, estimação, testes paramétricos, poder, MLG, séries temporais, sobrevivência, Bayes, causalidade, modelos mistos, alta dimensão, fundamentos de ML, árvores e ensembles, deep learning, linguagem e transformers.\nFórmulas revisadas. As de McNemar, qui-quadrado, variância amostral e Bonferroni estavam incorretas na 1ª edição.\nTodos os métodos com código reproduzível e exercícios.",
     "crumbs": [
       "Prefácio"
     ]
@@ -1534,6 +1534,787 @@
     ]
   },
   {
+    "objectID": "parte-4/18-bayes.html",
+    "href": "parte-4/18-bayes.html",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "",
+    "text": "18.1 Teorema de Bayes para parâmetros\nDado um modelo p(y \\mid \\theta) e uma distribuição a priori p(\\theta), a distribuição a posteriori é\np(\\theta \\mid y) = \\frac{p(y \\mid \\theta)\\,p(\\theta)}{p(y)} \\;\\propto\\; \\underbrace{p(y \\mid \\theta)}_{\\text{verossimilhança}}\\;\\underbrace{p(\\theta)}_{\\text{priori}},\n\\qquad p(y) = \\int p(y\\mid\\theta)\\,p(\\theta)\\,d\\theta.\n\\tag{18.1}\nToda a inferência sai da posteriori:",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#teorema-de-bayes-para-parâmetros",
+    "href": "parte-4/18-bayes.html#teorema-de-bayes-para-parâmetros",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "",
+    "text": "Estimativa pontual: média, mediana ou moda a posteriori.\nIntervalo de credibilidade de 95%: região com 95% de probabilidade a posteriori. Ao contrário do intervalo de confiança, ele permite dizer “há 95% de probabilidade de \\theta estar aqui”, dado o modelo e a priori.\nDistribuição preditiva a posteriori: p(\\tilde{y}\\mid y) = \\int p(\\tilde{y}\\mid\\theta)\\,p(\\theta\\mid y)\\,d\\theta.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#conjugação",
+    "href": "parte-4/18-bayes.html#conjugação",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.2 Conjugação",
+    "text": "18.2 Conjugação\nQuando priori e posteriori pertencem à mesma família, a atualização tem forma fechada.\n\n\n\nTabela 18.1: Famílias conjugadas\n\n\n\n\n\n\n\n\n\n\nVerossimilhança\nPriori\nPosteriori\n\n\n\n\nBinomial(n, p), x sucessos\nBeta(a, b)\nBeta(a + x,\\ b + n - x)\n\n\nPoisson(\\lambda), soma \\sum y_i\nGama(a, b)\nGama(a + \\sum y_i,\\ b + n)\n\n\nNormal(\\mu, \\sigma^2), \\sigma^2 conhecido\nNormal(\\mu_0, \\tau_0^2)\nNormal(\\mu_n, \\tau_n^2), com \\frac{1}{\\tau_n^2} = \\frac{1}{\\tau_0^2} + \\frac{n}{\\sigma^2} e \\mu_n = \\tau_n^2\\left(\\frac{\\mu_0}{\\tau_0^2} + \\frac{n\\bar{y}}{\\sigma^2}\\right)\n\n\n\n\n\n\nA média a posteriori é uma média ponderada entre a priori e os dados, com pesos dados pelas precisões. Com muitos dados, a verossimilhança domina e a priori perde importância.\n\n# A: 182/4100, B: 231/4050, priori Beta(1, 1)\na &lt;- c(A = 1 + 182, B = 1 + 231); b &lt;- c(A = 1 + 4100 - 182, B = 1 + 4050 - 231)\np &lt;- seq(0.03, 0.07, length.out = 500)\ndens &lt;- bind_rows(lapply(names(a), \\(v) data.frame(p, d = dbeta(p, a[v], b[v]), versao = v)))\nggplot(dens, aes(p, d, colour = versao)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(A = thr$cinza, B = thr$branco), name = NULL) +\n  scale_x_continuous(labels = scales::percent) +\n  labs(title = \"B converte mais, com alta probabilidade.\", x = \"taxa de conversão\", y = \"densidade a posteriori\")\n\n# P(pB &gt; pA) por simulação da posteriori\npA &lt;- rbeta(1e5, a[\"A\"], b[\"A\"]); pB &lt;- rbeta(1e5, a[\"B\"], b[\"B\"])\nc(P_B_maior = mean(pB &gt; pA), lift_mediano = median(pB / pA - 1))\n#&gt;    P_B_maior lift_mediano \n#&gt;      0,99529      0,28382\nquantile(pB - pA, c(0.025, 0.975))   # intervalo de credibilidade da diferença\n#&gt;      2,5%     97,5% \n#&gt; 0,0030777 0,0221707\n\n\n\n\n\n\n\nFigura 18.1: Teste A/B bayesiano: posteriori da conversão de cada versão\n\n\n\n\n\nA resposta é direta: a probabilidade de B ser melhor que A é de 99,5%. É a pergunta que o gestor faz e que o valor-p não responde.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#escolha-da-priori",
+    "href": "parte-4/18-bayes.html#escolha-da-priori",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.3 Escolha da priori",
+    "text": "18.3 Escolha da priori\n\nNão informativa ou vaga: Beta(1,1), Normal com variância grande. Deixa os dados falarem.\nFracamente informativa: exclui valores absurdos sem impor muito (por exemplo, N(0, 2{,}5^2) para coeficientes de uma logística com preditores padronizados). É a recomendação atual.\nInformativa: vem de estudos anteriores ou de especialistas.\n\nFaça sempre uma análise de sensibilidade à priori e uma verificação preditiva a priori: simule dados só da priori e veja se são plausíveis.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#mcmc",
+    "href": "parte-4/18-bayes.html#mcmc",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.4 MCMC",
+    "text": "18.4 MCMC\nFora dos casos conjugados, p(y) não tem forma fechada. Os métodos de Monte Carlo via Cadeias de Markov (MCMC) geram uma sequência \\theta^{(1)}, \\theta^{(2)}, \\dots cuja distribuição estacionária é a posteriori, usando apenas p(y\\mid\\theta)\\,p(\\theta), sem a constante.\n\nMetropolis-Hastings\n\nParta de \\theta^{(0)}.\nProponha \\theta^* \\sim q(\\theta^* \\mid \\theta^{(t)}), por exemplo N(\\theta^{(t)}, s^2).\nCalcule a razão de aceitação\n\n\nr = \\frac{p(y\\mid\\theta^*)\\,p(\\theta^*)\\,q(\\theta^{(t)}\\mid\\theta^*)}{p(y\\mid\\theta^{(t)})\\,p(\\theta^{(t)})\\,q(\\theta^*\\mid\\theta^{(t)})}.\n\\tag{18.2}\n\nAceite \\theta^{(t+1)} = \\theta^* com probabilidade \\min(1, r); caso contrário, \\theta^{(t+1)} = \\theta^{(t)}.\n\nCom proposta simétrica, os termos q se cancelam (Metropolis original). A taxa de aceitação ideal fica entre 20% e 45%.\nExemplo: regressão logística bayesiana com priori N(0, 2{,}5^2) nos coeficientes, escrita do zero.\n\nX &lt;- cbind(1, scale(mtcars$wt)); y &lt;- mtcars$am\nlog_post &lt;- function(beta) {\n  eta &lt;- X %*% beta\n  sum(y * eta - log1p(exp(eta))) + sum(dnorm(beta, 0, 2.5, log = TRUE))\n}\nmetropolis &lt;- function(n_iter, inicio, s = 0.6) {\n  cadeia &lt;- matrix(NA, n_iter, length(inicio)); atual &lt;- inicio; lp &lt;- log_post(atual); aceitos &lt;- 0\n  for (t in seq_len(n_iter)) {\n    prop &lt;- atual + rnorm(length(atual), 0, s)\n    lp_prop &lt;- log_post(prop)\n    if (log(runif(1)) &lt; lp_prop - lp) { atual &lt;- prop; lp &lt;- lp_prop; aceitos &lt;- aceitos + 1 }\n    cadeia[t, ] &lt;- atual\n  }\n  attr(cadeia, \"aceitacao\") &lt;- aceitos / n_iter\n  cadeia\n}\ncadeias &lt;- lapply(list(c(-3, -3), c(3, 3), c(-3, 3), c(3, -3)), \\(i) metropolis(6000, i))\nsapply(cadeias, attr, \"aceitacao\")\n#&gt; [1] 0,59917 0,60933 0,60567 0,61467\n\n\n\nDiagnóstico de convergência\n\nTraço das cadeias: várias cadeias de pontos iniciais dispersos devem se misturar.\n\\hat{R} de Gelman-Rubin: compara a variância entre cadeias (B) com a variância dentro delas (W). Com m cadeias de tamanho n,\n\n\n\\hat{R} = \\sqrt{\\frac{\\frac{n-1}{n}W + \\frac{1}{n}B}{W}}.\n\\tag{18.3}\nExija \\hat{R} &lt; 1{,}01. - Tamanho efetivo da amostra (ESS): quantas amostras independentes a cadeia autocorrelacionada equivale. Exija ESS &gt; 400.\n\naquecimento &lt;- 1:1000\npos &lt;- lapply(cadeias, \\(c) c[-aquecimento, , drop = FALSE])\nrhat &lt;- function(lista, j) {\n  m &lt;- sapply(lista, \\(c) c[, j]); n &lt;- nrow(m)\n  W &lt;- mean(apply(m, 2, var)); B &lt;- n * var(colMeans(m))\n  sqrt(((n - 1) / n * W + B / n) / W)\n}\ness &lt;- function(x) {                       # ESS por autocorrelação até o 1º valor negativo\n  r &lt;- acf(x, lag.max = 500, plot = FALSE)$acf[-1]\n  k &lt;- which(r &lt; 0)[1]; if (is.na(k)) k &lt;- length(r) + 1\n  length(x) / (1 + 2 * sum(r[seq_len(k - 1)]))\n}\ntodas &lt;- do.call(rbind, pos)\ndata.frame(parametro = c(\"intercepto\", \"peso (padronizado)\"),\n           media = colMeans(todas),\n           li = apply(todas, 2, quantile, 0.025), ls = apply(todas, 2, quantile, 0.975),\n           Rhat = sapply(1:2, \\(j) rhat(pos, j)),\n           ESS = sapply(1:2, \\(j) sum(sapply(pos, \\(c) ess(c[, j])))))\n#&gt;            parametro    media      li       ls   Rhat     ESS\n#&gt; 1         intercepto -0,82644 -1,9598  0,18248 1,0006 2369,12\n#&gt; 2 peso (padronizado) -3,50266 -5,7537 -1,67125 1,0015  929,57\n\n\nbind_rows(lapply(seq_along(cadeias), \\(i)\n  data.frame(iter = 1:6000, valor = cadeias[[i]][, 2], cadeia = factor(i)))) |&gt;\n  ggplot(aes(iter, valor, colour = cadeia)) +\n  annotate(\"rect\", xmin = 0, xmax = 1000, ymin = -Inf, ymax = Inf, fill = \"#141414\") +\n  geom_line(linewidth = 0.25, alpha = 0.9) +\n  scale_colour_manual(values = thr_cinzas[1:4], guide = \"none\") +\n  labs(title = \"Quatro cadeias, uma distribuição.\",\n       subtitle = \"Faixa escura: aquecimento descartado\", x = \"iteração\", y = \"β peso\")\n\n\n\n\n\n\n\nFigura 18.2: Traço das quatro cadeias para o coeficiente do peso\n\n\n\n\n\n\n\nGibbs e Hamiltonian Monte Carlo\n\nGibbs: amostra cada parâmetro de sua distribuição condicional completa, p(\\theta_j \\mid \\theta_{-j}, y). Natural em modelos hierárquicos conjugados.\nHMC / NUTS: usa o gradiente da log-posteriori para propor saltos longos, simulando uma partícula em movimento. Mistura muito melhor em alta dimensão. É o algoritmo do Stan (rstan, brms, cmdstanr). Transições divergentes indicam geometria difícil; a correção usual é a parametrização não centrada dos efeitos hierárquicos.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#modelos-hierárquicos",
+    "href": "parte-4/18-bayes.html#modelos-hierárquicos",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.5 Modelos hierárquicos",
+    "text": "18.5 Modelos hierárquicos\nQuando há grupos (lojas, escolas, hospitais), o modelo hierárquico deixa os parâmetros de cada grupo virem de uma distribuição comum:\n\ny_{ij} \\sim N(\\theta_j, \\sigma^2), \\qquad \\theta_j \\sim N(\\mu, \\tau^2).\n\nA estimativa de cada grupo encolhe em direção à média geral, mais forte quanto menos dados o grupo tem. É o meio-termo entre um modelo único para todos (pooling completo) e um modelo separado por grupo (nenhum pooling). O Capítulo 20 trata a versão frequentista.\n\nn_j &lt;- c(15, 40, 22, 300, 8, 120, 55, 900, 30, 12, 260, 70)\nx_j &lt;- rbinom(12, n_j, rbeta(12, 20, 180))\n# Estimação empírica de Bayes da priori Beta pelo método dos momentos\np_cru &lt;- x_j / n_j; m &lt;- weighted.mean(p_cru, n_j); v &lt;- var(p_cru)\ns &lt;- max(m * (1 - m) / v - 1, 1); a0 &lt;- m * s; b0 &lt;- (1 - m) * s\np_hier &lt;- (a0 + x_j) / (a0 + b0 + n_j)\ndata.frame(loja = factor(1:12), n = n_j, cru = p_cru, hier = p_hier) |&gt;\n  ggplot(aes(y = reorder(loja, n))) +\n  geom_vline(xintercept = m, linetype = 2) +\n  geom_segment(aes(x = cru, xend = hier, yend = reorder(loja, n)), colour = thr$cinza_esc,\n               arrow = arrow(length = unit(0.12, \"cm\"))) +\n  geom_point(aes(x = cru), colour = thr$cinza) +\n  geom_point(aes(x = hier, size = n), colour = thr$branco) +\n  scale_size(range = c(1.5, 4), guide = \"none\") +\n  scale_x_continuous(labels = scales::percent) +\n  labs(title = \"Lojas pequenas encolhem mais.\", subtitle = \"Cinza: taxa crua · branco: estimativa hierárquica (tamanho = n)\",\n       x = \"taxa de conversão\", y = \"loja (ordenada por n)\")\n\n\n\n\n\n\n\nFigura 18.3: Encolhimento: taxas de conversão de 12 lojas, cruas e hierárquicas (Beta-Binomial empírico)",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#comparação-de-modelos",
+    "href": "parte-4/18-bayes.html#comparação-de-modelos",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.6 Comparação de modelos",
+    "text": "18.6 Comparação de modelos\n\nFator de Bayes: razão das verossimilhanças marginais p(y\\mid M_1)/p(y\\mid M_2). Sensível à priori.\nWAIC e LOO-CV (validação cruzada aproximada por Pareto-smoothed importance sampling, pacote loo): estimam a capacidade preditiva fora da amostra. São os critérios recomendados hoje.\nVerificação preditiva a posteriori (PPC): simule dados da preditiva a posteriori e compare com os observados. Discrepâncias sistemáticas indicam modelo mal especificado.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#inferência-variacional",
+    "href": "parte-4/18-bayes.html#inferência-variacional",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "18.7 Inferência variacional",
+    "text": "18.7 Inferência variacional\nPara modelos e bases enormes, troca-se a amostragem por otimização: escolhe-se uma família simples q_\\phi(\\theta) e minimiza-se \\mathrm{KL}(q_\\phi \\,\\|\\, p(\\theta\\mid y)), o que equivale a maximizar o ELBO:\n\n\\mathrm{ELBO}(\\phi) = \\mathbb{E}_{q_\\phi}[\\log p(y, \\theta)] - \\mathbb{E}_{q_\\phi}[\\log q_\\phi(\\theta)] \\le \\log p(y).\n\\tag{18.4}\nÉ rápido, mas tende a subestimar a variância a posteriori. O mesmo ELBO é a função objetivo dos autoencoders variacionais do Capítulo 24.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/18-bayes.html#exercícios",
+    "href": "parte-4/18-bayes.html#exercícios",
+    "title": "18  Inferência bayesiana e MCMC",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nCom priori Beta(2, 2), um produto teve 7 devoluções em 120 vendas. Calcule a média a posteriori e o intervalo de credibilidade de 95% para a taxa de devolução.\nRode o Metropolis com s = 0{,}05 e s = 5. O que acontece com a taxa de aceitação, com o traço e com o ESS?\nMostre que, na conjugação Normal-Normal, \\mu_n \\to \\bar{y} quando n \\to \\infty.\nPor que um intervalo de credibilidade e um de confiança podem coincidir numericamente e ainda assim ter interpretações diferentes?",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>Inferência bayesiana e MCMC</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html",
+    "href": "parte-4/19-causal.html",
+    "title": "19  Inferência causal",
+    "section": "",
+    "text": "19.1 Resultados potenciais\nNo modelo de Neyman-Rubin, cada unidade i tem dois resultados potenciais: Y_i(1) se tratada e Y_i(0) se não tratada. O efeito causal individual é Y_i(1) - Y_i(0), mas só um dos dois é observado. Esse é o problema fundamental da inferência causal. O que se estima são médias:\n\\text{ATE} = \\mathbb{E}[Y(1) - Y(0)], \\qquad \\text{ATT} = \\mathbb{E}[Y(1) - Y(0) \\mid T = 1].\n\\tag{19.1}\nA diferença ingênua entre tratados e não tratados se decompõe em efeito mais viés de seleção:\n\\mathbb{E}[Y\\mid T=1] - \\mathbb{E}[Y\\mid T=0] = \\underbrace{\\text{ATT}}_{\\text{efeito}} + \\underbrace{\\mathbb{E}[Y(0)\\mid T=1] - \\mathbb{E}[Y(0)\\mid T=0]}_{\\text{viés de seleção}}.\nA aleatorização zera o viés de seleção. Sem ela, o efeito só é identificado sob hipóteses:",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#resultados-potenciais",
+    "href": "parte-4/19-causal.html#resultados-potenciais",
+    "title": "19  Inferência causal",
+    "section": "",
+    "text": "Ignorabilidade condicional: \\{Y(0), Y(1)\\} \\perp T \\mid X. Dado X, o tratamento é “como se aleatório”. Não é testável.\nPositividade: 0 &lt; P(T = 1 \\mid X) &lt; 1 para todo X. Toda combinação de covariáveis tem tratados e controles.\nSUTVA: o tratamento de uma unidade não afeta as outras, e há uma só versão do tratamento.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#grafos-causais-dags",
+    "href": "parte-4/19-causal.html#grafos-causais-dags",
+    "title": "19  Inferência causal",
+    "section": "19.2 Grafos causais (DAGs)",
+    "text": "19.2 Grafos causais (DAGs)\nUm grafo acíclico direcionado codifica hipóteses causais: uma seta A \\to B diz que A afeta B diretamente. Três estruturas decidem o que controlar:\n\n\n\nTabela 19.1: As três estruturas elementares\n\n\n\n\n\n\n\n\n\n\nEstrutura\nForma\nControlar Z?\n\n\n\n\nConfundidor\nT \\leftarrow Z \\rightarrow Y\nSim: fecha o caminho espúrio\n\n\nMediador\nT \\rightarrow Z \\rightarrow Y\nNão, se o interesse é o efeito total\n\n\nColisor\nT \\rightarrow Z \\leftarrow Y\nNunca: controlar abre um caminho espúrio\n\n\n\n\n\n\nO critério de porta dos fundos (back-door, Pearl) diz que um conjunto X identifica o efeito de T em Y se nenhum elemento de X descende de T e se X bloqueia todo caminho entre T e Y que começa com uma seta entrando em T.\n\n# Viés de colisor: talento e beleza independentes; só quem tem um ou outro vira ator\nn &lt;- 5000\ntalento &lt;- rnorm(n); beleza &lt;- rnorm(n)\nator &lt;- (talento + beleza + rnorm(n, sd = 0.5)) &gt; 1.5\nc(populacao = cor(talento, beleza), so_atores = cor(talento[ator], beleza[ator]))\n#&gt; populacao so_atores \n#&gt; -0,016929 -0,550604\n\nEntre atores, talento e beleza parecem negativamente associados, embora sejam independentes na população. Selecionar a amostra por um colisor cria a associação.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#simulação-de-referência",
+    "href": "parte-4/19-causal.html#simulação-de-referência",
+    "title": "19  Inferência causal",
+    "section": "19.3 Simulação de referência",
+    "text": "19.3 Simulação de referência\nUsaremos um cenário em que o efeito verdadeiro é conhecido. Clientes mais engajados recebem mais um programa de fidelidade e gastam mais por conta própria.\n\nn &lt;- 4000\nengaj &lt;- rnorm(n); renda &lt;- rnorm(n)\nps_real &lt;- plogis(-0.3 + 1.2 * engaj + 0.5 * renda)\ntrat &lt;- rbinom(n, 1, ps_real)\nY &lt;- 100 + 15 * trat + 25 * engaj + 10 * renda + rnorm(n, sd = 20)   # efeito verdadeiro = 15\ndc &lt;- data.frame(Y, T = trat, engaj, renda)\nc(ingenuo = mean(Y[trat == 1]) - mean(Y[trat == 0]),\n  regressao = unname(coef(lm(Y ~ T + engaj + renda, data = dc))[\"T\"]))\n#&gt;   ingenuo regressao \n#&gt;    41,711    15,099\n\nA comparação ingênua quase dobra o efeito. Ajustar pelos confundidores recupera o valor verdadeiro, desde que o modelo de Y esteja certo.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#escore-de-propensão",
+    "href": "parte-4/19-causal.html#escore-de-propensão",
+    "title": "19  Inferência causal",
+    "section": "19.4 Escore de propensão",
+    "text": "19.4 Escore de propensão\nO escore de propensão e(X) = P(T = 1 \\mid X) resume as covariáveis em um número: se a ignorabilidade vale dado X, vale dado e(X) (Rosenbaum e Rubin, 1983).\n\nPonderação pelo inverso da probabilidade (IPW)\n\n\\widehat{\\text{ATE}}_{IPW} = \\frac{1}{n}\\sum_{i=1}^n\\left[\\frac{T_iY_i}{\\hat{e}(X_i)} - \\frac{(1-T_i)Y_i}{1-\\hat{e}(X_i)}\\right].\n\\tag{19.2}\nA versão normalizada (Hájek) divide cada soma pela soma dos pesos e é mais estável.\n\n\nDuplamente robusto (AIPW)\nCombina um modelo para o desfecho, \\hat{\\mu}_t(X), com o escore de propensão:\n\n\\widehat{\\text{ATE}}_{AIPW} = \\frac{1}{n}\\sum_{i=1}^n\\left[\\hat{\\mu}_1(X_i) - \\hat{\\mu}_0(X_i) + \\frac{T_i(Y_i - \\hat{\\mu}_1(X_i))}{\\hat{e}(X_i)} - \\frac{(1-T_i)(Y_i - \\hat{\\mu}_0(X_i))}{1 - \\hat{e}(X_i)}\\right].\n\\tag{19.3}\nÉ consistente se um dos dois modelos estiver correto. Com modelos flexíveis de machine learning e validação cruzada para estimar \\hat\\mu e \\hat e, vira o Double/Debiased Machine Learning (Chernozhukov et al., 2018).\n\nps &lt;- fitted(glm(T ~ engaj + renda, data = dc, family = binomial))\nw &lt;- ifelse(dc$T == 1, 1 / ps, 1 / (1 - ps))\nipw_hajek &lt;- weighted.mean(dc$Y[dc$T == 1], w[dc$T == 1]) - weighted.mean(dc$Y[dc$T == 0], w[dc$T == 0])\n\nm1 &lt;- lm(Y ~ engaj + renda, data = subset(dc, T == 1))\nm0 &lt;- lm(Y ~ engaj + renda, data = subset(dc, T == 0))\nmu1 &lt;- predict(m1, dc); mu0 &lt;- predict(m0, dc)\naipw &lt;- mean(mu1 - mu0 + dc$T * (dc$Y - mu1) / ps - (1 - dc$T) * (dc$Y - mu0) / (1 - ps))\nc(IPW = ipw_hajek, AIPW = aipw)\n#&gt;    IPW   AIPW \n#&gt; 16,364 15,008\n\n\n\nDiagnóstico: sobreposição e balanceamento\n\nSobreposição: as distribuições de \\hat{e}(X) em tratados e controles precisam se sobrepor. Pesos extremos (escores perto de 0 ou 1) inflam a variância; apare ou trunque.\nBalanceamento: depois da ponderação, a diferença média padronizada de cada covariável, \\text{SMD} = (\\bar{x}_1 - \\bar{x}_0)/\\sqrt{(s_1^2 + s_0^2)/2}, deve ficar abaixo de 0,1.\n\n\nsmd &lt;- function(x, t, w = rep(1, length(x))) {\n  m1 &lt;- weighted.mean(x[t == 1], w[t == 1]); m0 &lt;- weighted.mean(x[t == 0], w[t == 0])\n  (m1 - m0) / sqrt((var(x[t == 1]) + var(x[t == 0])) / 2)\n}\nbal &lt;- data.frame(var = rep(c(\"engajamento\", \"renda\"), 2),\n                  momento = rep(c(\"antes\", \"depois (IPW)\"), each = 2),\n                  smd = c(smd(dc$engaj, dc$T), smd(dc$renda, dc$T),\n                          smd(dc$engaj, dc$T, w), smd(dc$renda, dc$T, w)))\nggplot(bal, aes(abs(smd), var, colour = momento)) +\n  geom_vline(xintercept = 0.1, linetype = 2) +\n  geom_point(size = 4) +\n  scale_colour_manual(values = c(antes = thr$cinza_esc, `depois (IPW)` = thr$branco), name = NULL) +\n  labs(title = \"Balanceado depois da ponderação.\", x = \"|SMD|\", y = NULL)\n\n\n\n\n\n\n\nFigura 19.1: Gráfico de Love: diferença média padronizada antes e depois da ponderação",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#diferenças-em-diferenças",
+    "href": "parte-4/19-causal.html#diferenças-em-diferenças",
+    "title": "19  Inferência causal",
+    "section": "19.5 Diferenças em diferenças",
+    "text": "19.5 Diferenças em diferenças\nQuando há um grupo tratado e um controle, observados antes e depois de uma intervenção:\n\n\\widehat{\\text{DiD}} = (\\bar{Y}_{T,\\text{depois}} - \\bar{Y}_{T,\\text{antes}}) - (\\bar{Y}_{C,\\text{depois}} - \\bar{Y}_{C,\\text{antes}}).\n\\tag{19.4}\nEquivale ao coeficiente da interação em Y = \\beta_0 + \\beta_1\\,\\text{tratado} + \\beta_2\\,\\text{depois} + \\beta_3\\,(\\text{tratado}\\times\\text{depois}) + \\varepsilon. A hipótese central é a de tendências paralelas: sem o tratamento, os dois grupos teriam evoluído igual. Verifique com um estudo de eventos nos períodos anteriores.\n\nlojas &lt;- expand.grid(loja = 1:200, mes = 1:12)\nlojas$tratada &lt;- as.integer(lojas$loja &lt;= 100)\nlojas$depois &lt;- as.integer(lojas$mes &gt;= 7)\nefeito_loja &lt;- rnorm(200, 0, 8)\nlojas$vendas &lt;- 50 + 5 * lojas$tratada + 0.8 * lojas$mes + 6 * lojas$tratada * lojas$depois +\n  efeito_loja[lojas$loja] + rnorm(nrow(lojas), 0, 4)   # efeito verdadeiro = 6\ncoef(summary(lm(vendas ~ tratada * depois, data = lojas)))[\"tratada:depois\", ]\n#&gt;   Estimate Std. Error    t value   Pr(&gt;|t|) \n#&gt; 6,5034e+00 7,7326e-01 8,4104e+00 6,9166e-17\n\nErros padrão em DiD devem ser agrupados por unidade (cluster-robust), porque as observações da mesma loja são correlacionadas. Com adoção escalonada (cada unidade tratada em um momento diferente), o estimador de efeitos fixos duplos (TWFE) é viesado; use os estimadores de Callaway e Sant’Anna ou de Sun e Abraham.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#variáveis-instrumentais",
+    "href": "parte-4/19-causal.html#variáveis-instrumentais",
+    "title": "19  Inferência causal",
+    "section": "19.6 Variáveis instrumentais",
+    "text": "19.6 Variáveis instrumentais\nQuando há confundidores não observados, um instrumento Z resolve se:\n\nRelevância: Z afeta T (testável: estatística F do primeiro estágio &gt; 10).\nExclusão: Z afeta Y só através de T (não testável).\nIndependência: Z não compartilha causas com Y.\n\nO estimador de mínimos quadrados em dois estágios (2SLS) regride T em Z, depois Y nos valores previstos \\hat{T}. Com um instrumento e um tratamento, \\hat{\\beta}_{IV} = \\mathrm{cov}(Z, Y)/\\mathrm{cov}(Z, T).\n\nn &lt;- 5000\nU &lt;- rnorm(n)                                 # confundidor não observado\nZ &lt;- rbinom(n, 1, 0.5)                        # ex.: sorteio de convite\nTt &lt;- 0.8 * Z + 0.9 * U + rnorm(n)\nYv &lt;- 2 * Tt + 3 * U + rnorm(n)               # efeito verdadeiro = 2\nprimeiro &lt;- lm(Tt ~ Z)\nc(MQO_viesado = unname(coef(lm(Yv ~ Tt))[2]),\n  IV = cov(Z, Yv) / cov(Z, Tt),\n  F_primeiro_estagio = unname(summary(primeiro)$fstatistic[1]))\n#&gt;        MQO_viesado                 IV F_primeiro_estagio \n#&gt;             3,3282             2,0603           461,9026\n\nOs erros padrão do 2SLS feito “à mão” em dois lm estão errados; use ivreg (pacote AER ou ivreg).",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#outros-desenhos",
+    "href": "parte-4/19-causal.html#outros-desenhos",
+    "title": "19  Inferência causal",
+    "section": "19.7 Outros desenhos",
+    "text": "19.7 Outros desenhos\n\nRegressão descontínua: o tratamento muda em um limiar de uma variável contínua (nota de corte, idade). Compara unidades logo acima e logo abaixo.\nControle sintético: uma unidade tratada (um estado, um país) comparada com uma combinação ponderada de unidades de controle que reproduz sua trajetória pré-tratamento.\nDescoberta causal: algoritmos como PC, FCI e LiNGAM tentam inferir o DAG a partir dos dados, sob hipóteses fortes.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#análise-de-sensibilidade",
+    "href": "parte-4/19-causal.html#análise-de-sensibilidade",
+    "title": "19  Inferência causal",
+    "section": "19.8 Análise de sensibilidade",
+    "text": "19.8 Análise de sensibilidade\nToda conclusão observacional depende de “não há confundidor omitido”. Quantifique o quanto um confundidor oculto precisaria ser forte para anular o efeito: os limites de Rosenbaum ou o valor E (VanderWeele e Ding, 2017), que para uma razão de riscos RR é\n\nE = RR + \\sqrt{RR\\,(RR - 1)}.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/19-causal.html#exercícios",
+    "href": "parte-4/19-causal.html#exercícios",
+    "title": "19  Inferência causal",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nDesenhe o DAG do exemplo do programa de fidelidade. Quais variáveis formam um conjunto de ajuste válido?\nAjuste a regressão do exemplo controlando também por uma variável gasto_pos = Y + rnorm(n). O que acontece com o efeito estimado? Por quê?\nRetire renda do modelo de propensão e recalcule IPW e AIPW. Qual é mais afetado?\nNo exemplo de IV, reduza o coeficiente de Z em T para 0,05. O que acontece com a estatística F e com a estimativa?\nCalcule o valor E para uma razão de riscos observada de 1,8 e interprete.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Inferência causal</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/20-mistos-gam.html",
+    "href": "parte-4/20-mistos-gam.html",
+    "title": "20  Modelos mistos e modelos aditivos",
+    "section": "",
+    "text": "20.1 Modelos lineares mistos\nQuando as observações vêm em grupos (alunos em escolas, medições no mesmo paciente, vendas da mesma loja), elas não são independentes. O modelo linear misto (LMM) acrescenta efeitos aleatórios por grupo:\n\\mathbf{y} = \\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{Z}\\mathbf{b} + \\boldsymbol{\\varepsilon}, \\qquad\n\\mathbf{b} \\sim N(\\mathbf{0}, \\mathbf{G}), \\quad \\boldsymbol{\\varepsilon} \\sim N(\\mathbf{0}, \\sigma^2\\mathbf{I}).\n\\tag{20.1}\nMarginalmente, \\mathbf{y} \\sim N(\\mathbf{X}\\boldsymbol\\beta,\\ \\mathbf{V}) com \\mathbf{V} = \\mathbf{Z}\\mathbf{G}\\mathbf{Z}^\\top + \\sigma^2\\mathbf{I}. As variâncias são estimadas por REML (máxima verossimilhança restrita), que corrige o viés da MV ao estimar os efeitos fixos.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>Modelos mistos e modelos aditivos</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/20-mistos-gam.html#modelos-lineares-mistos",
+    "href": "parte-4/20-mistos-gam.html#modelos-lineares-mistos",
+    "title": "20  Modelos mistos e modelos aditivos",
+    "section": "",
+    "text": "\\boldsymbol{\\beta}: efeitos fixos, comuns a toda a população.\n\\mathbf{b}: efeitos aleatórios, desvios de cada grupo, tratados como amostra de uma distribuição.\n\n\n\nIntercepto e inclinação aleatórios\nNo conjunto sleepstudy, 18 pessoas foram privadas de sono por 10 dias e o tempo de reação foi medido diariamente. Cada pessoa tem seu nível e sua sensibilidade:\n\ny_{ij} = (\\beta_0 + b_{0j}) + (\\beta_1 + b_{1j})\\,\\text{dia}_{ij} + \\varepsilon_{ij}.\n\n\nm_lmm &lt;- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)\nsummary(m_lmm)$coefficients\n#&gt;             Estimate Std. Error t value\n#&gt; (Intercept)  251,405     6,8246 36,8381\n#&gt; Days          10,467     1,5458  6,7715\nVarCorr(m_lmm)\n#&gt;  Groups   Name        Std.Dev. Corr\n#&gt;  Subject  (Intercept) 24,74        \n#&gt;           Days         5,92    0,07\n#&gt;  Residual             25,59\n\n\n\nCorrelação intraclasse\nCom só intercepto aleatório, a fração da variância total que se deve aos grupos é\n\n\\rho_{ICC} = \\frac{\\sigma^2_b}{\\sigma^2_b + \\sigma^2}.\n\nÉ o \\rho_{icc} do efeito do plano em amostragem por conglomerados (Capítulo 5).\n\nsep &lt;- coef(lmList(Reaction ~ Days | Subject, data = sleepstudy))\nmix &lt;- coef(m_lmm)$Subject\nretas &lt;- bind_rows(\n  data.frame(Subject = rownames(sep), a = sep[, 1], b = sep[, 2], tipo = \"separadas\"),\n  data.frame(Subject = rownames(mix), a = mix[, 1], b = mix[, 2], tipo = \"misto\"))\nggplot(sleepstudy, aes(Days, Reaction)) +\n  geom_point(size = 0.9, colour = thr$cinza_esc) +\n  geom_abline(data = retas, aes(intercept = a, slope = b, colour = tipo), linewidth = 0.7) +\n  scale_colour_manual(values = c(separadas = thr$cinza_esc, misto = thr$branco), name = NULL) +\n  facet_wrap(~Subject, nrow = 3) +\n  scale_x_continuous(breaks = c(0, 5, 9)) +\n  labs(title = \"Cada pessoa tem sua reta.\", x = \"dias sem dormir\", y = \"tempo de reação (ms)\") +\n  theme(strip.text = element_text(size = 7))\n\n\n\n\n\n\n\nFigura 20.1: Retas por pessoa: separadas (cinza) e do modelo misto (branco), que encolhe para a média\n\n\n\n\n\n\n\nTestes e diagnóstico\n\nEfeitos fixos: teste da razão de verossimilhanças entre modelos ajustados por MV (não REML), ou aproximação de Kenward-Roger / Satterthwaite (lmerTest).\nEfeitos aleatórios: testar \\sigma^2_b = 0 é um problema de fronteira; o valor-p do TRV ingênuo é conservador (use a mistura \\frac{1}{2}\\chi^2_0 + \\frac{1}{2}\\chi^2_1).\nResíduos condicionais × ajustados e QQ-plot dos efeitos aleatórios previstos (BLUPs).\n\n\nm0 &lt;- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy, REML = FALSE)\nm1 &lt;- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = FALSE)\nanova(m0, m1)\n#&gt; Data: sleepstudy\n#&gt; Models:\n#&gt; m0: Reaction ~ Days + (1 | Subject)\n#&gt; m1: Reaction ~ Days + (Days | Subject)\n#&gt;    npar  AIC  BIC logLik deviance Chisq Df    Pr(&gt;Chisq)    \n#&gt; m0    4 1802 1815   -897     1794                           \n#&gt; m1    6 1764 1783   -876     1752  42,1  2 0,00000000071 ***\n#&gt; ---\n#&gt; Signif. codes:  0 '***' 0,001 '**' 0,01 '*' 0,05 '.' 0,1 ' ' 1\n\n\n\nGLMM\nO modelo linear generalizado misto combina os MLG (Capítulo 14) com efeitos aleatórios: g(\\mu_{ij}) = \\mathbf{x}_{ij}^\\top\\boldsymbol\\beta + \\mathbf{z}_{ij}^\\top\\mathbf{b}_j. A verossimilhança envolve uma integral sem forma fechada, aproximada por Laplace ou quadratura de Gauss-Hermite.\n\nm_glmm &lt;- glmer(cbind(incidence, size - incidence) ~ period + (1 | herd),\n                data = cbpp, family = binomial)\nround(exp(fixef(m_glmm)), 3)   # razões de chances por período\n#&gt; (Intercept)     period2     period3     period4 \n#&gt;       0,247       0,371       0,324       0,206\n\n\n\nGEE: a alternativa marginal\nAs equações de estimação generalizadas (GEE) estimam o efeito médio populacional especificando só a média e uma estrutura de correlação de trabalho (independente, intercambiável, AR-1). Os erros padrão “sanduíche” são válidos mesmo se a correlação estiver errada. Em modelos não lineares (logística), o efeito marginal do GEE e o efeito condicional do GLMM são quantidades diferentes.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>Modelos mistos e modelos aditivos</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/20-mistos-gam.html#modelos-aditivos-generalizados",
+    "href": "parte-4/20-mistos-gam.html#modelos-aditivos-generalizados",
+    "title": "20  Modelos mistos e modelos aditivos",
+    "section": "20.2 Modelos aditivos generalizados",
+    "text": "20.2 Modelos aditivos generalizados\nQuando a relação entre x e y não é linear, mas não se sabe a forma, o GAM (Hastie e Tibshirani, 1990; Wood, 2017) substitui termos lineares por funções suaves:\n\ng(\\mu_i) = \\beta_0 + f_1(x_{i1}) + f_2(x_{i2}) + \\dots\n\\tag{20.2}\nCada f_j é uma combinação de funções base (splines): f(x) = \\sum_{k=1}^{K}\\gamma_k B_k(x). Para evitar excesso de curvatura, maximiza-se a verossimilhança penalizada\n\n\\ell_p(\\boldsymbol\\gamma) = \\ell(\\boldsymbol\\gamma) - \\frac{\\lambda}{2}\\int f''(x)^2\\,dx = \\ell(\\boldsymbol\\gamma) - \\frac{\\lambda}{2}\\boldsymbol\\gamma^\\top\\mathbf{S}\\boldsymbol\\gamma.\n\\tag{20.3}\nO parâmetro de suavização \\lambda é escolhido por REML ou GCV. O resultado é resumido pelos graus de liberdade efetivos (edf): edf ≈ 1 indica relação linear.\n\naq &lt;- na.omit(airquality)\nm_gam &lt;- gam(Ozone ~ s(Temp) + s(Wind) + s(Solar.R), data = aq,\n             family = Gamma(link = \"log\"), method = \"REML\")\nsummary(m_gam)$s.table\n#&gt;               edf Ref.df       F    p-value\n#&gt; s(Temp)    3,2854 4,0909 13,6644 0,00000000\n#&gt; s(Wind)    2,5136 3,1849  8,5714 0,00003202\n#&gt; s(Solar.R) 2,0374 2,5665  8,3239 0,00018260\n\n\ntermos &lt;- c(\"Temp\", \"Wind\", \"Solar.R\")\ncurvas &lt;- bind_rows(lapply(termos, function(v) {\n  grade &lt;- data.frame(Temp = median(aq$Temp), Wind = median(aq$Wind), Solar.R = median(aq$Solar.R))[rep(1, 100), ]\n  grade[[v]] &lt;- seq(min(aq[[v]]), max(aq[[v]]), length.out = 100)\n  pr &lt;- predict(m_gam, grade, type = \"terms\", se.fit = TRUE)\n  j &lt;- paste0(\"s(\", v, \")\")\n  data.frame(x = grade[[v]], f = pr$fit[, j], se = pr$se.fit[, j], termo = v)\n}))\nggplot(curvas, aes(x, f)) +\n  geom_ribbon(aes(ymin = f - 1.96 * se, ymax = f + 1.96 * se), fill = \"#222222\") +\n  geom_line() +\n  facet_wrap(~termo, scales = \"free_x\") +\n  labs(title = \"Temperatura e vento não são lineares.\", x = NULL, y = \"efeito parcial (log)\")\n\n\n\n\n\n\n\nFigura 20.2: Efeitos suaves estimados pelo GAM, na escala do preditor linear, com faixas de 95%\n\n\n\n\n\nDiagnóstico com gam.check(): QQ-plot dos resíduos e um teste que indica se a base K é pequena demais (valor-p baixo com edf perto de K-1 pede aumentar K).",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>Modelos mistos e modelos aditivos</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/20-mistos-gam.html#exercícios",
+    "href": "parte-4/20-mistos-gam.html#exercícios",
+    "title": "20  Modelos mistos e modelos aditivos",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste o modelo só com intercepto aleatório em sleepstudy e calcule a correlação intraclasse.\nCompare os erros padrão do coeficiente de Days em lm(Reaction ~ Days) e no modelo misto. Qual é mais honesto e por quê?\nAjuste gam(mpg ~ s(hp) + s(wt), data = mtcars). Algum termo é praticamente linear?\nExplique, com suas palavras, a diferença entre efeito condicional (GLMM) e marginal (GEE) em uma regressão logística.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>20</span>  <span class='chapter-title'>Modelos mistos e modelos aditivos</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html",
+    "href": "parte-4/21-alta-dimensao.html",
+    "title": "21  Alta dimensão e regularização",
+    "section": "",
+    "text": "21.1 O regime p ≫ n\nEm genômica, texto, marketing digital e sensores, é comum ter milhares de preditores para centenas de observações. Nesse regime:\nA geometria também engana: em alta dimensão, quase todo o volume de uma bola fica perto da superfície e pontos aleatórios ficam todos a distâncias parecidas uns dos outros (concentração da medida).\nrazao &lt;- sapply(c(2, 10, 50, 200, 1000), function(p) {\n  X &lt;- matrix(runif(200 * p), 200); d &lt;- as.matrix(dist(X))[1, -1]\n  max(d) / min(d)\n})\nggplot(data.frame(p = c(2, 10, 50, 200, 1000), razao), aes(p, razao)) +\n  geom_line() + geom_point(size = 3) + scale_x_log10() +\n  labs(title = \"Em alta dimensão, todos ficam igualmente longe.\",\n       x = \"dimensão p (escala log)\", y = \"distância máxima / mínima\")\n\n\n\n\n\n\n\nFigura 21.1: Razão entre a maior e a menor distância de um ponto aos demais, conforme a dimensão cresce",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#o-regime-p-n",
+    "href": "parte-4/21-alta-dimensao.html#o-regime-p-n",
+    "title": "21  Alta dimensão e regularização",
+    "section": "",
+    "text": "\\mathbf{X}^\\top\\mathbf{X} é singular e \\hat{\\boldsymbol\\beta}_{MQO} não existe ou é instável;\no modelo interpola os dados de treino e generaliza mal;\na intuição assintótica clássica (n \\to \\infty com p fixo) deixa de valer.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#regularização",
+    "href": "parte-4/21-alta-dimensao.html#regularização",
+    "title": "21  Alta dimensão e regularização",
+    "section": "21.2 Regularização",
+    "text": "21.2 Regularização\nPenaliza-se o tamanho dos coeficientes para trocar um pouco de viés por muita redução de variância:\n\n\\hat{\\boldsymbol\\beta} = \\arg\\min_{\\boldsymbol\\beta}\\ \\frac{1}{2n}\\lVert\\mathbf{y} - \\mathbf{X}\\boldsymbol\\beta\\rVert_2^2 + \\lambda\\,P(\\boldsymbol\\beta).\n\\tag{21.1}\n\n\n\nTabela 21.1: Penalidades usuais\n\n\n\n\n\n\n\n\n\n\nMétodo\nPenalidade P(\\boldsymbol\\beta)\nEfeito\n\n\n\n\nRidge\n\\frac{1}{2}\\lVert\\boldsymbol\\beta\\rVert_2^2 = \\frac{1}{2}\\sum \\beta_j^2\nencolhe todos; nenhum vira zero\n\n\nLasso\n\\lVert\\boldsymbol\\beta\\rVert_1 = \\sum \\lvert\\beta_j\\rvert\nzera coeficientes: seleciona variáveis\n\n\nElastic net\n\\alpha\\lVert\\boldsymbol\\beta\\rVert_1 + \\frac{1-\\alpha}{2}\\lVert\\boldsymbol\\beta\\rVert_2^2\nseleciona e lida com correlação\n\n\n\n\n\n\nO Ridge tem solução fechada, \\hat{\\boldsymbol\\beta}_{ridge} = (\\mathbf{X}^\\top\\mathbf{X} + n\\lambda\\mathbf{I})^{-1}\\mathbf{X}^\\top\\mathbf{y}, que existe mesmo com p &gt; n. O Lasso é resolvido por descida coordenada com soft-thresholding:\n\n\\beta_j \\leftarrow \\frac{S\\!\\left(\\frac{1}{n}\\mathbf{x}_j^\\top\\mathbf{r}_{(j)},\\ \\lambda\\right)}{\\frac{1}{n}\\mathbf{x}_j^\\top\\mathbf{x}_j}, \\qquad S(z, \\lambda) = \\mathrm{sinal}(z)\\,(|z| - \\lambda)_+,\n\\tag{21.2}\nem que \\mathbf{r}_{(j)} é o resíduo parcial sem a variável j. Padronize as variáveis antes: a penalidade depende da escala.\n\nlasso_cd &lt;- function(X, y, lambda, iter = 200) {\n  X &lt;- scale(X); y &lt;- y - mean(y); n &lt;- nrow(X); b &lt;- rep(0, ncol(X))\n  for (it in seq_len(iter)) for (j in seq_len(ncol(X))) {\n    r &lt;- y - X[, -j, drop = FALSE] %*% b[-j]\n    z &lt;- sum(X[, j] * r) / n\n    b[j] &lt;- sign(z) * max(abs(z) - lambda, 0) / (sum(X[, j]^2) / n)\n  }\n  b\n}\n# 100 observações, 200 variáveis, só 5 importam\nn &lt;- 100; p &lt;- 200\nX &lt;- matrix(rnorm(n * p), n); beta_real &lt;- c(3, -2, 1.5, 1, -1, rep(0, p - 5))\ny &lt;- drop(X %*% beta_real) + rnorm(n)\nb_man &lt;- lasso_cd(X, y, lambda = 0.15)\nwhich(b_man != 0)\n#&gt;  [1]   1   2   3   4   5   8  16  32  43  70  75  98 124 130 132 133 135 148 171\n#&gt; [20] 176 185",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#escolha-de-λ-por-validação-cruzada",
+    "href": "parte-4/21-alta-dimensao.html#escolha-de-λ-por-validação-cruzada",
+    "title": "21  Alta dimensão e regularização",
+    "section": "21.3 Escolha de λ por validação cruzada",
+    "text": "21.3 Escolha de λ por validação cruzada\nO glmnet calcula o caminho completo de soluções e escolhe \\lambda por validação cruzada (Capítulo 22). Duas escolhas usuais: lambda.min (menor erro) e lambda.1se (o maior \\lambda a até um erro padrão do mínimo, que dá um modelo mais enxuto).\n\ncv &lt;- cv.glmnet(X, y, alpha = 1, nfolds = 10)\nfit &lt;- cv$glmnet.fit\ncaminho &lt;- as.matrix(fit$beta)\ndf_cam &lt;- data.frame(loglambda = rep(log(fit$lambda), each = p),\n                     coef = as.vector(caminho), var = rep(seq_len(p), times = length(fit$lambda)),\n                     real = rep(seq_len(p) &lt;= 5, times = length(fit$lambda)))\nggplot(df_cam, aes(loglambda, coef, group = var, colour = real)) +\n  geom_line(linewidth = 0.4) +\n  geom_vline(xintercept = log(cv$lambda.1se), linetype = 2) +\n  scale_colour_manual(values = c(`FALSE` = \"#333333\", `TRUE` = thr$branco), guide = \"none\") +\n  scale_x_reverse() +\n  labs(title = \"As cinco variáveis reais entram primeiro.\",\n       subtitle = \"Branco: efeitos verdadeiros · tracejado: λ escolhido (1 erro padrão)\",\n       x = \"log λ\", y = \"coeficiente\")\nsel &lt;- which(coef(cv, s = \"lambda.1se\")[-1] != 0)\nc(selecionadas = length(sel), verdadeiras_encontradas = sum(sel &lt;= 5))\n#&gt;            selecionadas verdadeiras_encontradas \n#&gt;                      10                       5\n\n\n\n\n\n\n\nFigura 21.2: Caminho do Lasso: coeficientes conforme a penalidade diminui",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#inferência-depois-da-seleção",
+    "href": "parte-4/21-alta-dimensao.html#inferência-depois-da-seleção",
+    "title": "21  Alta dimensão e regularização",
+    "section": "21.4 Inferência depois da seleção",
+    "text": "21.4 Inferência depois da seleção\nOs coeficientes do Lasso são viesados para zero e não vêm com erros padrão válidos. Caminhos para inferência em alta dimensão:\n\nDivisão de amostra: seleciona em metade dos dados, estima e testa na outra metade com MQO.\nDebiased (desenviesado) Lasso: corrige o viés com uma estimativa da inversa da matriz de covariância e devolve intervalos assintoticamente válidos.\nInferência seletiva: valores-p condicionais ao evento de seleção (pacote selectiveInference).\nKnockoffs (Barber e Candès): constrói cópias falsas de cada variável com a mesma estrutura de correlação. Uma variável é selecionada se for mais importante que sua cópia. Controla a FDR em amostras finitas.\n\n\nmetade &lt;- sample(n, n / 2)\ncv1 &lt;- cv.glmnet(X[metade, ], y[metade])\nS &lt;- which(coef(cv1, s = \"lambda.1se\")[-1] != 0)\najuste &lt;- lm(y[-metade] ~ X[-metade, S])\ndata.frame(variavel = S, estimativa = coef(ajuste)[-1],\n           p_holm = p.adjust(summary(ajuste)$coefficients[-1, 4], \"holm\"), row.names = NULL) |&gt;\n  mutate(across(where(is.numeric), \\(x) round(x, 4)))\n#&gt;    variavel estimativa p_holm\n#&gt; 1         1     2,8286 0,0000\n#&gt; 2         2    -2,1098 0,0000\n#&gt; 3         3     1,7184 0,0000\n#&gt; 4         4     0,9930 0,0000\n#&gt; 5         5    -0,5604 0,0281\n#&gt; 6         8    -0,1024 1,0000\n#&gt; 7        16    -0,1351 1,0000\n#&gt; 8        20     0,0682 1,0000\n#&gt; 9        22     0,0905 1,0000\n#&gt; 10       32    -0,2262 1,0000\n#&gt; 11       35     0,2819 0,7970\n#&gt; 12       43    -0,0121 1,0000\n#&gt; 13       81    -0,1646 1,0000\n#&gt; 14       98    -0,4544 0,3274\n#&gt; 15      118    -0,1796 1,0000",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#matriz-de-covariância-em-alta-dimensão",
+    "href": "parte-4/21-alta-dimensao.html#matriz-de-covariância-em-alta-dimensão",
+    "title": "21  Alta dimensão e regularização",
+    "section": "21.5 Matriz de covariância em alta dimensão",
+    "text": "21.5 Matriz de covariância em alta dimensão\nQuando p é comparável a n, a matriz de covariância amostral é ruim: seus autovalores se espalham muito mais que os verdadeiros. A lei de Marchenko-Pastur descreve esse espalhamento para dados sem estrutura: com \\gamma = p/n, os autovalores ficam em [(1-\\sqrt\\gamma)^2,\\ (1+\\sqrt\\gamma)^2] mesmo quando todos os verdadeiros valem 1.\n\nn &lt;- 500; p &lt;- 250; g &lt;- p / n\nev &lt;- eigen(crossprod(matrix(rnorm(n * p), n)) / n, symmetric = TRUE, only.values = TRUE)$values\nlim &lt;- c((1 - sqrt(g))^2, (1 + sqrt(g))^2)\nx &lt;- seq(lim[1], lim[2], length.out = 300)\nmp &lt;- sqrt((lim[2] - x) * (x - lim[1])) / (2 * pi * g * x)\nggplot(data.frame(ev), aes(ev)) +\n  geom_histogram(aes(y = after_stat(density)), bins = 40, fill = thr$cinza_esc, colour = thr$preto) +\n  geom_line(data = data.frame(x, mp), aes(x, mp), colour = thr$branco, linewidth = 1) +\n  geom_vline(xintercept = 1, linetype = 2) +\n  labs(title = \"Todos valem 1; a amostra espalha de 0,1 a 2,9.\",\n       subtitle = \"Curva: densidade de Marchenko-Pastur\", x = \"autovalor\", y = \"densidade\")\n\n\n\n\n\n\n\nFigura 21.3: Autovalores da covariância amostral de dados com covariância identidade (n = 500, p = 250)\n\n\n\n\n\nSaídas: encolhimento da covariância (Ledoit-Wolf), estimação esparsa da matriz de precisão (graphical lasso) e limiar dos autovalores.",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-4/21-alta-dimensao.html#exercícios",
+    "href": "parte-4/21-alta-dimensao.html#exercícios",
+    "title": "21  Alta dimensão e regularização",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nCompare, no exemplo simulado, o erro de teste do Ridge (alpha = 0), do Lasso e do elastic net com alpha = 0,5.\nGere duas variáveis reais quase idênticas (correlação 0,99). Como Lasso e elastic net as tratam?\nUse cv.glmnet com family = \"binomial\" para prever am em mtcars a partir das demais variáveis. Quais são selecionadas?\nMostre que a solução do Ridge para p = 1 e \\mathbf{x} padronizado é \\hat\\beta = \\hat\\beta_{MQO}/(1 + \\lambda).",
+    "crumbs": [
+      "Inferência avançada",
+      "<span class='chapter-number'>21</span>  <span class='chapter-title'>Alta dimensão e regularização</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html",
+    "href": "parte-5/22-fundamentos-ml.html",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "",
+    "text": "22.1 Estatística e aprendizado de máquina\nBreiman (2001) descreveu duas culturas. A modelagem de dados supõe um mecanismo gerador (y = \\mathbf{x}^\\top\\boldsymbol\\beta + \\varepsilon) e quer estimar seus parâmetros. A modelagem algorítmica trata o mecanismo como caixa-preta e julga o modelo pela qualidade de previsão. Os métodos são os mesmos (regressão, verossimilhança, otimização); muda o critério de sucesso.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#estatística-e-aprendizado-de-máquina",
+    "href": "parte-5/22-fundamentos-ml.html#estatística-e-aprendizado-de-máquina",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "",
+    "text": "Tabela 22.1: Tipos de aprendizado\n\n\n\n\n\n\n\n\n\n\n\n\nSupervisionado\nNão supervisionado\nPor reforço\n\n\n\n\nDados\npares (\\mathbf{x}_i, y_i)\nsó \\mathbf{x}_i\nações e recompensas\n\n\nTarefas\nregressão, classificação\nagrupamento, redução de dimensão, densidade\npolítica de decisão\n\n\nExemplos\nprever churn, preço, fraude\nsegmentar clientes, PCA, detecção de anomalia\nbandits, robótica, ajuste fino de LLMs",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#risco-e-generalização",
+    "href": "parte-5/22-fundamentos-ml.html#risco-e-generalização",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.2 Risco e generalização",
+    "text": "22.2 Risco e generalização\nDada uma função de perda L(y, \\hat{y}), o objetivo é minimizar o risco (erro esperado em dados novos):\n\nR(f) = \\mathbb{E}_{(\\mathbf{x}, y)}\\big[L(y, f(\\mathbf{x}))\\big].\n\\tag{22.1}\nComo a distribuição é desconhecida, minimiza-se o risco empírico no treino, \\hat{R}(f) = \\frac{1}{n}\\sum L(y_i, f(\\mathbf{x}_i)). O problema é que \\hat R subestima R, e tanto mais quanto mais flexível é o modelo. A diferença é o erro de generalização. A teoria do aprendizado estatístico limita essa diferença pela complexidade da classe de modelos (dimensão VC, complexidade de Rademacher).",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#decomposição-viés-variância",
+    "href": "parte-5/22-fundamentos-ml.html#decomposição-viés-variância",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.3 Decomposição viés-variância",
+    "text": "22.3 Decomposição viés-variância\nPara perda quadrática e y = f(\\mathbf{x}) + \\varepsilon com \\mathrm{Var}(\\varepsilon) = \\sigma^2, o erro esperado em um ponto \\mathbf{x}_0 é\n\n\\mathbb{E}\\big[(y_0 - \\hat{f}(\\mathbf{x}_0))^2\\big] = \\underbrace{\\sigma^2}_{\\text{irredutível}} + \\underbrace{\\big(\\mathbb{E}[\\hat f(\\mathbf{x}_0)] - f(\\mathbf{x}_0)\\big)^2}_{\\text{viés}^2} + \\underbrace{\\mathrm{Var}\\big(\\hat f(\\mathbf{x}_0)\\big)}_{\\text{variância}}.\n\\tag{22.2}\nModelos simples têm viés alto e variância baixa (subajuste); modelos flexíveis, o contrário (sobreajuste). O melhor modelo equilibra os dois.\n\nf &lt;- function(x) sin(2 * pi * x)\ntreino &lt;- data.frame(x = runif(40)); treino$y &lt;- f(treino$x) + rnorm(40, sd = 0.3)\nteste  &lt;- data.frame(x = runif(2000)); teste$y &lt;- f(teste$x) + rnorm(2000, sd = 0.3)\nerros &lt;- bind_rows(lapply(1:15, function(g) {\n  m &lt;- lm(y ~ poly(x, g, raw = FALSE), data = treino)\n  data.frame(grau = g,\n             conjunto = c(\"treino\", \"teste\"),\n             eqm = c(mean(resid(m)^2), mean((teste$y - predict(m, teste))^2)))\n}))\nmelhor &lt;- erros |&gt; filter(conjunto == \"teste\") |&gt; slice_min(eqm, n = 1)\nggplot(erros, aes(grau, eqm, colour = conjunto)) +\n  geom_line(linewidth = 1) + geom_point() +\n  geom_point(data = melhor, colour = thr$brasa, size = 4) +\n  scale_colour_manual(values = c(treino = thr$cinza, teste = thr$branco), name = NULL) +\n  scale_y_log10() +\n  labs(title = \"O treino sempre melhora; o teste, não.\", x = \"grau do polinômio\", y = \"EQM (escala log)\")\n\n\n\n\n\n\n\nFigura 22.1: Erro de treino e de teste de polinômios de grau crescente\n\n\n\n\n\n\n\n\n\n\n\nDupla descida\n\n\n\nEm modelos muito sobreparametrizados (redes neurais, regressão com p \\gg n e norma mínima), o erro de teste pode subir perto do limiar de interpolação (p \\approx n) e voltar a cair depois dele. É o fenômeno da double descent (Belkin et al., 2019), que explica por que redes enormes generalizam bem apesar de interpolarem o treino. A regularização implícita do gradiente descendente favorece soluções de norma pequena.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#validação",
+    "href": "parte-5/22-fundamentos-ml.html#validação",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.4 Validação",
+    "text": "22.4 Validação\nNunca avalie um modelo nos dados em que ele foi ajustado. Separe:\n\nTreino: ajusta os parâmetros.\nValidação: escolhe hiperparâmetros (grau, \\lambda, profundidade).\nTeste: estimativa final, usada uma vez.\n\n\nValidação cruzada k-fold\nDivide os dados em k partes; treina em k-1 e avalia na restante, girando. A estimativa é a média dos k erros:\n\n\\mathrm{CV}_{(k)} = \\frac{1}{k}\\sum_{j=1}^{k}\\mathrm{Erro}_j.\n\\tag{22.3}\nk = 5 ou 10 equilibra viés e variância da estimativa. Com k = n (leave-one-out), em regressão linear há atalho exato: \\mathrm{LOOCV} = \\frac{1}{n}\\sum\\left(\\frac{e_i}{1-h_{ii}}\\right)^2.\n\ncv_kfold &lt;- function(dados, grau, k = 10) {\n  dobra &lt;- sample(rep(1:k, length.out = nrow(dados)))\n  mean(sapply(1:k, function(j) {\n    m &lt;- lm(y ~ poly(x, grau), data = dados[dobra != j, ])\n    mean((dados$y[dobra == j] - predict(m, dados[dobra == j, ]))^2)\n  }))\n}\ncvs &lt;- sapply(1:10, cv_kfold, dados = treino)\nc(grau_escolhido = which.min(cvs))\n#&gt; grau_escolhido \n#&gt;              3\n\n\n\n\n\n\n\nVazamento de dados\n\n\n\nQualquer passo que usa os dados (padronização, imputação, seleção de variáveis, balanceamento de classes) precisa acontecer dentro de cada dobra, só com o treino daquela dobra. Selecionar variáveis com a base inteira e depois validar produz estimativas otimistas. Em séries temporais, a validação respeita a ordem: treina no passado, testa no futuro.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#métricas",
+    "href": "parte-5/22-fundamentos-ml.html#métricas",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.5 Métricas",
+    "text": "22.5 Métricas\n\nRegressão\nEQM, RMSE, MAE e R^2 fora da amostra. Para alvos assimétricos, considere o erro em escala log ou a perda quantílica.\n\n\nClassificação\nCom um ponto de corte, a matriz de confusão gera:\n\n\n\nTabela 22.2: Métricas de classificação\n\n\n\n\n\n\n\n\n\n\nMétrica\nFórmula\nPergunta\n\n\n\n\nAcurácia\n(VP + VN)/n\nquanto acerta no geral? (enganosa com classes raras)\n\n\nPrecisão\nVP/(VP + FP)\ndos alertas, quantos são reais?\n\n\nSensibilidade (recall)\nVP/(VP + FN)\ndos casos reais, quantos pega?\n\n\nEspecificidade\nVN/(VN + FP)\ndos negativos, quantos acerta?\n\n\nF1\n2\\cdot\\frac{\\text{precisão}\\cdot\\text{recall}}{\\text{precisão} + \\text{recall}}\nequilíbrio entre os dois\n\n\n\n\n\n\nSem ponto de corte: AUC-ROC (Capítulo 14) e AUC-PR, mais informativa quando a classe positiva é rara.\n\n\nProbabilidades: regras de pontuação própria\nQuando o modelo entrega probabilidades \\hat{p}_i, avalie-as com regras próprias, minimizadas apenas pela probabilidade verdadeira:\n\n\\text{Brier} = \\frac{1}{n}\\sum_{i=1}^n(\\hat p_i - y_i)^2, \\qquad\n\\text{Log-loss} = -\\frac{1}{n}\\sum_{i=1}^n\\big[y_i\\log\\hat p_i + (1-y_i)\\log(1-\\hat p_i)\\big].\n\\tag{22.4}\nA log-loss é a entropia cruzada, a mesma função de perda das redes neurais e dos LLMs (Capítulo 26).",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#calibração",
+    "href": "parte-5/22-fundamentos-ml.html#calibração",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.6 Calibração",
+    "text": "22.6 Calibração\nUm modelo é calibrado se, entre os casos com \\hat p = 0{,}3, cerca de 30% são positivos. Boa discriminação (AUC alta) não garante calibração. O diagnóstico é a curva de confiabilidade: agrupar as previsões por faixas e comparar a média prevista com a frequência observada. Correções: Platt (logística sobre o escore) ou isotônica.\n\nn &lt;- 6000\nx &lt;- rnorm(n); p_real &lt;- plogis(-1 + 1.5 * x); yb &lt;- rbinom(n, 1, p_real)\nescore &lt;- plogis(-1 + 3 * x)                    # superconfiante: inclinação dobrada\ncal &lt;- sample(n, n / 2)\nplatt &lt;- glm(yb[cal] ~ qlogis(escore[cal]), family = binomial)\np_corr &lt;- plogis(cbind(1, qlogis(escore[-cal])) %*% coef(platt))\ncurva &lt;- function(p, y, rotulo) {\n  data.frame(p, y) |&gt; mutate(faixa = cut(p, quantile(p, 0:10 / 10), include.lowest = TRUE)) |&gt;\n    group_by(faixa) |&gt; summarise(prev = mean(p), obs = mean(y)) |&gt; mutate(modelo = rotulo)\n}\nbind_rows(curva(escore[-cal], yb[-cal], \"original\"), curva(drop(p_corr), yb[-cal], \"Platt\")) |&gt;\n  ggplot(aes(prev, obs, colour = modelo)) +\n  geom_abline(linetype = 2, colour = thr$cinza_esc) +\n  geom_line(linewidth = 1) + geom_point(size = 2.5) +\n  scale_colour_manual(values = c(original = thr$cinza, Platt = thr$branco), name = NULL) +\n  coord_equal() +\n  labs(title = \"Superconfiante, depois calibrado.\", x = \"probabilidade prevista\", y = \"frequência observada\")\nc(brier_original = mean((escore[-cal] - yb[-cal])^2), brier_platt = mean((p_corr - yb[-cal])^2))\n#&gt; brier_original    brier_platt \n#&gt;        0,18560        0,16651\n\n\n\n\n\n\n\nFigura 22.2: Curva de confiabilidade de um modelo descalibrado e após a correção de Platt",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#predição-conformal",
+    "href": "parte-5/22-fundamentos-ml.html#predição-conformal",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "22.7 Predição conformal",
+    "text": "22.7 Predição conformal\nComo dar um intervalo de previsão com garantia, para qualquer modelo e qualquer distribuição? A predição conformal dividida (split conformal):\n\nDivida os dados em treino e calibração.\nAjuste o modelo no treino.\nNa calibração, calcule os escores de não conformidade s_i = |y_i - \\hat f(\\mathbf{x}_i)|, i = 1, \\dots, n_c.\nTome \\hat{q} como o quantil de ordem \\lceil (n_c + 1)(1-\\alpha)\\rceil / n_c dos escores.\nO intervalo para um novo ponto é \\hat f(\\mathbf{x}) \\pm \\hat q.\n\nSe os dados são permutáveis (por exemplo, i.i.d.), vale a garantia de amostra finita\n\nP\\big(y_{n+1} \\in \\hat{C}(\\mathbf{x}_{n+1})\\big) \\ge 1 - \\alpha,\n\\tag{22.5}\nsem nenhuma hipótese sobre o modelo estar certo (Angelopoulos e Bates, 2023). Um modelo ruim produz intervalos largos, mas válidos.\n\nn &lt;- 1500\nx &lt;- runif(n, -3, 3); y &lt;- 2 * sin(x) + rnorm(n, sd = 0.3 + 0.3 * abs(x))   # heterocedástico\nidx &lt;- sample(rep(c(\"treino\", \"cal\", \"teste\"), c(700, 400, 400)))\nm &lt;- lm(y ~ poly(x, 5), subset = idx == \"treino\")\ns &lt;- abs(y[idx == \"cal\"] - predict(m, data.frame(x = x[idx == \"cal\"])))\nalpha &lt;- 0.10; nc &lt;- length(s)\nq &lt;- quantile(s, ceiling((nc + 1) * (1 - alpha)) / nc, type = 1)\npt &lt;- predict(m, data.frame(x = x[idx == \"teste\"]))\nc(q = unname(q), cobertura = mean(abs(y[idx == \"teste\"] - pt) &lt;= q))\n#&gt;         q cobertura \n#&gt;    1,5353    0,9400\n\nO intervalo de largura constante cobre 90% na média, mas fica largo demais no centro e estreito demais nas pontas. A regressão quantílica conformalizada (CQR) usa escores baseados em quantis condicionais e adapta a largura a cada \\mathbf{x}.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/22-fundamentos-ml.html#exercícios",
+    "href": "parte-5/22-fundamentos-ml.html#exercícios",
+    "title": "22  Fundamentos de aprendizado de máquina",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nRepita a simulação viés-variância com 400 pontos de treino. O grau ótimo muda? Por quê?\nImplemente LOOCV pelo atalho \\frac{1}{n}\\sum(e_i/(1-h_{ii}))^2 e compare com o laço explícito para lm(mpg ~ wt + hp).\nEm uma base com 1% de positivos, um modelo que sempre responde “negativo” tem qual acurácia? E qual sensibilidade?\nRepita a predição conformal 500 vezes com novas divisões e faça o histograma da cobertura. Ela fica acima de 90% em média?",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>22</span>  <span class='chapter-title'>Fundamentos de aprendizado de máquina</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html",
+    "href": "parte-5/23-arvores-ensembles.html",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "",
+    "text": "23.1 Árvores de decisão (CART)\nUma árvore divide o espaço dos preditores em retângulos com perguntas binárias (“x_j \\le c?”) e prevê, em cada folha, a média (regressão) ou a classe mais frequente (classificação).\nA cada nó, escolhe-se a variável e o corte que mais reduzem a impureza:\n\\text{Gini} = \\sum_{k} \\hat p_k(1 - \\hat p_k), \\qquad \\text{Entropia} = -\\sum_k \\hat p_k\\log\\hat p_k.\n\\tag{23.1}\nÁrvores profundas sobreajustam. A poda por custo-complexidade escolhe a subárvore que minimiza \\sum_{\\text{folhas}}\\text{impureza} + \\alpha\\,|T|, com \\alpha por validação cruzada.\n# Prever a espécie de íris pelas medidas\narv &lt;- rpart(Species ~ ., data = iris, method = \"class\", cp = 0.001)\narv$cptable[, c(\"CP\", \"nsplit\", \"xerror\")]\n#&gt;      CP nsplit xerror\n#&gt; 1 0,500      0   1,22\n#&gt; 2 0,440      1   0,81\n#&gt; 3 0,001      2   0,10\narv_podada &lt;- prune(arv, cp = arv$cptable[which.min(arv$cptable[, \"xerror\"]), \"CP\"])\narv_podada\n#&gt; n= 150 \n#&gt; \n#&gt; node), split, n, loss, yval, (yprob)\n#&gt;       * denotes terminal node\n#&gt; \n#&gt; 1) root 150 100 setosa (0,333333 0,333333 0,333333)  \n#&gt;   2) Petal.Length&lt; 2.45 50   0 setosa (1,000000 0,000000 0,000000) *\n#&gt;   3) Petal.Length&gt;=2.45 100  50 versicolor (0,000000 0,500000 0,500000)  \n#&gt;     6) Petal.Width&lt; 1.75 54   5 versicolor (0,000000 0,907407 0,092593) *\n#&gt;     7) Petal.Width&gt;=1.75 46   1 virginica (0,000000 0,021739 0,978261) *\nVantagens: interpretável, captura interações e não linearidades, lida com variáveis de escalas diferentes sem padronização. Desvantagem central: alta variância. Uma pequena mudança nos dados pode mudar a primeira divisão e a árvore inteira.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#árvores-de-decisão-cart",
+    "href": "parte-5/23-arvores-ensembles.html#árvores-de-decisão-cart",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "",
+    "text": "Regressão: soma de quadrados \\sum_{i \\in R}(y_i - \\bar{y}_R)^2.\nClassificação, com \\hat{p}_k a proporção da classe k no nó:",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#bagging-e-florestas-aleatórias",
+    "href": "parte-5/23-arvores-ensembles.html#bagging-e-florestas-aleatórias",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "23.2 Bagging e florestas aleatórias",
+    "text": "23.2 Bagging e florestas aleatórias\nBagging (bootstrap aggregating, Breiman, 1996): treina B árvores em amostras bootstrap e tira a média. Se cada árvore tem variância \\sigma^2 e correlação \\rho entre si,\n\n\\mathrm{Var}\\left(\\frac{1}{B}\\sum_{b=1}^{B}\\hat f_b\\right) = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2.\n\\tag{23.2}\nAumentar B elimina o segundo termo, mas não o primeiro. A floresta aleatória (Breiman, 2001) reduz \\rho sorteando, a cada divisão, apenas m das p variáveis como candidatas (em geral m \\approx \\sqrt p em classificação, p/3 em regressão).\nDois subprodutos úteis:\n\nErro OOB (out-of-bag): cada árvore deixa de fora cerca de e^{-1} \\approx 37\\% das observações, que servem de teste. É uma validação cruzada gratuita.\nImportância por permutação: quanto o erro OOB piora quando os valores de uma variável são embaralhados.\n\n\ndados &lt;- na.omit(airquality)\nrf &lt;- randomForest(Ozone ~ ., data = dados, ntree = 500, importance = TRUE)\nrf\n#&gt; \n#&gt; Call:\n#&gt;  randomForest(formula = Ozone ~ ., data = dados, ntree = 500,      importance = TRUE) \n#&gt;                Type of random forest: regression\n#&gt;                      Number of trees: 500\n#&gt; No. of variables tried at each split: 1\n#&gt; \n#&gt;           Mean of squared residuals: 310,98\n#&gt;                     % Var explained: 71,66\n\n\nimp &lt;- importance(rf, type = 1)\ndata.frame(var = rownames(imp), imp = imp[, 1]) |&gt;\n  mutate(destaque = imp == max(imp)) |&gt;\n  ggplot(aes(imp, reorder(var, imp), fill = destaque)) +\n  geom_col(width = 0.6) +\n  scale_fill_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$brasa), guide = \"none\") +\n  labs(title = \"Temperatura manda no ozônio.\", x = \"aumento do EQM (%) ao permutar\", y = NULL)\n\n\n\n\n\n\n\nFigura 23.1: Importância das variáveis por permutação na floresta aleatória\n\n\n\n\n\n\n\n\n\n\n\nImportância não é causa\n\n\n\nImportância por permutação mede quanto o modelo depende da variável para prever, não o efeito causal. Variáveis correlacionadas dividem a importância entre si. Para efeitos de cada variável na previsão, use gráficos de dependência parcial, ICE ou valores de Shapley (SHAP).",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#boosting",
+    "href": "parte-5/23-arvores-ensembles.html#boosting",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "23.3 Boosting",
+    "text": "23.3 Boosting\nEm vez de árvores independentes em paralelo, o boosting constrói árvores pequenas em sequência, cada uma corrigindo os erros das anteriores. No gradient boosting (Friedman, 2001), cada nova árvore ajusta o gradiente negativo da perda (para perda quadrática, os resíduos):\n\nComece com F_0(\\mathbf{x}) = \\bar{y}.\nPara m = 1, \\dots, M:\n\ncalcule os pseudo-resíduos r_{im} = -\\left.\\frac{\\partial L(y_i, F)}{\\partial F}\\right|_{F = F_{m-1}(\\mathbf{x}_i)};\najuste uma árvore pequena h_m aos r_{im};\natualize F_m(\\mathbf{x}) = F_{m-1}(\\mathbf{x}) + \\nu\\,h_m(\\mathbf{x}), com taxa de aprendizado \\nu \\in (0, 1].\n\n\n\nF_M(\\mathbf{x}) = F_0(\\mathbf{x}) + \\nu\\sum_{m=1}^{M} h_m(\\mathbf{x}).\n\\tag{23.3}\nTaxa pequena (\\nu = 0{,}01 a 0{,}1) com muitas árvores generaliza melhor. O número de árvores é escolhido por validação ou parada antecipada. Implementações industriais (XGBoost, LightGBM, CatBoost) acrescentam regularização, subamostragem e segunda derivada da perda.\n\ngbm_simples &lt;- function(treino, teste, M = 300, nu = 0.05, prof = 2) {\n  F_tr &lt;- rep(mean(treino$Ozone), nrow(treino)); F_te &lt;- rep(mean(treino$Ozone), nrow(teste))\n  hist &lt;- data.frame()\n  for (m in 1:M) {\n    treino$r &lt;- treino$Ozone - F_tr                     # resíduos = gradiente negativo (perda quadrática)\n    h &lt;- rpart(r ~ Temp + Wind + Solar.R + Month + Day, data = treino,\n               control = rpart.control(maxdepth = prof, cp = 0, minsplit = 10))\n    F_tr &lt;- F_tr + nu * predict(h, treino); F_te &lt;- F_te + nu * predict(h, teste)\n    hist &lt;- rbind(hist, data.frame(m, treino = sqrt(mean((treino$Ozone - F_tr)^2)),\n                                   teste = sqrt(mean((teste$Ozone - F_te)^2))))\n  }\n  hist\n}\ni &lt;- sample(nrow(dados), 80)\nh &lt;- gbm_simples(dados[i, ], dados[-i, ])\nh |&gt; tidyr::pivot_longer(-m, names_to = \"conjunto\", values_to = \"rmse\") |&gt;\n  ggplot(aes(m, rmse, colour = conjunto)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(treino = thr$cinza, teste = thr$branco), name = NULL) +\n  labs(title = \"O teste estabiliza; o treino continua caindo.\", x = \"número de árvores\", y = \"RMSE\")\n\n\n\n\n\n\n\nFigura 23.2: Gradient boosting escrito do zero: erro de treino e de teste por número de árvores",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#máquinas-de-vetores-de-suporte",
+    "href": "parte-5/23-arvores-ensembles.html#máquinas-de-vetores-de-suporte",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "23.4 Máquinas de vetores de suporte",
+    "text": "23.4 Máquinas de vetores de suporte\nPara duas classes y_i \\in \\{-1, +1\\}, a SVM procura o hiperplano \\mathbf{w}^\\top\\mathbf{x} + b = 0 com a maior margem até os pontos mais próximos. Na versão com margem flexível:\n\n\\min_{\\mathbf{w}, b, \\xi}\\ \\frac{1}{2}\\lVert\\mathbf{w}\\rVert^2 + C\\sum_{i=1}^n\\xi_i \\quad \\text{sujeito a}\\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b) \\ge 1 - \\xi_i,\\ \\ \\xi_i \\ge 0.\n\\tag{23.4}\nEquivale a minimizar a perda hinge \\max(0, 1 - y_i f(\\mathbf{x}_i)) com penalidade Ridge. Só os pontos na margem ou do lado errado (os vetores de suporte) definem a fronteira.\nO truque do kernel troca produtos internos \\mathbf{x}_i^\\top\\mathbf{x}_j por uma função K(\\mathbf{x}_i, \\mathbf{x}_j), equivalente a trabalhar num espaço de dimensão muito maior (um espaço de Hilbert com núcleo reprodutor, RKHS) sem calculá-lo. O kernel gaussiano (RBF) é K(\\mathbf{x}, \\mathbf{x}') = \\exp(-\\gamma\\lVert\\mathbf{x} - \\mathbf{x}'\\rVert^2).\n\nn &lt;- 400\nr &lt;- c(runif(n / 2, 0, 1), runif(n / 2, 1.3, 2.2)); a &lt;- runif(n, 0, 2 * pi)\ncirc &lt;- data.frame(x1 = r * cos(a), x2 = r * sin(a), classe = factor(rep(c(\"dentro\", \"fora\"), each = n / 2)))\nsv &lt;- svm(classe ~ x1 + x2, data = circ, kernel = \"radial\", cost = 1, gamma = 1)\ngrade &lt;- expand.grid(x1 = seq(-2.4, 2.4, length.out = 150), x2 = seq(-2.4, 2.4, length.out = 150))\ngrade$prev &lt;- predict(sv, grade)\nggplot() +\n  geom_raster(data = grade, aes(x1, x2, fill = prev), alpha = 0.6) +\n  geom_point(data = circ, aes(x1, x2, colour = classe), size = 1.2) +\n  scale_fill_manual(values = c(dentro = \"#1E1E1E\", fora = thr$preto), guide = \"none\") +\n  scale_colour_manual(values = c(dentro = thr$branco, fora = thr$cinza), name = NULL) +\n  coord_equal() +\n  labs(title = \"O kernel enxerga o círculo.\", x = expression(x[1]), y = expression(x[2]))\nc(vetores_suporte = sv$tot.nSV, acuracia_treino = mean(predict(sv) == circ$classe))\n#&gt; vetores_suporte acuracia_treino \n#&gt;              42               1\n\n\n\n\n\n\n\nFigura 23.3: Fronteira de decisão de uma SVM com kernel RBF em dados não linearmente separáveis\n\n\n\n\n\nC e \\gamma são escolhidos por validação cruzada (tune.svm). C grande e \\gamma grande produzem fronteiras muito recortadas.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#comparação",
+    "href": "parte-5/23-arvores-ensembles.html#comparação",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "23.5 Comparação",
+    "text": "23.5 Comparação\n\nk &lt;- 5; dobra &lt;- sample(rep(1:k, length.out = nrow(dados)))\nrmse &lt;- function(a, b) sqrt(mean((a - b)^2))\nres &lt;- t(sapply(1:k, function(j) {\n  tr &lt;- dados[dobra != j, ]; te &lt;- dados[dobra == j, ]\n  c(regressao = rmse(te$Ozone, predict(lm(Ozone ~ ., tr), te)),\n    arvore    = rmse(te$Ozone, predict(rpart(Ozone ~ ., tr), te)),\n    floresta  = rmse(te$Ozone, predict(randomForest(Ozone ~ ., tr), te)),\n    svm       = rmse(te$Ozone, predict(svm(Ozone ~ ., tr), te)))\n}))\nround(colMeans(res), 2)\n#&gt; regressao    arvore  floresta       svm \n#&gt;     21,03     22,31     17,65     19,15\n\n\n\n\nTabela 23.1: Quando usar cada modelo\n\n\n\n\n\n\n\n\n\n\n\nModelo\nInterpretação\nPrecisa padronizar\nPontos fortes\n\n\n\n\nRegressão / MLG\nalta\nnão (sim com regularização)\ninferência, poucos dados\n\n\nÁrvore\nalta\nnão\nregras de negócio, interações\n\n\nFloresta aleatória\nmédia\nnão\nrobusta, pouca afinação\n\n\nGradient boosting\nbaixa\nnão\nmelhor desempenho em dados tabulares\n\n\nSVM\nbaixa\nsim\nmargens, alta dimensão, bases médias",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/23-arvores-ensembles.html#exercícios",
+    "href": "parte-5/23-arvores-ensembles.html#exercícios",
+    "title": "23  Árvores, florestas, boosting e SVM",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste uma árvore de regressão para mpg em mtcars e desenhe-a com plot e text. Qual a primeira variável de divisão?\nVarie mtry de 1 a 5 na floresta do ozônio e compare o erro OOB.\nNo boosting escrito do zero, compare \\nu = 0{,}5 e \\nu = 0{,}01. Qual precisa de mais árvores? Qual atinge o menor erro de teste?\nAjuste a SVM do exemplo com \\gamma = 50. Calcule a acurácia de treino e de teste. O que aconteceu?",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>23</span>  <span class='chapter-title'>Árvores, florestas, boosting e SVM</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html",
+    "href": "parte-5/24-deep-learning.html",
+    "title": "24  Deep learning",
+    "section": "",
+    "text": "24.1 De neurônio a rede profunda\nO Capítulo 15 apresentou o neurônio e o perceptron multicamadas. Uma rede com L camadas é a composição\nf(\\mathbf{x}) = f_L \\circ f_{L-1} \\circ \\dots \\circ f_1(\\mathbf{x}), \\qquad\n\\mathbf{h}^{(\\ell)} = \\phi\\!\\left(\\mathbf{W}^{(\\ell)}\\mathbf{h}^{(\\ell-1)} + \\mathbf{b}^{(\\ell)}\\right),\\ \\ \\mathbf{h}^{(0)} = \\mathbf{x}.\n\\tag{24.1}\nCada camada transforma a representação anterior. As primeiras camadas de uma rede de visão aprendem bordas; as intermediárias, texturas e partes; as finais, objetos. Esse aprendizado de representação é o que distingue o deep learning dos métodos com variáveis construídas à mão.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#de-neurônio-a-rede-profunda",
+    "href": "parte-5/24-deep-learning.html#de-neurônio-a-rede-profunda",
+    "title": "24  Deep learning",
+    "section": "",
+    "text": "Saída e perda\n\n\n\nTabela 24.1: Saídas, perdas e verossimilhanças\n\n\n\n\n\n\n\n\n\n\n\nTarefa\nAtivação de saída\nPerda\nEquivalente estatístico\n\n\n\n\nRegressão\nidentidade\nerro quadrático\nMV normal\n\n\nBinária\nsigmoide\nentropia cruzada binária\nMV Bernoulli (logística)\n\n\nK classes\nsoftmax\nentropia cruzada\nMV multinomial\n\n\nContagem\nexponencial\ndeviance de Poisson\nMV Poisson\n\n\n\n\n\n\nA softmax transforma escores z_1, \\dots, z_K em probabilidades, e a entropia cruzada é a log-verossimilhança negativa:\n\n\\mathrm{softmax}(\\mathbf{z})_k = \\frac{e^{z_k}}{\\sum_{j=1}^{K} e^{z_j}}, \\qquad\nL = -\\sum_{k=1}^{K} y_k \\log \\hat{p}_k.\n\\tag{24.2}\nO gradiente da perda em relação aos escores tem a forma simples \\partial L/\\partial \\mathbf{z} = \\hat{\\mathbf{p}} - \\mathbf{y}, a mesma da regressão logística.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#otimização",
+    "href": "parte-5/24-deep-learning.html#otimização",
+    "title": "24  Deep learning",
+    "section": "24.2 Otimização",
+    "text": "24.2 Otimização\n\nGradiente descendente estocástico\nCom milhões de observações, calcular o gradiente na base inteira a cada passo é caro. O SGD usa um minilote \\mathcal{B} de exemplos sorteados:\n\n\\boldsymbol\\theta_{t+1} = \\boldsymbol\\theta_t - \\eta\\,\\frac{1}{|\\mathcal{B}|}\\sum_{i \\in \\mathcal{B}}\\nabla_{\\boldsymbol\\theta} L_i(\\boldsymbol\\theta_t).\n\\tag{24.3}\nO ruído do minilote ajuda a escapar de regiões ruins e funciona como regularização implícita.\n\n\nMomento e Adam\nO Adam (Kingma e Ba, 2015) mantém médias móveis do gradiente (\\mathbf{m}) e do seu quadrado (\\mathbf{v}), dando a cada parâmetro sua própria taxa de aprendizado:\n\n\\begin{aligned}\n\\mathbf{m}_t &= \\beta_1\\mathbf{m}_{t-1} + (1-\\beta_1)\\mathbf{g}_t, &\n\\mathbf{v}_t &= \\beta_2\\mathbf{v}_{t-1} + (1-\\beta_2)\\mathbf{g}_t^2,\\\\\n\\hat{\\mathbf{m}}_t &= \\frac{\\mathbf{m}_t}{1-\\beta_1^t}, \\quad \\hat{\\mathbf{v}}_t = \\frac{\\mathbf{v}_t}{1-\\beta_2^t}, &\n\\boldsymbol\\theta_t &= \\boldsymbol\\theta_{t-1} - \\eta\\,\\frac{\\hat{\\mathbf{m}}_t}{\\sqrt{\\hat{\\mathbf{v}}_t} + \\epsilon}.\n\\end{aligned}\n\\tag{24.4}\nValores padrão: \\beta_1 = 0{,}9, \\beta_2 = 0{,}999, \\epsilon = 10^{-8}. A variante AdamW aplica o decaimento de pesos separado do gradiente e é a usada no treino de transformers.\n\n\nInicialização\nPesos todos iguais fazem todos os neurônios aprenderem a mesma coisa. Pesos grandes demais ou pequenos demais fazem o sinal explodir ou sumir ao atravessar as camadas. As regras de Xavier/Glorot (para tanh) e He (para ReLU, \\mathrm{Var}(W) = 2/n_{\\text{entrada}}) mantêm a variância estável entre camadas.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#uma-rede-escrita-do-zero",
+    "href": "parte-5/24-deep-learning.html#uma-rede-escrita-do-zero",
+    "title": "24  Deep learning",
+    "section": "24.3 Uma rede escrita do zero",
+    "text": "24.3 Uma rede escrita do zero\nClassificar três espirais entrelaçadas, que nenhum modelo linear separa. A rede tem duas camadas ocultas com ReLU, saída softmax, inicialização de He e otimizador Adam com minilotes, tudo em R base.\n\ngerar_espirais &lt;- function(n_por = 200, K = 3) {\n  bind_rows(lapply(1:K, function(k) {\n    r &lt;- seq(0.05, 1, length.out = n_por)\n    a &lt;- seq((k - 1) * 4, k * 4, length.out = n_por) + rnorm(n_por, sd = 0.2)\n    data.frame(x1 = r * sin(a), x2 = r * cos(a), classe = k)\n  }))\n}\nesp &lt;- gerar_espirais()\nX &lt;- as.matrix(esp[, 1:2]); Y &lt;- diag(3)[esp$classe, ]       # one-hot\n\n\nrelu &lt;- function(z) pmax(z, 0)\nsoftmax &lt;- function(Z) { E &lt;- exp(Z - apply(Z, 1, max)); E / rowSums(E) }\nhe &lt;- function(n_in, n_out) matrix(rnorm(n_in * n_out, sd = sqrt(2 / n_in)), n_in, n_out)\n\nparams &lt;- list(W1 = he(2, 64), b1 = rep(0, 64), W2 = he(64, 64), b2 = rep(0, 64),\n               W3 = he(64, 3), b3 = rep(0, 3))\nadam_m &lt;- lapply(params, \\(p) p * 0); adam_v &lt;- adam_m\n\nforward &lt;- function(p, X) {\n  Z1 &lt;- sweep(X %*% p$W1, 2, p$b1, \"+\");  H1 &lt;- relu(Z1)\n  Z2 &lt;- sweep(H1 %*% p$W2, 2, p$b2, \"+\"); H2 &lt;- relu(Z2)\n  P  &lt;- softmax(sweep(H2 %*% p$W3, 2, p$b3, \"+\"))\n  list(Z1 = Z1, H1 = H1, Z2 = Z2, H2 = H2, P = P)\n}\nbackward &lt;- function(p, X, Y, f, lambda = 1e-4) {\n  n &lt;- nrow(X)\n  dZ3 &lt;- (f$P - Y) / n                                   # softmax + entropia cruzada\n  g &lt;- list(W3 = t(f$H2) %*% dZ3 + lambda * p$W3, b3 = colSums(dZ3))\n  dZ2 &lt;- (dZ3 %*% t(p$W3)) * (f$Z2 &gt; 0)\n  g$W2 &lt;- t(f$H1) %*% dZ2 + lambda * p$W2; g$b2 &lt;- colSums(dZ2)\n  dZ1 &lt;- (dZ2 %*% t(p$W2)) * (f$Z1 &gt; 0)\n  g$W1 &lt;- t(X) %*% dZ1 + lambda * p$W1;  g$b1 &lt;- colSums(dZ1)\n  g[names(p)]\n}\n\neta &lt;- 0.01; beta1 &lt;- 0.9; beta2 &lt;- 0.999; passo &lt;- 0; perdas &lt;- c()\nfor (epoca in 1:300) {\n  ordem &lt;- sample(nrow(X))\n  for (lote in split(ordem, ceiling(seq_along(ordem) / 64))) {\n    passo &lt;- passo + 1\n    f &lt;- forward(params, X[lote, , drop = FALSE])\n    g &lt;- backward(params, X[lote, , drop = FALSE], Y[lote, , drop = FALSE], f)\n    for (nm in names(params)) {\n      adam_m[[nm]] &lt;- beta1 * adam_m[[nm]] + (1 - beta1) * g[[nm]]\n      adam_v[[nm]] &lt;- beta2 * adam_v[[nm]] + (1 - beta2) * g[[nm]]^2\n      params[[nm]] &lt;- params[[nm]] - eta * (adam_m[[nm]] / (1 - beta1^passo)) /\n        (sqrt(adam_v[[nm]] / (1 - beta2^passo)) + 1e-8)\n    }\n  }\n  P &lt;- forward(params, X)$P\n  perdas[epoca] &lt;- -mean(rowSums(Y * log(P + 1e-12)))\n}\nc(perda_final = tail(perdas, 1), acuracia = mean(max.col(P) == esp$classe))\n#&gt; perda_final    acuracia \n#&gt;   0,0012728   1,0000000\n\n\ngrade &lt;- expand.grid(x1 = seq(-1.1, 1.1, length.out = 160), x2 = seq(-1.1, 1.1, length.out = 160))\ngrade$classe &lt;- factor(max.col(forward(params, as.matrix(grade))$P))\nggplot() +\n  geom_raster(data = grade, aes(x1, x2, fill = classe), alpha = 0.55) +\n  geom_point(data = esp, aes(x1, x2, colour = factor(classe)), size = 1) +\n  scale_fill_manual(values = c(\"#262626\", \"#141414\", \"#3A3A3A\"), guide = \"none\") +\n  scale_colour_manual(values = c(thr$branco, thr$cinza, thr$cinza_claro), guide = \"none\") +\n  coord_equal() +\n  labs(title = \"A rede desenrola as espirais.\", x = expression(x[1]), y = expression(x[2]))\n\n\n\n\n\n\n\nFigura 24.1: Fronteiras de decisão aprendidas pela rede nas três espirais",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#regularização-em-redes",
+    "href": "parte-5/24-deep-learning.html#regularização-em-redes",
+    "title": "24  Deep learning",
+    "section": "24.4 Regularização em redes",
+    "text": "24.4 Regularização em redes\nRedes têm muito mais parâmetros que observações. O que evita o sobreajuste:\n\nDecaimento de pesos (L_2): o termo lambda * W do código acima.\nDropout: no treino, zera aleatoriamente uma fração p dos neurônios a cada passo; equivale a treinar um conjunto enorme de sub-redes.\nParada antecipada: interrompe o treino quando o erro de validação para de cair.\nNormalização em lote (batch norm) ou em camada (layer norm): padroniza as ativações e estabiliza o treino. A layer norm é a usada nos transformers.\nAumento de dados: rotações, cortes e ruído em imagens; paráfrases em texto.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#arquiteturas",
+    "href": "parte-5/24-deep-learning.html#arquiteturas",
+    "title": "24  Deep learning",
+    "section": "24.5 Arquiteturas",
+    "text": "24.5 Arquiteturas\n\nRedes convolucionais (CNN)\nPara imagens, uma camada densa ligaria cada pixel a cada neurônio. A convolução aplica o mesmo filtro pequeno (por exemplo, 3×3) em todas as posições, explorando duas propriedades das imagens: localidade e invariância à translação:\n\n(\\mathbf{I} * \\mathbf{K})_{ij} = \\sum_{u}\\sum_{v} I_{i+u,\\,j+v}\\,K_{uv}.\n\\tag{24.5}\nCamadas de pooling reduzem a resolução. Empilhando convoluções, a rede aprende filtros cada vez mais abstratos.\n\nconv2d &lt;- function(I, K) {\n  k &lt;- nrow(K); out &lt;- matrix(0, nrow(I) - k + 1, ncol(I) - k + 1)\n  for (i in seq_len(nrow(out))) for (j in seq_len(ncol(out)))\n    out[i, j] &lt;- sum(I[i:(i + k - 1), j:(j + k - 1)] * K)\n  out\n}\nimg &lt;- outer(1:40, 1:40, \\(i, j) as.numeric((i - 20)^2 + (j - 20)^2 &lt; 140))   # disco\nsobel_x &lt;- matrix(c(-1, 0, 1, -2, 0, 2, -1, 0, 1), 3, byrow = TRUE)\nsaida &lt;- conv2d(img, sobel_x)\npara_df &lt;- function(M, rotulo) data.frame(expand.grid(i = seq_len(nrow(M)), j = seq_len(ncol(M))),\n                                          v = as.vector(M), painel = rotulo)\nbind_rows(para_df(img, \"entrada\"), para_df(abs(saida) / max(abs(saida)), \"após o filtro\")) |&gt;\n  mutate(painel = factor(painel, c(\"entrada\", \"após o filtro\"))) |&gt;\n  ggplot(aes(j, -i, fill = v)) + geom_raster() +\n  scale_fill_gradient(low = thr$preto, high = thr$branco, guide = \"none\") +\n  facet_wrap(~painel) + coord_equal() +\n  labs(title = \"Um filtro, uma característica.\", x = NULL, y = NULL) +\n  theme_thr(grade = FALSE) + theme(axis.text = element_blank())\n\n\n\n\n\n\n\nFigura 24.2: Convolução 2D escrita do zero: o filtro de Sobel realça bordas verticais\n\n\n\n\n\n\n\nRedes recorrentes (RNN, LSTM)\nPara sequências, a RNN carrega um estado oculto ao longo do tempo: \\mathbf{h}_t = \\tanh(\\mathbf{W}_h\\mathbf{h}_{t-1} + \\mathbf{W}_x\\mathbf{x}_t + \\mathbf{b}). O gradiente que volta por muitos passos é um produto de muitas matrizes e tende a sumir ou explodir. A LSTM (Hochreiter e Schmidhuber, 1997) resolve com uma célula de memória controlada por portões de entrada, esquecimento e saída. As recorrentes processam a sequência passo a passo, o que impede paralelizar o treino. O transformer (Capítulo 26) eliminou a recorrência e as substituiu em linguagem.\n\n\nAutoencoders e modelos generativos\n\nAutoencoder: comprime \\mathbf{x} em um código de baixa dimensão \\mathbf{z} e reconstrói \\hat{\\mathbf{x}}. Com ativações lineares e perda quadrática, recupera o subespaço da PCA.\nAutoencoder variacional (VAE): o código é uma distribuição q_\\phi(\\mathbf{z}\\mid\\mathbf{x}), e o treino maximiza o ELBO (Equação 18.4). Permite gerar novos exemplos sorteando \\mathbf{z}.\nGAN: um gerador tenta enganar um discriminador; os dois treinam em um jogo de soma zero.\nModelos de difusão: corrompem os dados com ruído gaussiano em T passos e treinam uma rede para desfazer cada passo. O processo direto tem forma fechada:\n\n\n\\mathbf{x}_t = \\sqrt{\\bar\\alpha_t}\\,\\mathbf{x}_0 + \\sqrt{1-\\bar\\alpha_t}\\,\\boldsymbol\\varepsilon, \\qquad \\boldsymbol\\varepsilon \\sim N(\\mathbf{0}, \\mathbf{I}),\\quad \\bar\\alpha_t = \\prod_{s=1}^{t}(1-\\beta_s).\n\\tag{24.6}\nA rede aprende a prever o ruído \\boldsymbol\\varepsilon a partir de \\mathbf{x}_t, o que equivale a estimar o score \\nabla_{\\mathbf{x}}\\log p_t(\\mathbf{x}). Gerar é resolver a equação diferencial estocástica reversa, partindo de ruído puro. É a base dos geradores de imagem atuais.\n\nx0 &lt;- c(rnorm(3000, -2, 0.3), rnorm(3000, 2, 0.3))\nbeta &lt;- seq(1e-4, 0.05, length.out = 200); abar &lt;- cumprod(1 - beta)\nbind_rows(lapply(c(1, 20, 60, 200), function(t)\n  data.frame(x = sqrt(abar[t]) * x0 + sqrt(1 - abar[t]) * rnorm(length(x0)), passo = paste(\"t =\", t)))) |&gt;\n  mutate(passo = factor(passo, paste(\"t =\", c(1, 20, 60, 200)))) |&gt;\n  ggplot(aes(x)) + geom_density(fill = \"#1E1E1E\") +\n  facet_wrap(~passo, nrow = 1) +\n  labs(title = \"Os dados se dissolvem em ruído.\", subtitle = \"O modelo generativo aprende o caminho de volta\",\n       x = NULL, y = NULL)\n\n\n\n\n\n\n\nFigura 24.3: Processo direto de difusão: uma distribuição bimodal vira ruído gaussiano",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#deep-learning-e-estatística",
+    "href": "parte-5/24-deep-learning.html#deep-learning-e-estatística",
+    "title": "24  Deep learning",
+    "section": "24.6 Deep learning e estatística",
+    "text": "24.6 Deep learning e estatística\n\nUma rede com saída sigmoide e sem camadas ocultas é a regressão logística.\nTreinar com entropia cruzada é máxima verossimilhança; decaimento de pesos é uma priori gaussiana (estimador MAP).\nRedes infinitamente largas se comportam como processos gaussianos, e no treino com gradiente, como regressão de kernel com o Neural Tangent Kernel.\nO que a estatística acrescenta: incerteza (conjuntos de redes, dropout de Monte Carlo, predição conformal), calibração (Capítulo 22) e desenho de avaliação sem vazamento.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/24-deep-learning.html#exercícios",
+    "href": "parte-5/24-deep-learning.html#exercícios",
+    "title": "24  Deep learning",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nTreine a rede das espirais com uma única camada oculta de 8 neurônios. A acurácia cai? Desenhe a fronteira.\nTroque Adam por SGD simples com \\eta = 0{,}5. Quantas épocas são necessárias para a mesma perda?\nAltere a inicialização para sd = 1 em todas as camadas. O que acontece com a perda nas primeiras épocas?\nImplemente o filtro de Sobel na direção y (a transposta) e combine os dois como \\sqrt{G_x^2 + G_y^2}.\nMostre que, para a softmax com entropia cruzada, \\partial L/\\partial z_k = \\hat p_k - y_k.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>24</span>  <span class='chapter-title'>Deep learning</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html",
+    "href": "parte-5/25-linguagem.html",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "",
+    "text": "25.1 Texto como dado\nUm modelo de linguagem atribui probabilidade a uma sequência w_1, w_2, \\dots, w_T. Pela regra da cadeia, sem nenhuma hipótese,\nP(w_1, \\dots, w_T) = \\prod_{t=1}^{T} P(w_t \\mid w_1, \\dots, w_{t-1}).\n\\tag{25.1}\nTodos os modelos deste capítulo e do próximo, do bigrama ao GPT, são formas diferentes de estimar P(w_t \\mid \\text{contexto}). O que muda é o tamanho do contexto e a forma de generalizar para contextos nunca vistos.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html#texto-como-dado",
+    "href": "parte-5/25-linguagem.html#texto-como-dado",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "",
+    "text": "Corpus do capítulo\nUsamos um corpus sintético gerado por modelos de frases, para que os resultados sejam reprodutíveis e interpretáveis. Ele tem quatro campos de significado: animais, frutas, cidades e estatística.\n\ngerar_corpus &lt;- function(n = 3000) {\n  animais &lt;- c(\"gato\", \"cachorro\", \"cavalo\", \"coelho\"); acoes_a &lt;- c(\"come\", \"dorme\", \"corre\", \"brinca\")\n  frutas  &lt;- c(\"maçã\", \"banana\", \"uva\", \"manga\");       adj_f   &lt;- c(\"doce\", \"madura\", \"fresca\", \"suculenta\")\n  cidades &lt;- c(\"fortaleza\", \"recife\", \"salvador\", \"natal\"); adj_c &lt;- c(\"quente\", \"bonita\", \"litorânea\", \"grande\")\n  conc    &lt;- c(\"média\", \"mediana\", \"variância\", \"amostra\"); verbos_e &lt;- c(\"resume\", \"estima\", \"descreve\", \"mede\")\n  modelos &lt;- list(\n    \\() c(\"o\", sample(animais, 1), sample(acoes_a, 1), \"no\", \"quintal\"),\n    \\() c(\"a\", sample(frutas, 1), \"está\", sample(adj_f, 1)),\n    \\() c(\"eu\", \"comprei\", \"uma\", sample(frutas, 1), sample(adj_f, 1), \"na\", \"feira\"),\n    \\() c(sample(cidades, 1), \"é\", \"uma\", \"cidade\", sample(adj_c, 1)),\n    \\() c(\"viajamos\", \"para\", sample(cidades, 1), \"nas\", \"férias\"),\n    \\() c(\"a\", sample(conc, 1), sample(verbos_e, 1), \"os\", \"dados\"),\n    \\() c(\"calculamos\", \"a\", sample(conc, 1), \"da\", \"amostra\"),\n    \\() c(\"o\", sample(animais, 1), \"come\", \"a\", sample(frutas, 1))\n  )\n  replicate(n, paste(modelos[[sample(length(modelos), 1)]](), collapse = \" \"))\n}\ncorpus &lt;- gerar_corpus()\nhead(corpus, 6)\n#&gt; [1] \"viajamos para fortaleza nas férias\" \"o cachorro come no quintal\"        \n#&gt; [3] \"calculamos a variância da amostra\"  \"natal é uma cidade grande\"         \n#&gt; [5] \"viajamos para salvador nas férias\"  \"recife é uma cidade bonita\"",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html#tokenização",
+    "href": "parte-5/25-linguagem.html#tokenização",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "25.2 Tokenização",
+    "text": "25.2 Tokenização\nO token é a unidade que o modelo enxerga. Três escolhas:\n\n\n\nTabela 25.1: Níveis de tokenização\n\n\n\n\n\n\n\n\n\n\n\nNível\nExemplo para “estatísticas”\nVocabulário\nSequências\n\n\n\n\nCaractere\ne s t a t í s t i c a s\npequeno (~100)\nmuito longas\n\n\nPalavra\nestatísticas\nenorme, com palavras fora do vocabulário\ncurtas\n\n\nSubpalavra\nestat ísticas ou estatístic as\ncontrolado (30 mil a 200 mil)\nintermediárias\n\n\n\n\n\n\nModelos modernos usam subpalavras: palavras frequentes viram um token só; palavras raras se quebram em pedaços frequentes. Nenhuma palavra fica fora do vocabulário, porque, no limite, tudo se decompõe em caracteres ou bytes.\n\nByte-Pair Encoding (BPE)\nO BPE (Sennrich et al., 2016), adaptado da compressão de dados, constrói o vocabulário por fusões sucessivas:\n\nComece com o vocabulário de caracteres; cada palavra é uma sequência de caracteres mais um marcador de fim _.\nConte todos os pares adjacentes de símbolos, ponderados pela frequência da palavra.\nFunda o par mais frequente em um novo símbolo e registre a regra.\nRepita até atingir o tamanho de vocabulário desejado.\n\nPara tokenizar um texto novo, aplicam-se as regras de fusão na mesma ordem.\n\nbpe_treinar &lt;- function(textos, n_fusoes) {\n  freq &lt;- table(unlist(strsplit(textos, \" \")))\n  palavras &lt;- lapply(names(freq), \\(w) c(strsplit(w, \"\")[[1]], \"_\"))\n  pesos &lt;- as.integer(freq); regras &lt;- character(0)\n  for (k in seq_len(n_fusoes)) {\n    pares &lt;- unlist(mapply(function(s, f) if (length(s) &gt; 1)\n      setNames(rep(f, length(s) - 1), paste(head(s, -1), tail(s, -1), sep = \"·\")),\n      palavras, pesos, SIMPLIFY = FALSE))\n    if (!length(pares)) break\n    cont &lt;- tapply(pares, names(pares), sum)\n    melhor &lt;- names(which.max(cont)); ab &lt;- strsplit(melhor, \"·\")[[1]]\n    regras &lt;- c(regras, melhor)\n    palavras &lt;- lapply(palavras, function(s) {\n      i &lt;- 1; out &lt;- character(0)\n      while (i &lt;= length(s)) {\n        if (i &lt; length(s) && s[i] == ab[1] && s[i + 1] == ab[2]) { out &lt;- c(out, paste0(ab, collapse = \"\")); i &lt;- i + 2 }\n        else { out &lt;- c(out, s[i]); i &lt;- i + 1 }\n      }\n      out\n    })\n  }\n  list(regras = regras, vocab = unique(unlist(palavras)))\n}\nbpe_tokenizar &lt;- function(palavra, regras) {\n  s &lt;- c(strsplit(palavra, \"\")[[1]], \"_\")\n  for (r in regras) {\n    ab &lt;- strsplit(r, \"·\")[[1]]; i &lt;- 1; out &lt;- character(0)\n    while (i &lt;= length(s)) {\n      if (i &lt; length(s) && s[i] == ab[1] && s[i + 1] == ab[2]) { out &lt;- c(out, paste0(ab, collapse = \"\")); i &lt;- i + 2 }\n      else { out &lt;- c(out, s[i]); i &lt;- i + 1 }\n    }\n    s &lt;- out\n  }\n  s\n}\nbpe &lt;- bpe_treinar(corpus, n_fusoes = 200)\nhead(bpe$regras, 12)                       # primeiras fusões aprendidas\n#&gt;  [1] \"a·_\"  \"s·_\"  \"o·_\"  \"e·_\"  \"r·a_\" \"o·s_\" \"a·l\"  \"a·m\"  \"c·o\"  \"a·n\" \n#&gt; [11] \"a·d\"  \"s·t\"\nsapply(c(\"mediana\", \"medianas\", \"estimativa\", \"cachorrinho\"), \\(w)\n  paste(bpe_tokenizar(w, bpe$regras), collapse = \" | \"))\n#&gt;                    mediana                   medianas \n#&gt;                 \"mediana_\"       \"me | di | an | as_\" \n#&gt;                 estimativa                cachorrinho \n#&gt;  \"estim | at | i | v | a_\" \"cachor | ri | n | h | o_\"\n\nPalavras do corpus viram um token só (“mediana_”). Palavras novas como “cachorrinho” e “estimativa” se quebram em pedaços conhecidos: o modelo nunca encontra uma palavra que não consiga representar.\nVariantes: WordPiece (BERT) escolhe a fusão que mais aumenta a verossimilhança do corpus; Unigram (SentencePiece) parte de um vocabulário grande e remove tokens; o BPE em bytes (GPT-2 em diante) opera sobre os 256 bytes do UTF-8, cobrindo qualquer idioma e emoji.\n\n\n\n\n\n\nConsequências práticas dos tokens\n\n\n\n\nCusto e contexto de um LLM são medidos em tokens, não em palavras. Em inglês, um token vale cerca de 0,75 palavra; em português, como os tokenizadores foram treinados com mais inglês, a mesma frase costuma gastar mais tokens.\nContar letras de uma palavra é difícil para um LLM porque ele vê pedaços como “estat” e “ística”, não letras.\nNúmeros são quebrados de formas irregulares (“2026” pode virar “202” + “6”), o que prejudica a aritmética.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html#modelos-de-n-gramas",
+    "href": "parte-5/25-linguagem.html#modelos-de-n-gramas",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "25.3 Modelos de n-gramas",
+    "text": "25.3 Modelos de n-gramas\n\nA hipótese de Markov\nUm n-grama é uma sequência de n tokens. O modelo de n-gramas supõe que só os n-1 tokens anteriores importam:\n\nP(w_t \\mid w_1, \\dots, w_{t-1}) \\approx P(w_t \\mid w_{t-n+1}, \\dots, w_{t-1}).\n\\tag{25.2}\nCom n = 2 (bigrama), cada palavra depende só da anterior. O estimador de máxima verossimilhança é a frequência relativa:\n\n\\hat P_{MV}(w_t \\mid w_{t-1}) = \\frac{C(w_{t-1}, w_t)}{C(w_{t-1})}.\n\\tag{25.3}\n\n\nO problema dos zeros e a suavização\nQualquer bigrama ausente do treino recebe probabilidade zero, e a frase inteira também. A suavização redistribui massa para eventos não vistos:\n\nLaplace (soma um): \\hat P(w_t \\mid w_{t-1}) = \\dfrac{C(w_{t-1}, w_t) + 1}{C(w_{t-1}) + V}, com V o tamanho do vocabulário. Simples, mas tira massa demais dos eventos vistos.\nInterpolação: \\hat P = \\lambda_3 P_{MV}(w_t\\mid w_{t-2}, w_{t-1}) + \\lambda_2 P_{MV}(w_t\\mid w_{t-1}) + \\lambda_1 P_{MV}(w_t), com \\sum\\lambda = 1 ajustados em dados de validação.\nKneser-Ney: desconta um valor fixo d de cada contagem e redistribui para uma probabilidade de continuação, que mede em quantos contextos diferentes a palavra aparece:\n\n\nP_{KN}(w_t \\mid w_{t-1}) = \\frac{\\max(C(w_{t-1}, w_t) - d, 0)}{C(w_{t-1})} + \\lambda(w_{t-1})\\,\\frac{|\\{v : C(v, w_t) &gt; 0\\}|}{|\\{(u, v) : C(u, v) &gt; 0\\}|}.\n\\tag{25.4}\n“Francisco” é frequente, mas quase só depois de “São”; Kneser-Ney dá a ele baixa probabilidade de continuação em contextos novos. Foi o estado da arte em modelagem de linguagem até as redes neurais.\n\n\nPerplexidade\nA métrica padrão é a perplexidade em um texto de teste com N tokens:\n\n\\mathrm{PP} = P(w_1, \\dots, w_N)^{-1/N} = \\exp\\left(-\\frac{1}{N}\\sum_{t=1}^{N}\\log P(w_t \\mid \\text{contexto})\\right).\n\\tag{25.5}\nÉ a exponencial da entropia cruzada média (a log-loss do Capítulo 22). Interpretação: o modelo está tão incerto quanto se escolhesse, a cada passo, entre PP opções igualmente prováveis. Menor é melhor. Os LLMs são treinados exatamente para minimizar essa quantidade.\n\ntokenizar &lt;- function(frases) lapply(frases, \\(f) c(\"&lt;s&gt;\", strsplit(f, \" \")[[1]], \"&lt;/s&gt;\"))\nidx &lt;- sample(length(corpus)); treino_txt &lt;- corpus[idx[1:2500]]; teste_txt &lt;- corpus[idx[2501:3000]]\ntr &lt;- tokenizar(treino_txt); te &lt;- tokenizar(teste_txt)\nvocab &lt;- unique(unlist(tr)); V &lt;- length(vocab)\n\nconta &lt;- function(seqs, n) {\n  g &lt;- unlist(lapply(seqs, \\(s) if (length(s) &gt;= n)\n    sapply(seq_len(length(s) - n + 1), \\(i) paste(s[i:(i + n - 1)], collapse = \" \"))))\n  table(g)\n}\nc1 &lt;- conta(tr, 1); c2 &lt;- conta(tr, 2); c3 &lt;- conta(tr, 3)\nN1 &lt;- sum(c1)\n\ncnt &lt;- function(tab, chave) { v &lt;- tab[chave]; ifelse(is.na(v), 0, as.numeric(v)) }\np_uni  &lt;- function(w) (cnt(c1, w) + 1) / (N1 + V)\np_bi   &lt;- function(a, w) (cnt(c2, paste(a, w)) + 1) / (cnt(c1, a) + V)\np_inter &lt;- function(a, b, w, l = c(0.6, 0.3, 0.1)) {\n  ctx &lt;- cnt(c2, paste(a, b))\n  p3 &lt;- if (ctx &gt; 0) cnt(c3, paste(a, b, w)) / ctx else 0\n  ctx2 &lt;- cnt(c1, b); p2 &lt;- if (ctx2 &gt; 0) cnt(c2, paste(b, w)) / ctx2 else 0\n  l[1] * p3 + l[2] * p2 + l[3] * p_uni(w)\n}\nperplexidade &lt;- function(seqs, ordem) {\n  lp &lt;- unlist(lapply(seqs, function(s) sapply(2:length(s), function(t) log(switch(ordem,\n    p_uni(s[t]), p_bi(s[t - 1], s[t]),\n    p_inter(if (t &gt; 2) s[t - 2] else \"&lt;s&gt;\", s[t - 1], s[t]))))))\n  exp(-mean(lp))\n}\nc(vocabulario = V,\n  PP_unigrama = perplexidade(te, 1),\n  PP_bigrama_laplace = perplexidade(te, 2),\n  PP_trigrama_interpolado = perplexidade(te, 3))\n#&gt;             vocabulario             PP_unigrama      PP_bigrama_laplace \n#&gt;                 54,0000                 40,8616                  3,0682 \n#&gt; PP_trigrama_interpolado \n#&gt;                  3,0443\n\nPassar do unigrama para o bigrama derruba a perplexidade de cerca de 41 para cerca de 3. O trigrama ganha pouco aqui, porque neste corpus a palavra anterior quase determina a próxima; em texto real, o ganho continua com n maior. O preço: o número de n-gramas possíveis cresce como V^n, e a maioria nunca aparece no treino. Com vocabulários reais (dezenas de milhares de palavras), n-gramas acima de 5 são inviáveis. Esse é o limite que as redes neurais superam.\n\n\nGerando texto\n\ngerar &lt;- function(max_len = 12, temperatura = 1) {\n  s &lt;- c(\"&lt;s&gt;\", \"&lt;s&gt;\")\n  while (length(s) &lt; max_len + 2) {\n    p &lt;- sapply(vocab, \\(w) p_inter(s[length(s) - 1], s[length(s)], w))\n    p &lt;- p^(1 / temperatura); p &lt;- p / sum(p)\n    prox &lt;- sample(vocab, 1, prob = p)\n    if (prox == \"&lt;/s&gt;\") { if (length(s) &gt; 4) break else next }\n    s &lt;- c(s, prox)\n  }\n  paste(s[-(1:2)], collapse = \" \")\n}\nreplicate(5, gerar())\n#&gt; [1] \"viajamos para recife nas férias\"                               \n#&gt; [2] \"o gato dorme no quintal\"                                       \n#&gt; [3] \"eu comprei uma maçã doce na feira\"                             \n#&gt; [4] \"calculamos a mediana a média estima os dados o cachorro come a\"\n#&gt; [5] \"viajamos para recife nas férias\"\n\nAs frases saem gramaticais dentro da janela de três palavras. Fora dela, o modelo não tem memória.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html#representações-vetoriais",
+    "href": "parte-5/25-linguagem.html#representações-vetoriais",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "25.4 Representações vetoriais",
+    "text": "25.4 Representações vetoriais\n\nSaco de palavras e TF-IDF\nA representação mais simples de um documento é o vetor de contagens das palavras (bag of words), sem ordem. O TF-IDF pondera cada termo pela sua raridade no corpus:\n\n\\text{tf-idf}(t, d) = \\text{tf}(t, d)\\times\\log\\frac{N}{\\text{df}(t)},\n\\tag{25.6}\nem que \\text{df}(t) é o número de documentos com o termo t. Palavras que aparecem em todo documento (“a”, “o”, “de”) recebem peso quase zero. É a base de busca clássica (e do BM25) e ainda um bom ponto de partida para classificação de textos.\n\n\nHipótese distribucional e embeddings\n“Conhecerás uma palavra pela companhia que ela mantém” (Firth, 1957). Palavras que aparecem em contextos parecidos têm significados parecidos. Um embedding representa cada palavra por um vetor denso \\mathbf{v}_w \\in \\mathbb{R}^d, com d entre 50 e alguns milhares, de forma que palavras semelhantes fiquem próximas, medido pela similaridade do cosseno:\n\n\\cos(\\mathbf{u}, \\mathbf{v}) = \\frac{\\mathbf{u}^\\top\\mathbf{v}}{\\lVert\\mathbf{u}\\rVert\\,\\lVert\\mathbf{v}\\rVert}.\n\\tag{25.7}\n\n\nPPMI e SVD\nUm método estatístico direto: conte a coocorrência de palavras numa janela, transforme em informação mútua pontual positiva e reduza a dimensão com SVD (a mesma decomposição da PCA, Capítulo 15):\n\n\\mathrm{PPMI}(w, c) = \\max\\left(\\log\\frac{P(w, c)}{P(w)\\,P(c)},\\ 0\\right), \\qquad \\mathbf{M}_{\\mathrm{PPMI}} \\approx \\mathbf{U}_d\\boldsymbol\\Sigma_d\\mathbf{V}_d^\\top,\\ \\ \\mathbf{E} = \\mathbf{U}_d\\boldsymbol\\Sigma_d^{1/2}.\n\\tag{25.8}\n\ntoks &lt;- lapply(corpus, \\(f) strsplit(f, \" \")[[1]])\nvv &lt;- sort(unique(unlist(toks))); id &lt;- setNames(seq_along(vv), vv)\nM &lt;- matrix(0, length(vv), length(vv), dimnames = list(vv, vv)); janela &lt;- 2\nfor (s in toks) for (i in seq_along(s)) for (j in max(1, i - janela):min(length(s), i + janela))\n  if (i != j) M[id[s[i]], id[s[j]]] &lt;- M[id[s[i]], id[s[j]]] + 1\nP &lt;- M / sum(M); pw &lt;- rowSums(P); pc &lt;- colSums(P)\nPPMI &lt;- pmax(log(P / outer(pw, pc)), 0); PPMI[!is.finite(PPMI)] &lt;- 0\nsv &lt;- svd(PPMI); d &lt;- 10\nE &lt;- sv$u[, 1:d] %*% diag(sqrt(sv$d[1:d])); rownames(E) &lt;- vv\ncosseno &lt;- function(a, b) sum(a * b) / sqrt(sum(a^2) * sum(b^2))\nvizinhos &lt;- function(w, k = 3) {\n  s &lt;- apply(E, 1, cosseno, b = E[w, ]); s &lt;- sort(s[names(s) != w], decreasing = TRUE)\n  paste(names(s)[1:k], collapse = \", \")\n}\nsapply(c(\"gato\", \"uva\", \"recife\", \"mediana\"), vizinhos)\n#&gt;                         gato                          uva \n#&gt;   \"cavalo, coelho, cachorro\"        \"manga, maçã, banana\" \n#&gt;                       recife                      mediana \n#&gt; \"fortaleza, salvador, natal\"    \"média, variância, dados\"\n\n\ngrupos &lt;- list(animal = c(\"gato\", \"cachorro\", \"cavalo\", \"coelho\"),\n               fruta = c(\"maçã\", \"banana\", \"uva\", \"manga\"),\n               cidade = c(\"fortaleza\", \"recife\", \"salvador\", \"natal\"),\n               estatística = c(\"média\", \"mediana\", \"variância\", \"amostra\"))\nalvo &lt;- unlist(grupos)\npc2 &lt;- prcomp(E[alvo, ])$x[, 1:2]\nemb &lt;- data.frame(pc2, palavra = alvo, grupo = rep(names(grupos), each = 4)) |&gt;\n  group_by(grupo) |&gt;\n  mutate(lx = mean(PC1) + 0.08, ly = mean(PC2) + (row_number() - 2.5) * 0.09) |&gt; ungroup()\nggplot(emb, aes(PC1, PC2, colour = grupo)) +\n  geom_segment(aes(xend = lx, yend = ly), colour = \"#2A2A2A\", linewidth = 0.3) +\n  geom_point(size = 3) +\n  geom_text(aes(lx, ly, label = palavra), hjust = 0, nudge_x = 0.02, size = 3.4, show.legend = FALSE) +\n  scale_x_continuous(expand = expansion(mult = c(0.08, 0.25))) +\n  scale_colour_manual(values = c(animal = thr$branco, fruta = thr$cinza, cidade = thr$cinza_claro,\n                                 estatística = thr$brasa), name = NULL) +\n  labs(title = \"Significado é vizinhança.\", x = \"componente 1\", y = \"componente 2\")\n\n\n\n\n\n\n\nFigura 25.1: Embeddings PPMI-SVD projetados em duas dimensões: os campos de significado se separam\n\n\n\n\n\n\n\nword2vec\nO word2vec (Mikolov et al., 2013) aprende os embeddings com uma rede rasa. Na variante skip-gram com amostragem negativa, para cada par (palavra w, contexto c) observado e k pares falsos c'_j sorteados, maximiza-se\n\n\\log\\sigma(\\mathbf{v}_c^\\top\\mathbf{v}_w) + \\sum_{j=1}^{k}\\log\\sigma(-\\mathbf{v}_{c'_j}^\\top\\mathbf{v}_w).\n\\tag{25.9}\nÉ uma regressão logística que separa pares reais de pares sorteados. Levy e Goldberg (2014) mostraram que esse objetivo fatoriza implicitamente uma matriz de PMI deslocada: os dois métodos acima são parentes próximos. Os embeddings capturam relações como analogias lineares (\\mathbf{v}_{\\text{rei}} - \\mathbf{v}_{\\text{homem}} + \\mathbf{v}_{\\text{mulher}} \\approx \\mathbf{v}_{\\text{rainha}}).\n\n\nLimite dos embeddings estáticos\nCada palavra tem um único vetor, qualquer que seja o contexto. “Banco” de sentar e “banco” financeiro ficam misturados. Os embeddings contextuais dos transformers resolvem isso: o vetor de cada token é recalculado a partir da frase inteira.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/25-linguagem.html#exercícios",
+    "href": "parte-5/25-linguagem.html#exercícios",
+    "title": "25  Linguagem: tokens, n-gramas e embeddings",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nTreine o BPE com 20, 100 e 200 fusões. Como mudam o tamanho do vocabulário e o número médio de tokens por palavra?\nCalcule a perplexidade do bigrama com Laplace usando +0{,}1 em vez de +1. Melhora?\nMostre que a perplexidade de um modelo uniforme sobre V palavras é exatamente V.\nCalcule o TF-IDF das palavras “a”, “mediana” e “férias” considerando cada frase do corpus como um documento.\nReduza a janela de coocorrência para 1 e refaça os vizinhos mais próximos. O que muda?",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>25</span>  <span class='chapter-title'>Linguagem: tokens, n-gramas e embeddings</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html",
+    "href": "parte-5/26-transformers-llm.html",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "",
+    "text": "26.1 Do contexto fixo à atenção\nO trigrama olha duas palavras para trás. As redes recorrentes (Capítulo 24) carregam o passado num único vetor de estado, que vira gargalo em textos longos e obriga a processar um token de cada vez. A atenção (Bahdanau et al., 2015; Vaswani et al., 2017) permite que cada posição consulte diretamente todas as outras e decida quanto pesar cada uma. O artigo Attention Is All You Need (2017) descartou a recorrência e propôs o transformer, base de todos os LLMs atuais.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#embeddings-de-entrada-e-posição",
+    "href": "parte-5/26-transformers-llm.html#embeddings-de-entrada-e-posição",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.2 Embeddings de entrada e posição",
+    "text": "26.2 Embeddings de entrada e posição\n\nO texto é tokenizado (Capítulo 25) em uma sequência de n ids.\nCada id indexa uma linha da matriz de embeddings \\mathbf{W}_E \\in \\mathbb{R}^{V \\times d}, gerando \\mathbf{X} \\in \\mathbb{R}^{n \\times d}.\nComo a atenção trata a sequência como um conjunto, sem ordem, soma-se uma codificação posicional. A versão senoidal original é\n\n\nPE_{(pos,\\,2i)} = \\sin\\!\\left(\\frac{pos}{10000^{2i/d}}\\right), \\qquad PE_{(pos,\\,2i+1)} = \\cos\\!\\left(\\frac{pos}{10000^{2i/d}}\\right).\n\\tag{26.1}\nCada dimensão oscila em uma frequência diferente, como os ponteiros de um relógio. Modelos atuais preferem posições rotativas (RoPE), que giram os vetores de consulta e chave por um ângulo proporcional à posição, de modo que o produto interno dependa só da distância relativa.\n\npos_enc &lt;- function(n, d) {\n  pe &lt;- matrix(0, n, d)\n  for (i in seq(0, d - 1, by = 2)) {\n    freq &lt;- 1 / 10000^(i / d)\n    pe[, i + 1] &lt;- sin((0:(n - 1)) * freq); pe[, i + 2] &lt;- cos((0:(n - 1)) * freq)\n  }\n  pe\n}\nPE &lt;- pos_enc(64, 64)\ndata.frame(expand.grid(pos = 1:64, dim = 1:64), v = as.vector(PE)) |&gt;\n  ggplot(aes(dim, pos, fill = v)) + geom_raster() +\n  scale_fill_gradient2(low = \"#3A3A3A\", mid = thr$preto, high = thr$branco, guide = \"none\") +\n  scale_y_reverse() +\n  labs(title = \"Cada posição, uma assinatura.\", subtitle = \"Dimensões baixas giram rápido; altas, devagar\",\n       x = \"dimensão do embedding\", y = \"posição na sequência\") +\n  theme_thr(grade = FALSE)\n\n\n\n\n\n\n\nFigura 26.1: Codificação posicional senoidal: 64 posições × 64 dimensões",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#atenção-por-produto-escalar",
+    "href": "parte-5/26-transformers-llm.html#atenção-por-produto-escalar",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.3 Atenção por produto escalar",
+    "text": "26.3 Atenção por produto escalar\nCada token gera três vetores por projeções lineares aprendidas:\n\nconsulta (query) \\mathbf{q} = \\mathbf{x}\\mathbf{W}_Q: o que este token procura;\nchave (key) \\mathbf{k} = \\mathbf{x}\\mathbf{W}_K: o que este token oferece;\nvalor (value) \\mathbf{v} = \\mathbf{x}\\mathbf{W}_V: a informação que ele passa adiante.\n\nPara a sequência inteira, \\mathbf{Q} = \\mathbf{X}\\mathbf{W}_Q, \\mathbf{K} = \\mathbf{X}\\mathbf{W}_K, \\mathbf{V} = \\mathbf{X}\\mathbf{W}_V, e\n\n\\mathrm{Atenção}(\\mathbf{Q}, \\mathbf{K}, \\mathbf{V}) = \\mathrm{softmax}\\!\\left(\\frac{\\mathbf{Q}\\mathbf{K}^\\top}{\\sqrt{d_k}} + \\mathbf{M}\\right)\\mathbf{V}.\n\\tag{26.2}\n\n\\mathbf{Q}\\mathbf{K}^\\top é a matriz n \\times n de afinidades entre todas as posições.\nA divisão por \\sqrt{d_k} mantém a variância dos escores perto de 1: se \\mathbf{q} e \\mathbf{k} têm componentes independentes de variância 1, \\mathrm{Var}(\\mathbf{q}^\\top\\mathbf{k}) = d_k. Sem a escala, a softmax satura e os gradientes somem.\nA softmax é aplicada por linha: cada posição distribui uma unidade de atenção entre as demais.\n\\mathbf{M} é a máscara causal: M_{ij} = -\\infty se j &gt; i, e 0 caso contrário. Num modelo que gera texto, a posição i não pode olhar o futuro.\n\nO resultado é uma média ponderada dos valores: o novo vetor de cada token mistura informação dos tokens relevantes. É uma regressão de kernel (Nadaraya-Watson) com pesos aprendidos.\n\natencao &lt;- function(X, Wq, Wk, Wv, causal = TRUE) {\n  Q &lt;- X %*% Wq; K &lt;- X %*% Wk; V &lt;- X %*% Wv\n  S &lt;- Q %*% t(K) / sqrt(ncol(K))\n  if (causal) S[upper.tri(S)] &lt;- -Inf\n  A &lt;- softmax_lin(S)\n  list(saida = A %*% V, pesos = A)\n}\ntokens &lt;- c(\"a\", \"média\", \"da\", \"amostra\", \"estima\", \"a\", \"média\", \"populacional\")\nn &lt;- length(tokens); d &lt;- 16; dk &lt;- 8\nX &lt;- matrix(rnorm(n * d), n, d) + pos_enc(n, d)\nWq &lt;- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)\nWk &lt;- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)\nWv &lt;- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)\nat &lt;- atencao(X, Wq, Wk, Wv)\nround(rowSums(at$pesos), 6)   # cada linha soma 1\n#&gt; [1] 1 1 1 1 1 1 1 1\ndim(at$saida)\n#&gt; [1] 8 8\n\n\nrot &lt;- paste0(seq_len(n), \". \", tokens)\ndata.frame(expand.grid(consulta = rot, chave = rot), peso = as.vector(at$pesos)) |&gt;\n  mutate(consulta = factor(consulta, rev(rot)), chave = factor(chave, rot)) |&gt;\n  ggplot(aes(chave, consulta, fill = peso)) +\n  geom_tile(colour = thr$preto, linewidth = 0.8) +\n  scale_fill_gradient(low = thr$preto, high = thr$branco, guide = \"none\") +\n  labs(title = \"O futuro é invisível.\", subtitle = \"Pesos de uma cabeça com parâmetros aleatórios (antes do treino)\",\n       x = \"chave (posição consultada)\", y = \"consulta\") +\n  theme_thr(grade = FALSE) + theme(axis.text.x = element_text(angle = 45, hjust = 1))\n\n\n\n\n\n\n\nFigura 26.2: Pesos de atenção com máscara causal: cada token só enxerga a si e aos anteriores\n\n\n\n\n\n\nMúltiplas cabeças\nUma única atenção captura um tipo de relação por vez. A atenção multi-cabeça roda h atenções em paralelo, cada uma com suas projeções de dimensão d_k = d/h, concatena e projeta de volta:\n\n\\mathrm{MultiHead}(\\mathbf{X}) = \\mathrm{Concat}(\\mathrm{head}_1, \\dots, \\mathrm{head}_h)\\,\\mathbf{W}_O, \\qquad \\mathrm{head}_j = \\mathrm{Atenção}(\\mathbf{X}\\mathbf{W}_Q^{(j)}, \\mathbf{X}\\mathbf{W}_K^{(j)}, \\mathbf{X}\\mathbf{W}_V^{(j)}).\n\\tag{26.3}\nEm modelos treinados, cabeças diferentes se especializam: uma liga pronomes a seus referentes, outra segue a sintaxe, outra copia padrões vistos antes no contexto (as induction heads, ligadas ao aprendizado em contexto).",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#o-bloco-transformer",
+    "href": "parte-5/26-transformers-llm.html#o-bloco-transformer",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.4 O bloco transformer",
+    "text": "26.4 O bloco transformer\nUm bloco do decodificador (arquitetura pré-normalização, usada pelos LLMs atuais) faz:\n\n\\begin{aligned}\n\\mathbf{H} &= \\mathbf{X} + \\mathrm{MultiHead}\\big(\\mathrm{LN}(\\mathbf{X})\\big),\\\\\n\\mathbf{Y} &= \\mathbf{H} + \\mathrm{FFN}\\big(\\mathrm{LN}(\\mathbf{H})\\big), \\qquad \\mathrm{FFN}(\\mathbf{z}) = \\phi(\\mathbf{z}\\mathbf{W}_1 + \\mathbf{b}_1)\\,\\mathbf{W}_2 + \\mathbf{b}_2.\n\\end{aligned}\n\\tag{26.4}\n\nConexões residuais (\\mathbf{X} + \\dots): cada camada soma uma correção à representação, o que deixa o gradiente atravessar dezenas de camadas.\nLayer norm: \\mathrm{LN}(\\mathbf{z}) = \\boldsymbol\\gamma \\odot \\frac{\\mathbf{z} - \\bar z}{\\sqrt{s_z^2 + \\epsilon}} + \\boldsymbol\\beta, padronizando cada vetor de token.\nFFN: uma rede densa aplicada a cada posição separadamente, com dimensão interna em geral 4d e ativação GELU ou SwiGLU. A atenção mistura informação entre tokens; a FFN processa cada token. Boa parte do “conhecimento factual” do modelo parece estar guardada nas FFNs.\n\nEmpilham-se L blocos. No fim, uma última layer norm e uma projeção para o vocabulário produzem os logits de cada posição, e a softmax dá P(w_{t+1} \\mid w_{\\le t}).\n\nlayer_norm &lt;- function(Z, eps = 1e-5) t(apply(Z, 1, \\(z) (z - mean(z)) / sqrt(mean((z - mean(z))^2) + eps)))\ngelu &lt;- function(z) 0.5 * z * (1 + tanh(sqrt(2 / pi) * (z + 0.044715 * z^3)))\niniciar_bloco &lt;- function(d, h) {\n  dk &lt;- d / h; r &lt;- \\(a, b) matrix(rnorm(a * b, sd = 0.02), a, b)\n  list(cabecas = lapply(1:h, \\(j) list(Wq = r(d, dk), Wk = r(d, dk), Wv = r(d, dk))),\n       Wo = r(d, d), W1 = r(d, 4 * d), b1 = rep(0, 4 * d), W2 = r(4 * d, d), b2 = rep(0, d))\n}\nbloco &lt;- function(X, p) {\n  Xn &lt;- layer_norm(X)\n  cab &lt;- do.call(cbind, lapply(p$cabecas, \\(c) atencao(Xn, c$Wq, c$Wk, c$Wv)$saida))\n  H &lt;- X + cab %*% p$Wo\n  Hn &lt;- layer_norm(H)\n  H + sweep(gelu(sweep(Hn %*% p$W1, 2, p$b1, \"+\")) %*% p$W2, 2, p$b2, \"+\")\n}\n# Mini-GPT: vocabulário 50, d = 32, 4 cabeças, 2 blocos\nV &lt;- 50; d &lt;- 32; ids &lt;- sample(V, 10)\nWE &lt;- matrix(rnorm(V * d, sd = 0.02), V, d)\nH &lt;- WE[ids, ] + pos_enc(length(ids), d)\nblocos &lt;- lapply(1:2, \\(l) iniciar_bloco(d, h = 4))\nfor (b in blocos) H &lt;- bloco(H, b)\nlogits &lt;- layer_norm(H) %*% t(WE)            # pesos amarrados: saída usa W_E transposta\nP &lt;- softmax_lin(logits)\ndim(P); round(sum(P[10, ]), 6)                # distribuição do próximo token após a 10ª posição\n#&gt; [1] 10 50\n#&gt; [1] 1\n\nEsse é o cálculo de um GPT inteiro, só que minúsculo e sem treino. Usar a transposta da matriz de embeddings na saída (pesos amarrados) economiza parâmetros.\n\nContando parâmetros\nPor bloco, a atenção tem 4d^2 parâmetros (\\mathbf{W}_Q, \\mathbf{W}_K, \\mathbf{W}_V, \\mathbf{W}_O) e a FFN, 8d^2 (de d para 4d e de volta). Somando, cerca de 12d^2 por bloco, mais os embeddings:\n\nN \\approx 12\\,L\\,d^2 + V d.\n\\tag{26.5}\n\nconta_param &lt;- function(L, d, V, ctx) {\n  por_bloco &lt;- 4 * d^2 + 4 * d + 8 * d^2 + 5 * d + 4 * d   # pesos, vieses e 2 layer norms\n  L * por_bloco + V * d + ctx * d + 2 * d\n}\nc(GPT2_small = conta_param(L = 12, d = 768, V = 50257, ctx = 1024),\n  aproximacao = 12 * 12 * 768^2 + 50257 * 768) / 1e6   # milhões\n#&gt;  GPT2_small aproximacao \n#&gt;      124,44      123,53\n\nO resultado reproduz os 124 milhões de parâmetros do GPT-2 small (Radford et al., 2019).\n\n\nCusto e memória\nA atenção custa O(n^2 d) em tempo e O(n^2) em memória por camada: dobrar o contexto quadruplica o custo. Daí o interesse em atenção eficiente (FlashAttention, janelas deslizantes, atenção esparsa). Na geração, as chaves e valores de tokens anteriores não mudam e são guardados no cache KV, de modo que cada novo token custa O(n d).",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#famílias-de-transformers",
+    "href": "parte-5/26-transformers-llm.html#famílias-de-transformers",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.5 Famílias de transformers",
+    "text": "26.5 Famílias de transformers\n\n\n\nTabela 26.1: As três famílias\n\n\n\n\n\n\n\n\n\n\n\n\nArquitetura\nAtenção\nObjetivo de treino\nExemplos\nUso\n\n\n\n\nCodificador\nbidirecional\nprever tokens mascarados\nBERT, RoBERTa\nclassificação, busca, embeddings\n\n\nDecodificador\ncausal\nprever o próximo token\nGPT, Claude, Llama\ngeração, chat, raciocínio\n\n\nCodificador-decodificador\nambas + cruzada\nreconstruir/traduzir sequência\nT5, BART\ntradução, resumo",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#pré-treinamento",
+    "href": "parte-5/26-transformers-llm.html#pré-treinamento",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.6 Pré-treinamento",
+    "text": "26.6 Pré-treinamento\nUm LLM decodificador é treinado para minimizar a entropia cruzada do próximo token em trilhões de tokens:\n\n\\mathcal{L}(\\boldsymbol\\theta) = -\\frac{1}{T}\\sum_{t=1}^{T}\\log P_{\\boldsymbol\\theta}(w_t \\mid w_{&lt;t}).\n\\tag{26.6}\nÉ exatamente a log-verossimilhança negativa média do modelo de linguagem (Equação 25.1), e \\exp(\\mathcal{L}) é a perplexidade (Equação 25.5). O mesmo critério do trigrama, com um estimador muito mais poderoso.\n\nLeis de escala\nA perda cai como lei de potência no número de parâmetros N e de tokens de treino D. O ajuste de Hoffmann et al. (2022, “Chinchilla”) é\n\nL(N, D) = E + \\frac{A}{N^{\\alpha}} + \\frac{B}{D^{\\beta}}, \\qquad E = 1{,}69,\\ A = 406{,}4,\\ B = 410{,}7,\\ \\alpha = 0{,}34,\\ \\beta = 0{,}28.\n\\tag{26.7}\nCom orçamento de computação C \\approx 6ND operações, a alocação ótima cresce N e D em proporções parecidas, cerca de 20 tokens por parâmetro. E é a entropia irredutível do texto. Na prática, modelos atuais são treinados com muito mais tokens que isso, porque um modelo menor é mais barato de usar.\n\nL_ch &lt;- function(N, D) 1.69 + 406.4 / N^0.34 + 410.7 / D^0.28\nD &lt;- 10^seq(9, 13, length.out = 100)\nbind_rows(lapply(c(1e8, 1e9, 7e10), \\(N)\n  data.frame(D, perda = L_ch(N, D), modelo = paste0(format(N / 1e9, decimal.mark = \",\"), \" bi parâmetros\")))) |&gt;\n  ggplot(aes(D, perda, colour = modelo)) +\n  geom_hline(yintercept = 1.69, linetype = 2) +\n  geom_line(linewidth = 1) +\n  scale_x_log10() +\n  scale_colour_manual(values = c(thr$cinza_esc, thr$cinza, thr$branco), name = NULL) +\n  labs(title = \"Mais dados ajudam, até o tamanho virar o limite.\",\n       subtitle = \"Tracejado: entropia irredutível E\", x = \"tokens de treino (escala log)\", y = \"perda (nats/token)\")\n\n\n\n\n\n\n\nFigura 26.3: Perda prevista pela lei de Chinchilla para três tamanhos de modelo",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#do-modelo-de-linguagem-ao-assistente",
+    "href": "parte-5/26-transformers-llm.html#do-modelo-de-linguagem-ao-assistente",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.7 Do modelo de linguagem ao assistente",
+    "text": "26.7 Do modelo de linguagem ao assistente\nO modelo pré-treinado completa texto; não segue instruções. O pós-treinamento o transforma em assistente:\n\nAjuste fino supervisionado (SFT): continuar o treino com pares (instrução, resposta ideal) escritos por pessoas.\nModelo de recompensa: pessoas comparam duas respostas; ajusta-se um modelo r_\\phi pelo modelo de Bradley-Terry, o mesmo das comparações pareadas em estatística:\n\n\nP(y_a \\succ y_b \\mid x) = \\sigma\\big(r_\\phi(x, y_a) - r_\\phi(x, y_b)\\big).\n\\tag{26.8}\n\nRLHF: otimiza-se a política \\pi_\\theta para maximizar a recompensa sem se afastar demais do modelo de referência \\pi_{ref}:\n\n\n\\max_{\\theta}\\ \\mathbb{E}_{x,\\ y \\sim \\pi_\\theta}\\big[r_\\phi(x, y)\\big] - \\beta\\,\\mathrm{KL}\\big(\\pi_\\theta(\\cdot\\mid x)\\,\\|\\,\\pi_{ref}(\\cdot\\mid x)\\big).\n\\tag{26.9}\n\nDPO (Rafailov et al., 2023) resolve o mesmo problema sem modelo de recompensa explícito, com uma perda logística direta sobre os pares preferido (y_w) e rejeitado (y_l):\n\n\n\\mathcal{L}_{DPO} = -\\log\\sigma\\!\\left(\\beta\\log\\frac{\\pi_\\theta(y_w\\mid x)}{\\pi_{ref}(y_w\\mid x)} - \\beta\\log\\frac{\\pi_\\theta(y_l\\mid x)}{\\pi_{ref}(y_l\\mid x)}\\right).\n\\tag{26.10}\nOutras técnicas: treino com princípios escritos (IA constitucional), aprendizado por reforço com recompensas verificáveis (respostas de matemática e código conferidas automaticamente) e cadeias de raciocínio longas antes da resposta final.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#decodificação",
+    "href": "parte-5/26-transformers-llm.html#decodificação",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.8 Decodificação",
+    "text": "26.8 Decodificação\nO modelo entrega uma distribuição; a decodificação decide qual token emitir.\n\nGulosa: sempre o mais provável. Determinística, tende a repetir.\nTemperatura \\tau: p_k \\propto \\exp(z_k/\\tau). \\tau &lt; 1 concentra; \\tau &gt; 1 espalha.\nTop-k: amostra só entre os k tokens mais prováveis.\nTop-p (núcleo): amostra entre o menor conjunto de tokens cuja probabilidade acumulada passa de p (Holtzman et al., 2020). O tamanho do conjunto se adapta à incerteza do modelo.\n\n\nlogits &lt;- c(estima = 3.1, resume = 2.6, mede = 2.2, descreve = 1.9, calcula = 1.2,\n            gato = -0.5, banana = -1.0, recife = -1.4, azul = -2.0, voa = -2.5)\ntemperatura &lt;- function(z, tau) { p &lt;- exp(z / tau); p / sum(p) }\ntop_k &lt;- function(p, k) { q &lt;- p; q[rank(-q) &gt; k] &lt;- 0; q / sum(q) }\ntop_p &lt;- function(p, lim) {\n  o &lt;- order(p, decreasing = TRUE); acum &lt;- cumsum(p[o])\n  manter &lt;- o[seq_len(which(acum &gt;= lim)[1])]\n  q &lt;- p * 0; q[manter] &lt;- p[manter]; q / sum(q)\n}\np1 &lt;- temperatura(logits, 1)\nround(rbind(`τ = 0,5` = temperatura(logits, 0.5), `τ = 1` = p1, `τ = 2` = temperatura(logits, 2),\n            `top-k 3` = top_k(p1, 3), `top-p 0,9` = top_p(p1, 0.9)), 3)\n#&gt;           estima resume  mede descreve calcula  gato banana recife  azul   voa\n#&gt; τ = 0,5    0,607  0,223 0,100    0,055   0,014 0,000  0,000  0,000 0,000 0,000\n#&gt; τ = 1      0,395  0,240 0,161    0,119   0,059 0,011  0,007  0,004 0,002 0,001\n#&gt; τ = 2      0,257  0,200 0,164    0,141   0,099 0,042  0,033  0,027 0,020 0,016\n#&gt; top-k 3    0,497  0,301 0,202    0,000   0,000 0,000  0,000  0,000 0,000 0,000\n#&gt; top-p 0,9  0,432  0,262 0,176    0,130   0,000 0,000  0,000  0,000 0,000 0,000\n\n\nbind_rows(lapply(c(0.5, 1, 2), \\(tau) data.frame(token = names(logits), p = temperatura(logits, tau),\n                                                  tau = paste(\"τ =\", format(tau, decimal.mark = \",\"))))) |&gt;\n  mutate(token = factor(token, names(logits)), destaque = token == \"estima\") |&gt;\n  ggplot(aes(token, p, fill = destaque)) + geom_col(width = 0.7) +\n  facet_wrap(~tau, ncol = 1) +\n  scale_fill_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$brasa), guide = \"none\") +\n  scale_y_continuous(labels = scales::percent) +\n  labs(title = \"Temperatura baixa, resposta previsível.\", subtitle = \"Contexto: \\\"a média da amostra ...\\\"\",\n       x = NULL, y = \"probabilidade\") +\n  theme(axis.text.x = element_text(angle = 30, hjust = 1))\n\n\n\n\n\n\n\nFigura 26.4: Efeito da temperatura na distribuição do próximo token",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#usando-llms-com-dados",
+    "href": "parte-5/26-transformers-llm.html#usando-llms-com-dados",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.9 Usando LLMs com dados",
+    "text": "26.9 Usando LLMs com dados\n\nRecuperação aumentada (RAG)\nEm vez de confiar na memória do modelo, busca-se em uma base de documentos os trechos relevantes e eles entram no contexto:\n\nDivida os documentos em trechos e calcule o embedding de cada um (com um modelo codificador).\nPara uma pergunta, calcule seu embedding e recupere os trechos de maior similaridade do cosseno (Equação 25.7), em geral combinada com busca lexical (BM25).\nMonte o prompt com os trechos e peça a resposta citando as fontes.\n\nRAG reduz alucinação em fatos que mudam e permite usar dados privados sem treinar o modelo. Sua qualidade depende mais da recuperação que do gerador.\n\n\nAprendizado em contexto\nExemplos no prompt (few-shot) mudam o comportamento sem alterar nenhum peso. O modelo faz, dentro da atenção, algo análogo a ajustar um modelo simples aos exemplos dados.\n\n\nAjuste fino eficiente\nAjustar todos os bilhões de pesos é caro. O LoRA (Hu et al., 2022) congela \\mathbf{W} e aprende uma correção de posto baixo, \\mathbf{W} + \\mathbf{B}\\mathbf{A}, com \\mathbf{B} \\in \\mathbb{R}^{d \\times r}, \\mathbf{A} \\in \\mathbb{R}^{r \\times d} e r \\ll d: a mesma ideia da aproximação de posto baixo pela SVD.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#avaliação-estatística-de-llms",
+    "href": "parte-5/26-transformers-llm.html#avaliação-estatística-de-llms",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "26.10 Avaliação estatística de LLMs",
+    "text": "26.10 Avaliação estatística de LLMs\nAvaliar LLMs é um problema estatístico, e os métodos deste livro se aplicam diretamente:\n\nAcurácia em benchmark é uma proporção: reporte o intervalo de confiança (Capítulo 5). Com 500 questões e 80% de acerto, o intervalo de 95% tem cerca de ±3,5 pontos.\nComparar dois modelos nas mesmas questões é um desenho pareado: use McNemar (Capítulo 8) ou bootstrap pareado, não dois intervalos separados.\nRespostas são aleatórias com temperatura &gt; 0: repita e modele a variância entre execuções.\nContaminação: questões do benchmark podem ter vazado para os dados de treino, inflando o resultado (é o vazamento de dados do Capítulo 22).\nLLM como juiz: tem vieses (posição, tamanho da resposta, preferência pelo próprio estilo). Calibre contra avaliação humana.\n\n\n# Dois modelos nas mesmas 500 questões (simulado)\nn &lt;- 500\ndificuldade &lt;- rnorm(n)\nacerta_A &lt;- rbinom(n, 1, plogis(1.6 - 1.2 * dificuldade))\nacerta_B &lt;- rbinom(n, 1, plogis(1.9 - 1.2 * dificuldade))\ntab &lt;- table(A = factor(acerta_A, 0:1, c(\"erra\", \"acerta\")), B = factor(acerta_B, 0:1, c(\"erra\", \"acerta\")))\ntab\n#&gt;         B\n#&gt; A        erra acerta\n#&gt;   erra     28     88\n#&gt;   acerta   48    336\nc(acuracia_A = mean(acerta_A), acuracia_B = mean(acerta_B))\n#&gt; acuracia_A acuracia_B \n#&gt;      0,768      0,848\nmcnemar.test(tab)$p.value                           # pareado\n#&gt; [1] 0,00082514\nprop.test(c(sum(acerta_A), sum(acerta_B)), c(n, n))$p.value   # ignora o pareamento: menos poder\n#&gt; [1] 0,001741\nboot_dif &lt;- replicate(5000, { i &lt;- sample(n, replace = TRUE); mean(acerta_B[i] - acerta_A[i]) })\nquantile(boot_dif, c(0.025, 0.975))                 # IC bootstrap pareado da diferença\n#&gt;  2,5% 97,5% \n#&gt; 0,036 0,126\n\n\nAlucinação e incerteza\nUm LLM é treinado para produzir texto provável, não texto verdadeiro. Quando não sabe, tende a gerar uma resposta fluente e plausível. Estratégias estatísticas para lidar com isso:\n\nCalibração: verificar se a confiança declarada (ou a probabilidade dos tokens) corresponde à taxa de acerto (Capítulo 22).\nConsistência: amostrar várias respostas e medir a concordância entre elas; baixa concordância sinaliza incerteza.\nPredição conformal para LLMs: construir conjuntos de respostas com garantia de cobertura, ou decidir quando o modelo deve se abster.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
+    "objectID": "parte-5/26-transformers-llm.html#exercícios",
+    "href": "parte-5/26-transformers-llm.html#exercícios",
+    "title": "26  Transformers e grandes modelos de linguagem",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nRemova a divisão por \\sqrt{d_k} na função atencao com d_k = 256 e veja os pesos. O que acontece com a softmax?\nCalcule os parâmetros de um modelo com L = 32, d = 4096 e V = 32\\,000. Compare com a aproximação 12Ld^2.\nPela Equação 26.7, qual a perda prevista para N = 7 \\times 10^{10} e D = 1{,}4 \\times 10^{12} (o Chinchilla original)?\nEm top_p, qual o número de tokens mantidos com p = 0{,}5 e p = 0{,}99? Por que top-p se adapta melhor que top-k?\nNa simulação de avaliação, aumente n para 2.000 questões. O que acontece com o valor-p de McNemar e com a largura do intervalo bootstrap?\nExplique por que minimizar a perplexidade de um modelo de trigramas e pré-treinar um GPT são o mesmo problema estatístico com estimadores diferentes.",
+    "crumbs": [
+      "Aprendizado de máquina e IA",
+      "<span class='chapter-number'>26</span>  <span class='chapter-title'>Transformers e grandes modelos de linguagem</span>"
+    ]
+  },
+  {
     "objectID": "apendices/a-formulario.html",
     "href": "apendices/a-formulario.html",
     "title": "Apêndice A — Formulário",
@@ -1611,6 +2392,28 @@
     ]
   },
   {
+    "objectID": "apendices/a-formulario.html#inferência-avançada",
+    "href": "apendices/a-formulario.html#inferência-avançada",
+    "title": "Apêndice A — Formulário",
+    "section": "A.7 Inferência avançada",
+    "text": "A.7 Inferência avançada\n\n\n\nTabela A.7: Bayes, causalidade, mistos e alta dimensão Capítulo 18, Capítulo 19, Capítulo 20, Capítulo 21\n\n\n\n\n\n\n\n\n\nResultado\nFórmula\n\n\n\n\nPosteriori\np(\\theta\\mid y) \\propto p(y\\mid\\theta)\\,p(\\theta)\n\n\nBeta-Binomial\nBeta(a,b) + x em n → Beta(a+x,\\ b+n-x)\n\n\nMetropolis\naceita com prob. \\min\\{1,\\ p(\\theta^*\\mid y)/p(\\theta^{(t)}\\mid y)\\}\n\n\n\\hat R\n\\sqrt{\\left(\\frac{n-1}{n}W + \\frac{1}{n}B\\right)/W}\n\n\nELBO\n\\mathbb{E}_q[\\log p(y,\\theta)] - \\mathbb{E}_q[\\log q(\\theta)]\n\n\nATE\n\\mathbb{E}[Y(1) - Y(0)]\n\n\nIPW\n\\frac{1}{n}\\sum\\left[\\frac{T_iY_i}{\\hat e_i} - \\frac{(1-T_i)Y_i}{1-\\hat e_i}\\right]\n\n\nDiD\n(\\bar Y_{T,1} - \\bar Y_{T,0}) - (\\bar Y_{C,1} - \\bar Y_{C,0})\n\n\nIV (Wald)\n\\mathrm{cov}(Z,Y)/\\mathrm{cov}(Z,T)\n\n\nModelo misto\n\\mathbf{y} = \\mathbf{X}\\boldsymbol\\beta + \\mathbf{Z}\\mathbf{b} + \\boldsymbol\\varepsilon\n\n\nICC\n\\sigma_b^2/(\\sigma_b^2 + \\sigma^2)\n\n\nRidge\n(\\mathbf{X}^\\top\\mathbf{X} + n\\lambda\\mathbf{I})^{-1}\\mathbf{X}^\\top\\mathbf{y}\n\n\nSoft-threshold\nS(z,\\lambda) = \\mathrm{sinal}(z)(\\lvert z\\rvert - \\lambda)_+",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Formulário</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/a-formulario.html#aprendizado-de-máquina-e-ia",
+    "href": "apendices/a-formulario.html#aprendizado-de-máquina-e-ia",
+    "title": "Apêndice A — Formulário",
+    "section": "A.8 Aprendizado de máquina e IA",
+    "text": "A.8 Aprendizado de máquina e IA\n\n\n\nTabela A.8: Aprendizado de máquina, linguagem e transformers Capítulo 22, Capítulo 23, Capítulo 24, Capítulo 25, Capítulo 26\n\n\n\n\n\n\n\n\n\nResultado\nFórmula\n\n\n\n\nViés-variância\n\\sigma^2 + \\text{viés}^2 + \\text{variância}\n\n\nValidação cruzada\n\\frac{1}{k}\\sum_j \\mathrm{Erro}_j\n\n\nBrier / Log-loss\n\\frac{1}{n}\\sum(\\hat p_i - y_i)^2 / -\\frac{1}{n}\\sum[y_i\\log\\hat p_i + (1-y_i)\\log(1-\\hat p_i)]\n\n\nConformal\n$q = $ quantil \\lceil (n_c+1)(1-\\alpha)\\rceil/n_c dos escores\n\n\nGini\n\\sum_k \\hat p_k(1-\\hat p_k)\n\n\nBoosting\nF_m = F_{m-1} + \\nu\\,h_m\n\n\nSoftmax\ne^{z_k}/\\sum_j e^{z_j}\n\n\nAdam\n\\theta_t = \\theta_{t-1} - \\eta\\,\\hat m_t/(\\sqrt{\\hat v_t} + \\epsilon)\n\n\nBigrama (MV)\nC(w_{t-1}, w_t)/C(w_{t-1})\n\n\nPerplexidade\n\\exp\\left(-\\frac{1}{N}\\sum\\log P(w_t\\mid\\text{contexto})\\right)\n\n\nTF-IDF\n\\text{tf}(t,d)\\log(N/\\text{df}(t))\n\n\nPPMI\n\\max(\\log\\frac{P(w,c)}{P(w)P(c)}, 0)\n\n\nAtenção\n\\mathrm{softmax}(\\mathbf{Q}\\mathbf{K}^\\top/\\sqrt{d_k} + \\mathbf{M})\\mathbf{V}\n\n\nParâmetros de um transformer\nN \\approx 12Ld^2 + Vd\n\n\nChinchilla\nL(N,D) = E + A/N^\\alpha + B/D^\\beta\n\n\nBradley-Terry\n\\sigma(r(x,y_a) - r(x,y_b))",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Formulário</span>"
+    ]
+  },
+  {
     "objectID": "apendices/b-qual-teste.html",
     "href": "apendices/b-qual-teste.html",
     "title": "Apêndice B — Qual teste usar",
@@ -1644,11 +2447,22 @@
     ]
   },
   {
+    "objectID": "apendices/b-qual-teste.html#prever-ou-explicar",
+    "href": "apendices/b-qual-teste.html#prever-ou-explicar",
+    "title": "Apêndice B — Qual teste usar",
+    "section": "B.3 Prever ou explicar?",
+    "text": "B.3 Prever ou explicar?\n\n\n\nTabela B.4: Objetivos de modelagem e predição\n\n\n\n\n\n\n\n\n\n\nObjetivo\nAbordagem\nValidação\n\n\n\n\nEstimar um efeito e sua incerteza\nmodelo estatístico (Partes III e IV)\ndiagnóstico de resíduos, intervalos\n\n\nEstimar um efeito causal\ndesenho + ajuste (IPW, AIPW, DiD, IV)\nbalanceamento, sensibilidade\n\n\nPrever bem com dados tabulares\nfloresta aleatória, gradient boosting\nvalidação cruzada sem vazamento\n\n\nPrever com p \\gg n\nLasso, elastic net\nvalidação cruzada para \\lambda\n\n\nImagem, som, texto\nredes profundas, transformers\nconjunto de teste separado\n\n\nIntervalo de previsão com garantia\npredição conformal sobre qualquer modelo\ncobertura no teste\n\n\nComparar dois modelos nas mesmas questões\nMcNemar, bootstrap pareado\n—",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Qual teste usar</span>"
+    ]
+  },
+  {
     "objectID": "apendices/b-qual-teste.html#paramétrico-ou-não-paramétrico",
     "href": "apendices/b-qual-teste.html#paramétrico-ou-não-paramétrico",
     "title": "Apêndice B — Qual teste usar",
-    "section": "B.3 Paramétrico ou não paramétrico?",
-    "text": "B.3 Paramétrico ou não paramétrico?\n\nA variável é ordinal? Não paramétrico.\nA amostra é grande (dezenas por grupo) e sem outliers extremos? Paramétrico, pelo TCL.\nAmostra pequena: o QQ-plot dos resíduos é razoável? Se sim, paramétrico; se não, não paramétrico ou permutação.\nInteresse em médias (custo total, receita)? Prefira o paramétrico ou o bootstrap da média, porque a mediana responde outra pergunta.",
+    "section": "B.4 Paramétrico ou não paramétrico?",
+    "text": "B.4 Paramétrico ou não paramétrico?\n\nA variável é ordinal? Não paramétrico.\nA amostra é grande (dezenas por grupo) e sem outliers extremos? Paramétrico, pelo TCL.\nAmostra pequena: o QQ-plot dos resíduos é razoável? Se sim, paramétrico; se não, não paramétrico ou permutação.\nInteresse em médias (custo total, receita)? Prefira o paramétrico ou o bootstrap da média, porque a mediana responde outra pergunta.",
     "crumbs": [
       "Apêndices",
       "<span class='chapter-number'>B</span>  <span class='chapter-title'>Qual teste usar</span>"
@@ -1658,8 +2472,8 @@
     "objectID": "apendices/b-qual-teste.html#antes-de-qualquer-teste",
     "href": "apendices/b-qual-teste.html#antes-de-qualquer-teste",
     "title": "Apêndice B — Qual teste usar",
-    "section": "B.4 Antes de qualquer teste",
-    "text": "B.4 Antes de qualquer teste\n\nA hipótese foi definida antes de olhar os dados?\nAs unidades são independentes? Se não, qual é a estrutura (pareamento, blocos, tempo)?\nQual o menor efeito relevante? A amostra tem poder para ele?\nQuantos testes serão feitos? Qual correção será usada?\nComo será reportado: estimativa, intervalo e tamanho de efeito, não só o valor-p.",
+    "section": "B.5 Antes de qualquer teste",
+    "text": "B.5 Antes de qualquer teste\n\nA hipótese foi definida antes de olhar os dados?\nAs unidades são independentes? Se não, qual é a estrutura (pareamento, blocos, tempo)?\nQual o menor efeito relevante? A amostra tem poder para ele?\nQuantos testes serão feitos? Qual correção será usada?\nComo será reportado: estimativa, intervalo e tamanho de efeito, não só o valor-p.",
     "crumbs": [
       "Apêndices",
       "<span class='chapter-number'>B</span>  <span class='chapter-title'>Qual teste usar</span>"
@@ -1858,6 +2672,105 @@
     "title": "Apêndice C — Respostas dos exercícios",
     "section": "Capítulo 17",
     "text": "Capítulo 17\n\nEm risco e eventos: t=3: n=7, d=1 \\Rightarrow \\hat S = 6/7 = 0{,}857. t=6: n=5 (o 5+ saiu), d=2 \\Rightarrow \\hat S = 0{,}857 \\times 3/5 = 0{,}514. t=10: n=2 (o 8+ saiu), d=1 \\Rightarrow 0{,}257. t=12: n=1, d=1 \\Rightarrow 0.\n\n\nsummary(survfit(Surv(c(3, 5, 6, 6, 8, 10, 12), c(1, 0, 1, 1, 0, 1, 1)) ~ 1))$surv\n#&gt; [1] 0,85714 0,51429 0,25714 0,00000\ncox_v &lt;- coxph(Surv(time, status) ~ factor(trt) + celltype + karno, data = veteran)\ncox.zph(cox_v)\n#&gt;              chisq df       p\n#&gt; factor(trt)  0,206  1 0,64968\n#&gt; celltype    14,532  3 0,00226\n#&gt; karno       12,813  1 0,00034\n#&gt; GLOBAL      22,860  5 0,00036\n\n\nkarno e celltype violam a proporcionalidade (valores-p de Schoenfeld abaixo de 0,01): o efeito do escore de Karnofsky diminui com o tempo. Estratifique por celltype (strata(celltype)) e inclua interação de karno com o tempo.\nAs unidades censuradas sobreviveriam ainda mais; tratar o tempo de censura como tempo de evento puxa a média para baixo.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-18",
+    "href": "apendices/c-respostas.html#capítulo-18",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 18",
+    "text": "Capítulo 18\n\na &lt;- 2 + 7; b &lt;- 2 + 120 - 7\nc(media = a / (a + b), qbeta(c(0.025, 0.975), a, b))\n#&gt;    media                   \n#&gt; 0,072581 0,034003 0,124136\n\n\nCom s = 0{,}05 a aceitação passa de 90%, mas a cadeia anda devagar e o ESS despenca. Com s = 5 quase toda proposta é rejeitada, o traço fica em degraus e o ESS também cai. O ponto ótimo fica no meio.\n1/\\tau_n^2 = 1/\\tau_0^2 + n/\\sigma^2 \\to \\infty, então \\tau_n^2 \\approx \\sigma^2/n e \\mu_n \\approx \\tau_n^2\\, n\\bar y/\\sigma^2 = \\bar y. O peso da priori vai a zero.\nO intervalo de confiança descreve o procedimento em amostras repetidas; o de credibilidade descreve a crença sobre \\theta dados os dados observados. Com priori plana em modelos regulares os números coincidem, mas as afirmações são diferentes.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-19",
+    "href": "apendices/c-respostas.html#capítulo-19",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 19",
+    "text": "Capítulo 19\n\nSetas: engajamento → tratamento, engajamento → gasto, renda → tratamento, renda → gasto, tratamento → gasto. O conjunto {engajamento, renda} bloqueia as duas portas dos fundos.\ngasto_pos é descendente do desfecho. Controlar por ela absorve parte do efeito e distorce a estimativa: nunca ajuste por variáveis pós-tratamento.\n\n\nn &lt;- 4000; engaj &lt;- rnorm(n); renda &lt;- rnorm(n)\ntrat &lt;- rbinom(n, 1, plogis(-0.3 + 1.2 * engaj + 0.5 * renda))\nY &lt;- 100 + 15 * trat + 25 * engaj + 10 * renda + rnorm(n, sd = 20)\nps &lt;- fitted(glm(trat ~ engaj, family = binomial))           # propensão sem renda\nw &lt;- ifelse(trat == 1, 1 / ps, 1 / (1 - ps))\nipw &lt;- weighted.mean(Y[trat == 1], w[trat == 1]) - weighted.mean(Y[trat == 0], w[trat == 0])\nmu1 &lt;- predict(lm(Y ~ engaj + renda, subset = trat == 1), data.frame(engaj, renda))\nmu0 &lt;- predict(lm(Y ~ engaj + renda, subset = trat == 0), data.frame(engaj, renda))\naipw &lt;- mean(mu1 - mu0 + trat * (Y - mu1) / ps - (1 - trat) * (Y - mu0) / (1 - ps))\nc(IPW = ipw, AIPW = aipw)\n#&gt;    IPW   AIPW \n#&gt; 19,771 14,179\nc(valor_E = 1.8 + sqrt(1.8 * 0.8))\n#&gt; valor_E \n#&gt;       3\n\n\nO IPW fica viesado, porque a propensão omite um confundidor. O AIPW continua perto de 15, porque o modelo de desfecho está correto: é a dupla robustez.\nCom coeficiente 0,05, a estatística F cai para perto de 1 a 3 (instrumento fraco) e a estimativa IV fica instável e viesada em direção ao MQO.\nE = 3{,}0: um confundidor oculto precisaria estar associado tanto ao tratamento quanto ao desfecho com razão de riscos 3 para anular o efeito observado.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-20",
+    "href": "apendices/c-respostas.html#capítulo-20",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 20",
+    "text": "Capítulo 20\n\nm &lt;- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)\nvc &lt;- as.data.frame(VarCorr(m))$vcov\nc(ICC = vc[1] / sum(vc))\n#&gt;     ICC \n#&gt; 0,58931\nrbind(lm = summary(lm(Reaction ~ Days, sleepstudy))$coefficients[\"Days\", 1:2],\n      misto = summary(lmer(Reaction ~ Days + (Days | Subject), sleepstudy))$coefficients[\"Days\", 1:2])\n#&gt;       Estimate Std. Error\n#&gt; lm      10,467     1,2382\n#&gt; misto   10,467     1,5458\n\n\nO erro padrão do modelo misto é maior e honesto: as 10 medidas de cada pessoa não são 10 observações independentes, e a inclinação varia entre pessoas.\nO GLMM responde “para um mesmo indivíduo, quanto muda a chance”; o GEE responde “na população, quanto muda a proporção”. Na escala logística, o efeito condicional é maior em módulo que o marginal.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-21",
+    "href": "apendices/c-respostas.html#capítulo-21",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 21",
+    "text": "Capítulo 21\n\nCom p = 1 e \\mathbf{x}^\\top\\mathbf{x}/n = 1, a função objetivo é \\frac{1}{2n}\\lVert\\mathbf{y} - \\mathbf{x}\\beta\\rVert^2 + \\frac{\\lambda}{2}\\beta^2. Derivando: -\\frac{1}{n}\\mathbf{x}^\\top\\mathbf{y} + \\beta + \\lambda\\beta = 0, logo \\hat\\beta = \\hat\\beta_{MQO}/(1+\\lambda).\nO Lasso tende a escolher uma das duas variáveis quase idênticas e zerar a outra, de forma instável. O elastic net mantém as duas com coeficientes parecidos.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-22",
+    "href": "apendices/c-respostas.html#capítulo-22",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 22",
+    "text": "Capítulo 22\n\nCom mais dados, a variância dos polinômios de grau alto diminui e o grau ótimo tende a subir.\nAcurácia de 99% e sensibilidade 0. Por isso acurácia não serve para classes raras.\nA média da cobertura fica um pouco acima de 90%, como garante a Equação 22.5; a variação entre divisões vem do tamanho finito da calibração.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-23",
+    "href": "apendices/c-respostas.html#capítulo-23",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 23",
+    "text": "Capítulo 23\n\nA primeira divisão costuma ser por wt ou cyl.\nCom \\nu = 0{,}01 são necessárias muitas mais árvores, mas o erro de teste mínimo costuma ser menor que com \\nu = 0{,}5, que sobreajusta rápido.\nCom \\gamma = 50 cada ponto vira uma ilha: acurácia de treino perto de 100% e de teste bem pior. É sobreajuste.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-24",
+    "href": "apendices/c-respostas.html#capítulo-24",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 24",
+    "text": "Capítulo 24\n\nCom \\hat p_k = e^{z_k}/\\sum_j e^{z_j} e L = -\\sum_k y_k\\log\\hat p_k: \\partial\\log\\hat p_k/\\partial z_m = \\mathbb{1}[k=m] - \\hat p_m. Então \\partial L/\\partial z_m = -\\sum_k y_k(\\mathbb{1}[k=m] - \\hat p_m) = \\hat p_m\\sum_k y_k - y_m = \\hat p_m - y_m, pois \\sum_k y_k = 1.\nCom sd = 1 as ativações crescem camada a camada, a softmax satura e a perda começa muito alta, com gradientes instáveis.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-25",
+    "href": "apendices/c-respostas.html#capítulo-25",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 25",
+    "text": "Capítulo 25\n\nSe P(w_t) = 1/V para todo token, \\mathrm{PP} = \\exp(-\\frac{1}{N}\\sum\\log(1/V)) = \\exp(\\log V) = V.\nCom janela 1, os vizinhos refletem mais a função sintática (palavras que ocupam a mesma posição na frase) e menos o tema.",
+    "crumbs": [
+      "Apêndices",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"
+    ]
+  },
+  {
+    "objectID": "apendices/c-respostas.html#capítulo-26",
+    "href": "apendices/c-respostas.html#capítulo-26",
+    "title": "Apêndice C — Respostas dos exercícios",
+    "section": "Capítulo 26",
+    "text": "Capítulo 26\n\nL_ch &lt;- function(N, D) 1.69 + 406.4 / N^0.34 + 410.7 / D^0.28\nc(param_bilhoes = (12 * 32 * 4096^2 + 32000 * 4096) / 1e9,\n  perda_chinchilla = L_ch(7e10, 1.4e12))\n#&gt;    param_bilhoes perda_chinchilla \n#&gt;           6,5735           1,9366\n\n\nSem a escala, os escores têm desvio padrão perto de \\sqrt{256} = 16; a softmax concentra quase todo o peso em um único token, e os gradientes dos demais somem.\nTop-p mantém poucos tokens quando o modelo está confiante e muitos quando está incerto; top-k usa sempre o mesmo número.\nO valor-p de McNemar cai e o intervalo bootstrap estreita na proporção de 1/\\sqrt n, cerca de metade da largura.\nOs dois minimizam a entropia cruzada do próximo token, isto é, maximizam a mesma verossimilhança (Equação 25.1). O trigrama estima P(w_t\\mid w_{t-2}, w_{t-1}) por contagens; o transformer, por uma rede que usa o contexto inteiro e compartilha parâmetros entre contextos parecidos.",
     "crumbs": [
       "Apêndices",
       "<span class='chapter-number'>C</span>  <span class='chapter-title'>Respostas dos exercícios</span>"

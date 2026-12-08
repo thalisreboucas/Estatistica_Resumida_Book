@@ -8,12 +8,12 @@ O problema não é falta de dados. **É a mentira que os dados não tratados con
 ::: thr-numero
 [Capítulos]{.rot}
 
-[17]{.val}
+[26]{.val}
 :::
 ::: thr-numero
 [Exemplos em R]{.rot}
 
-[+110]{.val}
+[+170]{.val}
 :::
 ::: thr-numero
 [Dados externos]{.rot}
@@ -33,17 +33,19 @@ O problema não é falta de dados. **É a mentira que os dados não tratados con
 
 ## Para quem é {.unnumbered}
 
-Para quem já tem dados e precisa confiar neles: estudantes de graduação em estatística, ciência de dados e engenharia, e profissionais que tomam decisão com número. Matemática do ensino médio basta para a Parte I. A Parte III supõe álgebra matricial básica.
+Para quem já tem dados e precisa confiar neles: estudantes de graduação e pós-graduação em estatística, ciência de dados e engenharia, e profissionais que tomam decisão com número. Matemática do ensino médio basta para a Parte I. As Partes III a V supõem álgebra matricial e cálculo de várias variáveis.
 
 ## Como ler {.unnumbered}
 
 ::: thr-fio
-Três partes
+Cinco partes
 :::
 
 - **Fundamentos** (capítulos 1 a 4). Tipos de dados, probabilidade, estatística descritiva e visualização.
 - **Inferência** (capítulos 5 a 12). Da amostra para a população: estimação, testes paramétricos e não paramétricos, dados categóricos, correlação, ANOVA e poder.
 - **Modelagem** (capítulos 13 a 17). Regressão linear, modelos lineares generalizados, métodos multivariados, séries temporais e análise de sobrevivência.
+- **Inferência avançada** (capítulos 18 a 21). Bayes e MCMC, inferência causal, modelos mistos e GAM, alta dimensão e regularização. Nível de mestrado.
+- **Aprendizado de máquina e IA** (capítulos 22 a 26). Validação, calibração e predição conformal; árvores, florestas, boosting e SVM; deep learning; tokens, n-gramas e embeddings; transformers e LLMs.
 
 Os apêndices trazem o formulário completo, um guia para escolher o teste certo e as respostas dos exercícios.
 
@@ -59,16 +61,17 @@ Os apêndices trazem o formulário completo, um guia para escolher o teste certo
 | $\hat{\theta}$ | estimador do parâmetro $\theta$ |
 | $\mathbb{E}[X],\ \mathrm{Var}(X)$ | esperança e variância de $X$ |
 
-Todo código usa R 4.x com os pacotes `ggplot2`, `dplyr`, `MASS`, `cluster`, `survival`, `boot` e `patchwork`. A semente fixa (`set.seed(2026)`) garante os mesmos números deste texto.
+Todo código usa R 4.x. Redes neurais, atenção, tokenizador BPE e n-gramas são escritos do zero em R base, para que cada passo fique visível. Os demais métodos usam os pacotes abaixo. A semente fixa (`set.seed(2026)`) garante os mesmos números deste texto.
 
 ```r
-install.packages(c("ggplot2", "dplyr", "MASS", "cluster", "survival", "boot", "patchwork"))
+install.packages(c("ggplot2", "dplyr", "tidyr", "MASS", "cluster", "survival", "boot", "patchwork",
+                   "lme4", "mgcv", "glmnet", "rpart", "randomForest", "e1071"))
 ```
 
 ## O que mudou na 2ª edição {.unnumbered}
 
-- Nova identidade visual e nova estrutura em três partes.
-- Sete capítulos novos: probabilidade, estimação, testes paramétricos, poder, MLG, séries temporais e sobrevivência.
+- Nova identidade visual e nova estrutura em cinco partes.
+- Dezesseis capítulos novos: probabilidade, estimação, testes paramétricos, poder, MLG, séries temporais, sobrevivência, Bayes, causalidade, modelos mistos, alta dimensão, fundamentos de ML, árvores e ensembles, deep learning, linguagem e transformers.
 - Fórmulas revisadas. As de McNemar, qui-quadrado, variância amostral e Bonferroni estavam incorretas na 1ª edição.
 - Todos os métodos com código reproduzível e exercícios.
 

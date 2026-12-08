@@ -4,6 +4,7 @@
 #| include: false
 source("../R/_common.R")
 library(survival)
+library(lme4)
 ```
 
 Respostas comentadas. Quando a resposta é numérica, o código que a produz vem junto. Exercícios de simulação têm resultados que variam com a semente; o que importa é a conclusão.
@@ -212,3 +213,90 @@ cox.zph(cox_v)
 
 2. `karno` e `celltype` violam a proporcionalidade (valores-p de Schoenfeld abaixo de 0,01): o efeito do escore de Karnofsky diminui com o tempo. Estratifique por `celltype` (`strata(celltype)`) e inclua interação de `karno` com o tempo.
 3. As unidades censuradas sobreviveriam ainda mais; tratar o tempo de censura como tempo de evento puxa a média para baixo.
+
+## Capítulo 18 {.unnumbered}
+
+```{r}
+a <- 2 + 7; b <- 2 + 120 - 7
+c(media = a / (a + b), qbeta(c(0.025, 0.975), a, b))
+```
+
+2. Com $s = 0{,}05$ a aceitação passa de 90%, mas a cadeia anda devagar e o ESS despenca. Com $s = 5$ quase toda proposta é rejeitada, o traço fica em degraus e o ESS também cai. O ponto ótimo fica no meio.
+3. $1/\tau_n^2 = 1/\tau_0^2 + n/\sigma^2 \to \infty$, então $\tau_n^2 \approx \sigma^2/n$ e $\mu_n \approx \tau_n^2\, n\bar y/\sigma^2 = \bar y$. O peso da priori vai a zero.
+4. O intervalo de confiança descreve o procedimento em amostras repetidas; o de credibilidade descreve a crença sobre $\theta$ dados os dados observados. Com priori plana em modelos regulares os números coincidem, mas as afirmações são diferentes.
+
+## Capítulo 19 {.unnumbered}
+
+1. Setas: engajamento → tratamento, engajamento → gasto, renda → tratamento, renda → gasto, tratamento → gasto. O conjunto {engajamento, renda} bloqueia as duas portas dos fundos.
+2. `gasto_pos` é descendente do desfecho. Controlar por ela absorve parte do efeito e distorce a estimativa: nunca ajuste por variáveis pós-tratamento.
+
+```{r}
+n <- 4000; engaj <- rnorm(n); renda <- rnorm(n)
+trat <- rbinom(n, 1, plogis(-0.3 + 1.2 * engaj + 0.5 * renda))
+Y <- 100 + 15 * trat + 25 * engaj + 10 * renda + rnorm(n, sd = 20)
+ps <- fitted(glm(trat ~ engaj, family = binomial))           # propensão sem renda
+w <- ifelse(trat == 1, 1 / ps, 1 / (1 - ps))
+ipw <- weighted.mean(Y[trat == 1], w[trat == 1]) - weighted.mean(Y[trat == 0], w[trat == 0])
+mu1 <- predict(lm(Y ~ engaj + renda, subset = trat == 1), data.frame(engaj, renda))
+mu0 <- predict(lm(Y ~ engaj + renda, subset = trat == 0), data.frame(engaj, renda))
+aipw <- mean(mu1 - mu0 + trat * (Y - mu1) / ps - (1 - trat) * (Y - mu0) / (1 - ps))
+c(IPW = ipw, AIPW = aipw)
+c(valor_E = 1.8 + sqrt(1.8 * 0.8))
+```
+
+3. O IPW fica viesado, porque a propensão omite um confundidor. O AIPW continua perto de 15, porque o modelo de desfecho está correto: é a dupla robustez.
+4. Com coeficiente 0,05, a estatística F cai para perto de 1 a 3 (instrumento fraco) e a estimativa IV fica instável e viesada em direção ao MQO.
+5. $E = 3{,}0$: um confundidor oculto precisaria estar associado tanto ao tratamento quanto ao desfecho com razão de riscos 3 para anular o efeito observado.
+
+## Capítulo 20 {.unnumbered}
+
+```{r}
+m <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+vc <- as.data.frame(VarCorr(m))$vcov
+c(ICC = vc[1] / sum(vc))
+rbind(lm = summary(lm(Reaction ~ Days, sleepstudy))$coefficients["Days", 1:2],
+      misto = summary(lmer(Reaction ~ Days + (Days | Subject), sleepstudy))$coefficients["Days", 1:2])
+```
+
+2. O erro padrão do modelo misto é maior e honesto: as 10 medidas de cada pessoa não são 10 observações independentes, e a inclinação varia entre pessoas.
+4. O GLMM responde "para um mesmo indivíduo, quanto muda a chance"; o GEE responde "na população, quanto muda a proporção". Na escala logística, o efeito condicional é maior em módulo que o marginal.
+
+## Capítulo 21 {.unnumbered}
+
+4. Com $p = 1$ e $\mathbf{x}^\top\mathbf{x}/n = 1$, a função objetivo é $\frac{1}{2n}\lVert\mathbf{y} - \mathbf{x}\beta\rVert^2 + \frac{\lambda}{2}\beta^2$. Derivando: $-\frac{1}{n}\mathbf{x}^\top\mathbf{y} + \beta + \lambda\beta = 0$, logo $\hat\beta = \hat\beta_{MQO}/(1+\lambda)$.
+2. O Lasso tende a escolher uma das duas variáveis quase idênticas e zerar a outra, de forma instável. O elastic net mantém as duas com coeficientes parecidos.
+
+## Capítulo 22 {.unnumbered}
+
+1. Com mais dados, a variância dos polinômios de grau alto diminui e o grau ótimo tende a subir.
+3. Acurácia de 99% e sensibilidade 0. Por isso acurácia não serve para classes raras.
+4. A média da cobertura fica um pouco acima de 90%, como garante a @eq-conformal; a variação entre divisões vem do tamanho finito da calibração.
+
+## Capítulo 23 {.unnumbered}
+
+1. A primeira divisão costuma ser por `wt` ou `cyl`.
+3. Com $\nu = 0{,}01$ são necessárias muitas mais árvores, mas o erro de teste mínimo costuma ser menor que com $\nu = 0{,}5$, que sobreajusta rápido.
+4. Com $\gamma = 50$ cada ponto vira uma ilha: acurácia de treino perto de 100% e de teste bem pior. É sobreajuste.
+
+## Capítulo 24 {.unnumbered}
+
+5. Com $\hat p_k = e^{z_k}/\sum_j e^{z_j}$ e $L = -\sum_k y_k\log\hat p_k$: $\partial\log\hat p_k/\partial z_m = \mathbb{1}[k=m] - \hat p_m$. Então $\partial L/\partial z_m = -\sum_k y_k(\mathbb{1}[k=m] - \hat p_m) = \hat p_m\sum_k y_k - y_m = \hat p_m - y_m$, pois $\sum_k y_k = 1$.
+3. Com `sd = 1` as ativações crescem camada a camada, a softmax satura e a perda começa muito alta, com gradientes instáveis.
+
+## Capítulo 25 {.unnumbered}
+
+3. Se $P(w_t) = 1/V$ para todo token, $\mathrm{PP} = \exp(-\frac{1}{N}\sum\log(1/V)) = \exp(\log V) = V$.
+5. Com janela 1, os vizinhos refletem mais a função sintática (palavras que ocupam a mesma posição na frase) e menos o tema.
+
+## Capítulo 26 {.unnumbered}
+
+```{r}
+L_ch <- function(N, D) 1.69 + 406.4 / N^0.34 + 410.7 / D^0.28
+c(param_bilhoes = (12 * 32 * 4096^2 + 32000 * 4096) / 1e9,
+  perda_chinchilla = L_ch(7e10, 1.4e12))
+```
+
+1. Sem a escala, os escores têm desvio padrão perto de $\sqrt{256} = 16$; a softmax concentra quase todo o peso em um único token, e os gradientes dos demais somem.
+4. Top-p mantém poucos tokens quando o modelo está confiante e muitos quando está incerto; top-k usa sempre o mesmo número.
+5. O valor-p de McNemar cai e o intervalo bootstrap estreita na proporção de $1/\sqrt n$, cerca de metade da largura.
+6. Os dois minimizam a entropia cruzada do próximo token, isto é, maximizam a mesma verossimilhança (@eq-cadeia). O trigrama estima $P(w_t\mid w_{t-2}, w_{t-1})$ por contagens; o transformer, por uma rede que usa o contexto inteiro e compartilha parâmetros entre contextos parecidos.

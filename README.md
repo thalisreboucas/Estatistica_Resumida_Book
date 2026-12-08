@@ -10,6 +10,8 @@ Publicado em Quarto, na identidade visual **thr** (Thalis Rebouças).
 | I · Fundamentos | Dados e variáveis · Probabilidade · Descritiva · Visualização |
 | II · Inferência | Amostragem e estimação · Testes de hipóteses · Paramétricos · Categóricos · Não paramétricos · Correlação · ANOVA · Poder |
 | III · Modelagem | Regressão linear · MLG · Multivariada · Séries temporais · Sobrevivência |
+| IV · Inferência avançada | Bayes e MCMC · Inferência causal · Modelos mistos e GAM · Alta dimensão |
+| V · Aprendizado de máquina e IA | Fundamentos de ML · Árvores e ensembles · Deep learning · Tokens, n-gramas e embeddings · Transformers e LLMs |
 | Apêndices | Formulário · Qual teste usar · Respostas |
 
 ## Como gerar
@@ -18,7 +20,8 @@ Requer [Quarto](https://quarto.org) ≥ 1.4 e R ≥ 4.1.
 
 ```r
 install.packages(c("ggplot2", "dplyr", "tidyr", "MASS", "cluster", "survival",
-                   "boot", "patchwork", "ragg", "scales", "knitr", "rmarkdown"))
+                   "boot", "patchwork", "ragg", "scales", "knitr", "rmarkdown",
+                   "lme4", "mgcv", "glmnet", "rpart", "randomForest", "e1071"))
 ```
 
 ```bash

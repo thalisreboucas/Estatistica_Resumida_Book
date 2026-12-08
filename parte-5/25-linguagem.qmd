@@ -1,0 +1,315 @@
+# Linguagem: tokens, n-gramas e embeddings {#sec-linguagem}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Um modelo de linguagem é uma distribuição de probabilidade sobre sequências de símbolos. **Tudo começa em decidir qual é o símbolo e em contar.**
+:::
+
+## Texto como dado
+
+Um modelo de linguagem atribui probabilidade a uma sequência $w_1, w_2, \dots, w_T$. Pela regra da cadeia, sem nenhuma hipótese,
+
+$$
+P(w_1, \dots, w_T) = \prod_{t=1}^{T} P(w_t \mid w_1, \dots, w_{t-1}).
+$$ {#eq-cadeia}
+
+Todos os modelos deste capítulo e do próximo, do bigrama ao GPT, são formas diferentes de estimar $P(w_t \mid \text{contexto})$. O que muda é o tamanho do contexto e a forma de generalizar para contextos nunca vistos.
+
+### Corpus do capítulo
+
+Usamos um corpus sintético gerado por modelos de frases, para que os resultados sejam reprodutíveis e interpretáveis. Ele tem quatro campos de significado: animais, frutas, cidades e estatística.
+
+```{r}
+#| label: corpus
+gerar_corpus <- function(n = 3000) {
+  animais <- c("gato", "cachorro", "cavalo", "coelho"); acoes_a <- c("come", "dorme", "corre", "brinca")
+  frutas  <- c("maçã", "banana", "uva", "manga");       adj_f   <- c("doce", "madura", "fresca", "suculenta")
+  cidades <- c("fortaleza", "recife", "salvador", "natal"); adj_c <- c("quente", "bonita", "litorânea", "grande")
+  conc    <- c("média", "mediana", "variância", "amostra"); verbos_e <- c("resume", "estima", "descreve", "mede")
+  modelos <- list(
+    \() c("o", sample(animais, 1), sample(acoes_a, 1), "no", "quintal"),
+    \() c("a", sample(frutas, 1), "está", sample(adj_f, 1)),
+    \() c("eu", "comprei", "uma", sample(frutas, 1), sample(adj_f, 1), "na", "feira"),
+    \() c(sample(cidades, 1), "é", "uma", "cidade", sample(adj_c, 1)),
+    \() c("viajamos", "para", sample(cidades, 1), "nas", "férias"),
+    \() c("a", sample(conc, 1), sample(verbos_e, 1), "os", "dados"),
+    \() c("calculamos", "a", sample(conc, 1), "da", "amostra"),
+    \() c("o", sample(animais, 1), "come", "a", sample(frutas, 1))
+  )
+  replicate(n, paste(modelos[[sample(length(modelos), 1)]](), collapse = " "))
+}
+corpus <- gerar_corpus()
+head(corpus, 6)
+```
+
+## Tokenização
+
+O **token** é a unidade que o modelo enxerga. Três escolhas:
+
+| Nível | Exemplo para "estatísticas" | Vocabulário | Sequências |
+|---|---|---|---|
+| Caractere | `e s t a t í s t i c a s` | pequeno (~100) | muito longas |
+| Palavra | `estatísticas` | enorme, com palavras fora do vocabulário | curtas |
+| Subpalavra | `estat ísticas` ou `estatístic as` | controlado (30 mil a 200 mil) | intermediárias |
+
+: Níveis de tokenização {#tbl-tokenizacao}
+
+Modelos modernos usam **subpalavras**: palavras frequentes viram um token só; palavras raras se quebram em pedaços frequentes. Nenhuma palavra fica fora do vocabulário, porque, no limite, tudo se decompõe em caracteres ou bytes.
+
+### Byte-Pair Encoding (BPE)
+
+O BPE (Sennrich et al., 2016), adaptado da compressão de dados, constrói o vocabulário por fusões sucessivas:
+
+1. Comece com o vocabulário de caracteres; cada palavra é uma sequência de caracteres mais um marcador de fim `_`.
+2. Conte todos os **pares adjacentes** de símbolos, ponderados pela frequência da palavra.
+3. Funda o par mais frequente em um novo símbolo e registre a regra.
+4. Repita até atingir o tamanho de vocabulário desejado.
+
+Para tokenizar um texto novo, aplicam-se as regras de fusão na mesma ordem.
+
+```{r}
+#| label: bpe
+bpe_treinar <- function(textos, n_fusoes) {
+  freq <- table(unlist(strsplit(textos, " ")))
+  palavras <- lapply(names(freq), \(w) c(strsplit(w, "")[[1]], "_"))
+  pesos <- as.integer(freq); regras <- character(0)
+  for (k in seq_len(n_fusoes)) {
+    pares <- unlist(mapply(function(s, f) if (length(s) > 1)
+      setNames(rep(f, length(s) - 1), paste(head(s, -1), tail(s, -1), sep = "·")),
+      palavras, pesos, SIMPLIFY = FALSE))
+    if (!length(pares)) break
+    cont <- tapply(pares, names(pares), sum)
+    melhor <- names(which.max(cont)); ab <- strsplit(melhor, "·")[[1]]
+    regras <- c(regras, melhor)
+    palavras <- lapply(palavras, function(s) {
+      i <- 1; out <- character(0)
+      while (i <= length(s)) {
+        if (i < length(s) && s[i] == ab[1] && s[i + 1] == ab[2]) { out <- c(out, paste0(ab, collapse = "")); i <- i + 2 }
+        else { out <- c(out, s[i]); i <- i + 1 }
+      }
+      out
+    })
+  }
+  list(regras = regras, vocab = unique(unlist(palavras)))
+}
+bpe_tokenizar <- function(palavra, regras) {
+  s <- c(strsplit(palavra, "")[[1]], "_")
+  for (r in regras) {
+    ab <- strsplit(r, "·")[[1]]; i <- 1; out <- character(0)
+    while (i <= length(s)) {
+      if (i < length(s) && s[i] == ab[1] && s[i + 1] == ab[2]) { out <- c(out, paste0(ab, collapse = "")); i <- i + 2 }
+      else { out <- c(out, s[i]); i <- i + 1 }
+    }
+    s <- out
+  }
+  s
+}
+bpe <- bpe_treinar(corpus, n_fusoes = 200)
+head(bpe$regras, 12)                       # primeiras fusões aprendidas
+sapply(c("mediana", "medianas", "estimativa", "cachorrinho"), \(w)
+  paste(bpe_tokenizar(w, bpe$regras), collapse = " | "))
+```
+
+Palavras do corpus viram um token só ("mediana_"). Palavras novas como "cachorrinho" e "estimativa" se quebram em pedaços conhecidos: o modelo nunca encontra uma palavra que não consiga representar.
+
+Variantes: **WordPiece** (BERT) escolhe a fusão que mais aumenta a verossimilhança do corpus; **Unigram** (SentencePiece) parte de um vocabulário grande e remove tokens; o **BPE em bytes** (GPT-2 em diante) opera sobre os 256 bytes do UTF-8, cobrindo qualquer idioma e emoji.
+
+::: callout-note
+## Consequências práticas dos tokens
+- **Custo e contexto** de um LLM são medidos em tokens, não em palavras. Em inglês, um token vale cerca de 0,75 palavra; em português, como os tokenizadores foram treinados com mais inglês, a mesma frase costuma gastar mais tokens.
+- Contar letras de uma palavra é difícil para um LLM porque ele vê pedaços como "estat" e "ística", não letras.
+- Números são quebrados de formas irregulares ("2026" pode virar "202" + "6"), o que prejudica a aritmética.
+:::
+
+## Modelos de n-gramas
+
+### A hipótese de Markov
+
+Um **n-grama** é uma sequência de $n$ tokens. O modelo de n-gramas supõe que só os $n-1$ tokens anteriores importam:
+
+$$
+P(w_t \mid w_1, \dots, w_{t-1}) \approx P(w_t \mid w_{t-n+1}, \dots, w_{t-1}).
+$$ {#eq-markov-ngrama}
+
+Com $n = 2$ (bigrama), cada palavra depende só da anterior. O estimador de máxima verossimilhança é a frequência relativa:
+
+$$
+\hat P_{MV}(w_t \mid w_{t-1}) = \frac{C(w_{t-1}, w_t)}{C(w_{t-1})}.
+$$ {#eq-bigrama}
+
+### O problema dos zeros e a suavização
+
+Qualquer bigrama ausente do treino recebe probabilidade zero, e a frase inteira também. A **suavização** redistribui massa para eventos não vistos:
+
+- **Laplace** (soma um): $\hat P(w_t \mid w_{t-1}) = \dfrac{C(w_{t-1}, w_t) + 1}{C(w_{t-1}) + V}$, com $V$ o tamanho do vocabulário. Simples, mas tira massa demais dos eventos vistos.
+- **Interpolação**: $\hat P = \lambda_3 P_{MV}(w_t\mid w_{t-2}, w_{t-1}) + \lambda_2 P_{MV}(w_t\mid w_{t-1}) + \lambda_1 P_{MV}(w_t)$, com $\sum\lambda = 1$ ajustados em dados de validação.
+- **Kneser-Ney**: desconta um valor fixo $d$ de cada contagem e redistribui para uma probabilidade de **continuação**, que mede em quantos contextos diferentes a palavra aparece:
+
+$$
+P_{KN}(w_t \mid w_{t-1}) = \frac{\max(C(w_{t-1}, w_t) - d, 0)}{C(w_{t-1})} + \lambda(w_{t-1})\,\frac{|\{v : C(v, w_t) > 0\}|}{|\{(u, v) : C(u, v) > 0\}|}.
+$$ {#eq-kneser-ney}
+
+  "Francisco" é frequente, mas quase só depois de "São"; Kneser-Ney dá a ele baixa probabilidade de continuação em contextos novos. Foi o estado da arte em modelagem de linguagem até as redes neurais.
+
+### Perplexidade
+
+A métrica padrão é a **perplexidade** em um texto de teste com $N$ tokens:
+
+$$
+\mathrm{PP} = P(w_1, \dots, w_N)^{-1/N} = \exp\left(-\frac{1}{N}\sum_{t=1}^{N}\log P(w_t \mid \text{contexto})\right).
+$$ {#eq-perplexidade}
+
+É a exponencial da entropia cruzada média (a log-loss do @sec-ml). Interpretação: o modelo está tão incerto quanto se escolhesse, a cada passo, entre PP opções igualmente prováveis. Menor é melhor. Os LLMs são treinados exatamente para minimizar essa quantidade.
+
+```{r}
+#| label: ngramas
+tokenizar <- function(frases) lapply(frases, \(f) c("<s>", strsplit(f, " ")[[1]], "</s>"))
+idx <- sample(length(corpus)); treino_txt <- corpus[idx[1:2500]]; teste_txt <- corpus[idx[2501:3000]]
+tr <- tokenizar(treino_txt); te <- tokenizar(teste_txt)
+vocab <- unique(unlist(tr)); V <- length(vocab)
+
+conta <- function(seqs, n) {
+  g <- unlist(lapply(seqs, \(s) if (length(s) >= n)
+    sapply(seq_len(length(s) - n + 1), \(i) paste(s[i:(i + n - 1)], collapse = " "))))
+  table(g)
+}
+c1 <- conta(tr, 1); c2 <- conta(tr, 2); c3 <- conta(tr, 3)
+N1 <- sum(c1)
+
+cnt <- function(tab, chave) { v <- tab[chave]; ifelse(is.na(v), 0, as.numeric(v)) }
+p_uni  <- function(w) (cnt(c1, w) + 1) / (N1 + V)
+p_bi   <- function(a, w) (cnt(c2, paste(a, w)) + 1) / (cnt(c1, a) + V)
+p_inter <- function(a, b, w, l = c(0.6, 0.3, 0.1)) {
+  ctx <- cnt(c2, paste(a, b))
+  p3 <- if (ctx > 0) cnt(c3, paste(a, b, w)) / ctx else 0
+  ctx2 <- cnt(c1, b); p2 <- if (ctx2 > 0) cnt(c2, paste(b, w)) / ctx2 else 0
+  l[1] * p3 + l[2] * p2 + l[3] * p_uni(w)
+}
+perplexidade <- function(seqs, ordem) {
+  lp <- unlist(lapply(seqs, function(s) sapply(2:length(s), function(t) log(switch(ordem,
+    p_uni(s[t]), p_bi(s[t - 1], s[t]),
+    p_inter(if (t > 2) s[t - 2] else "<s>", s[t - 1], s[t]))))))
+  exp(-mean(lp))
+}
+c(vocabulario = V,
+  PP_unigrama = perplexidade(te, 1),
+  PP_bigrama_laplace = perplexidade(te, 2),
+  PP_trigrama_interpolado = perplexidade(te, 3))
+```
+
+Passar do unigrama para o bigrama derruba a perplexidade de cerca de 41 para cerca de 3. O trigrama ganha pouco aqui, porque neste corpus a palavra anterior quase determina a próxima; em texto real, o ganho continua com $n$ maior. O preço: o número de n-gramas possíveis cresce como $V^n$, e a maioria nunca aparece no treino. Com vocabulários reais (dezenas de milhares de palavras), n-gramas acima de 5 são inviáveis. Esse é o limite que as redes neurais superam.
+
+### Gerando texto
+
+```{r}
+#| label: gerar-ngrama
+gerar <- function(max_len = 12, temperatura = 1) {
+  s <- c("<s>", "<s>")
+  while (length(s) < max_len + 2) {
+    p <- sapply(vocab, \(w) p_inter(s[length(s) - 1], s[length(s)], w))
+    p <- p^(1 / temperatura); p <- p / sum(p)
+    prox <- sample(vocab, 1, prob = p)
+    if (prox == "</s>") { if (length(s) > 4) break else next }
+    s <- c(s, prox)
+  }
+  paste(s[-(1:2)], collapse = " ")
+}
+replicate(5, gerar())
+```
+
+As frases saem gramaticais dentro da janela de três palavras. Fora dela, o modelo não tem memória.
+
+## Representações vetoriais
+
+### Saco de palavras e TF-IDF
+
+A representação mais simples de um documento é o vetor de contagens das palavras (**bag of words**), sem ordem. O **TF-IDF** pondera cada termo pela sua raridade no corpus:
+
+$$
+\text{tf-idf}(t, d) = \text{tf}(t, d)\times\log\frac{N}{\text{df}(t)},
+$$ {#eq-tfidf}
+
+em que $\text{df}(t)$ é o número de documentos com o termo $t$. Palavras que aparecem em todo documento ("a", "o", "de") recebem peso quase zero. É a base de busca clássica (e do BM25) e ainda um bom ponto de partida para classificação de textos.
+
+### Hipótese distribucional e embeddings
+
+"Conhecerás uma palavra pela companhia que ela mantém" (Firth, 1957). Palavras que aparecem em contextos parecidos têm significados parecidos. Um **embedding** representa cada palavra por um vetor denso $\mathbf{v}_w \in \mathbb{R}^d$, com $d$ entre 50 e alguns milhares, de forma que palavras semelhantes fiquem próximas, medido pela **similaridade do cosseno**:
+
+$$
+\cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u}^\top\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert}.
+$$ {#eq-cosseno}
+
+### PPMI e SVD
+
+Um método estatístico direto: conte a coocorrência de palavras numa janela, transforme em **informação mútua pontual positiva** e reduza a dimensão com SVD (a mesma decomposição da PCA, @sec-multivariada):
+
+$$
+\mathrm{PPMI}(w, c) = \max\left(\log\frac{P(w, c)}{P(w)\,P(c)},\ 0\right), \qquad \mathbf{M}_{\mathrm{PPMI}} \approx \mathbf{U}_d\boldsymbol\Sigma_d\mathbf{V}_d^\top,\ \ \mathbf{E} = \mathbf{U}_d\boldsymbol\Sigma_d^{1/2}.
+$$ {#eq-ppmi}
+
+```{r}
+#| label: embeddings
+toks <- lapply(corpus, \(f) strsplit(f, " ")[[1]])
+vv <- sort(unique(unlist(toks))); id <- setNames(seq_along(vv), vv)
+M <- matrix(0, length(vv), length(vv), dimnames = list(vv, vv)); janela <- 2
+for (s in toks) for (i in seq_along(s)) for (j in max(1, i - janela):min(length(s), i + janela))
+  if (i != j) M[id[s[i]], id[s[j]]] <- M[id[s[i]], id[s[j]]] + 1
+P <- M / sum(M); pw <- rowSums(P); pc <- colSums(P)
+PPMI <- pmax(log(P / outer(pw, pc)), 0); PPMI[!is.finite(PPMI)] <- 0
+sv <- svd(PPMI); d <- 10
+E <- sv$u[, 1:d] %*% diag(sqrt(sv$d[1:d])); rownames(E) <- vv
+cosseno <- function(a, b) sum(a * b) / sqrt(sum(a^2) * sum(b^2))
+vizinhos <- function(w, k = 3) {
+  s <- apply(E, 1, cosseno, b = E[w, ]); s <- sort(s[names(s) != w], decreasing = TRUE)
+  paste(names(s)[1:k], collapse = ", ")
+}
+sapply(c("gato", "uva", "recife", "mediana"), vizinhos)
+```
+
+```{r}
+#| label: fig-embeddings
+#| fig-cap: "Embeddings PPMI-SVD projetados em duas dimensões: os campos de significado se separam"
+grupos <- list(animal = c("gato", "cachorro", "cavalo", "coelho"),
+               fruta = c("maçã", "banana", "uva", "manga"),
+               cidade = c("fortaleza", "recife", "salvador", "natal"),
+               estatística = c("média", "mediana", "variância", "amostra"))
+alvo <- unlist(grupos)
+pc2 <- prcomp(E[alvo, ])$x[, 1:2]
+emb <- data.frame(pc2, palavra = alvo, grupo = rep(names(grupos), each = 4)) |>
+  group_by(grupo) |>
+  mutate(lx = mean(PC1) + 0.08, ly = mean(PC2) + (row_number() - 2.5) * 0.09) |> ungroup()
+ggplot(emb, aes(PC1, PC2, colour = grupo)) +
+  geom_segment(aes(xend = lx, yend = ly), colour = "#2A2A2A", linewidth = 0.3) +
+  geom_point(size = 3) +
+  geom_text(aes(lx, ly, label = palavra), hjust = 0, nudge_x = 0.02, size = 3.4, show.legend = FALSE) +
+  scale_x_continuous(expand = expansion(mult = c(0.08, 0.25))) +
+  scale_colour_manual(values = c(animal = thr$branco, fruta = thr$cinza, cidade = thr$cinza_claro,
+                                 estatística = thr$brasa), name = NULL) +
+  labs(title = "Significado é vizinhança.", x = "componente 1", y = "componente 2")
+```
+
+### word2vec
+
+O **word2vec** (Mikolov et al., 2013) aprende os embeddings com uma rede rasa. Na variante **skip-gram com amostragem negativa**, para cada par (palavra $w$, contexto $c$) observado e $k$ pares falsos $c'_j$ sorteados, maximiza-se
+
+$$
+\log\sigma(\mathbf{v}_c^\top\mathbf{v}_w) + \sum_{j=1}^{k}\log\sigma(-\mathbf{v}_{c'_j}^\top\mathbf{v}_w).
+$$ {#eq-word2vec}
+
+É uma regressão logística que separa pares reais de pares sorteados. Levy e Goldberg (2014) mostraram que esse objetivo fatoriza implicitamente uma matriz de PMI deslocada: os dois métodos acima são parentes próximos. Os embeddings capturam relações como analogias lineares ($\mathbf{v}_{\text{rei}} - \mathbf{v}_{\text{homem}} + \mathbf{v}_{\text{mulher}} \approx \mathbf{v}_{\text{rainha}}$).
+
+### Limite dos embeddings estáticos
+
+Cada palavra tem um único vetor, qualquer que seja o contexto. "Banco" de sentar e "banco" financeiro ficam misturados. Os **embeddings contextuais** dos transformers resolvem isso: o vetor de cada token é recalculado a partir da frase inteira.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Treine o BPE com 20, 100 e 200 fusões. Como mudam o tamanho do vocabulário e o número médio de tokens por palavra?
+2. Calcule a perplexidade do bigrama com Laplace usando $+0{,}1$ em vez de $+1$. Melhora?
+3. Mostre que a perplexidade de um modelo uniforme sobre $V$ palavras é exatamente $V$.
+4. Calcule o TF-IDF das palavras "a", "mediana" e "férias" considerando cada frase do corpus como um documento.
+5. Reduza a janela de coocorrência para 1 e refaça os vizinhos mais próximos. O que muda?

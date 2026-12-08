@@ -45,6 +45,20 @@ Resposta categórica
 
 : Associação e modelagem {#tbl-qt-modelo}
 
+## Prever ou explicar?
+
+| Objetivo | Abordagem | Validação |
+|---|---|---|
+| Estimar um efeito e sua incerteza | modelo estatístico (Partes III e IV) | diagnóstico de resíduos, intervalos |
+| Estimar um efeito **causal** | desenho + ajuste (IPW, AIPW, DiD, IV) | balanceamento, sensibilidade |
+| Prever bem com dados tabulares | floresta aleatória, gradient boosting | validação cruzada sem vazamento |
+| Prever com $p \gg n$ | Lasso, elastic net | validação cruzada para $\lambda$ |
+| Imagem, som, texto | redes profundas, transformers | conjunto de teste separado |
+| Intervalo de previsão com garantia | predição conformal sobre qualquer modelo | cobertura no teste |
+| Comparar dois modelos nas mesmas questões | McNemar, bootstrap pareado | — |
+
+: Objetivos de modelagem e predição {#tbl-qt-ml}
+
 ## Paramétrico ou não paramétrico?
 
 1. A variável é ordinal? **Não paramétrico.**
