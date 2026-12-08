@@ -1,0 +1,68 @@
+/*-- scss:defaults --*/
+// Identidade THR · manual de dezembro de 2026
+// 90% preto. Laranja e vermelho aparecem como faísca, não como fogo.
+
+$thr-preto:        #080808;
+$thr-grafite:      #1B1B1B;
+$thr-grafite-2:    #141414;
+$thr-branco:       #F2F2F0;
+$thr-cinza-claro:  #D6D6D6;
+$thr-cinza:        #9A9A9A;
+$thr-cinza-escuro: #2A2A2A;
+$thr-brasa:        #D2652F;
+$thr-rubro:        #C9503F;
+
+$body-bg:            $thr-preto;
+$body-color:         $thr-branco;
+$body-secondary:     $thr-cinza;
+$link-color:         $thr-branco;
+$link-hover-color:   $thr-cinza-claro;
+$primary:            $thr-branco;
+$secondary:          $thr-cinza;
+$danger:             $thr-rubro;
+$warning:            $thr-cinza-claro;
+$info:               $thr-cinza-claro;
+$success:            $thr-cinza-claro;
+$border-color:       $thr-cinza-escuro;
+$border-radius:      0;
+$border-radius-sm:   0;
+$border-radius-lg:   0;
+$box-shadow:         none;
+$enable-shadows:     false;
+$enable-gradients:   false;
+
+$font-family-sans-serif: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-monospace:  "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+$font-size-root:         17px;
+$font-weight-base:       400;
+$line-height-base:       1.7;
+$headings-font-weight:   900;
+$headings-color:         $thr-cinza-claro;
+
+$navbar-bg:              $thr-preto;
+$navbar-fg:              $thr-branco;
+$sidebar-bg:             $thr-preto;
+$sidebar-fg:             $thr-cinza;
+$sidebar-hl:             $thr-branco;
+$footer-bg:              $thr-preto;
+$footer-fg:              $thr-cinza;
+$toc-color:              $thr-cinza;
+$code-bg:                $thr-grafite-2;
+$code-color:             $thr-branco;
+$code-block-bg:          $thr-grafite-2;
+$code-block-border-left: $thr-cinza-escuro;
+$table-color:            $thr-branco;
+$table-bg:               transparent;
+$table-border-color:     $thr-cinza-escuro;
+$input-bg:               $thr-grafite;
+$input-color:            $thr-branco;
+$dropdown-bg:            $thr-grafite;
+$dropdown-link-color:    $thr-branco;
+$callout-color-note:      $thr-cinza-claro;
+$callout-color-tip:       $thr-cinza-claro;
+$callout-color-important: $thr-brasa;
+$callout-color-caution:   $thr-cinza-claro;
+$callout-color-warning:   $thr-rubro;
+
+/*-- scss:rules --*/
+@import "thr-regras";

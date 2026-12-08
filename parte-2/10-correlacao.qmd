@@ -1,0 +1,189 @@
+# Correlação {#sec-correlacao}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Um coeficiente resume uma nuvem de pontos em um número. **Olhe a nuvem antes de confiar no número.**
+:::
+
+## Covariância
+
+A covariância amostral mede como duas variáveis variam juntas:
+
+$$
+\mathrm{cov}(x,y) = s_{xy} = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}).
+$$ {#eq-cov}
+
+É positiva quando valores altos de $x$ acompanham valores altos de $y$. Sua escala depende das unidades das variáveis, por isso não serve para comparar intensidades.
+
+## Correlação linear de Pearson
+
+Padronizando a covariância pelos desvios padrão:
+
+$$
+r = \frac{s_{xy}}{s_x\, s_y} = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum (x_i-\bar{x})^2\,\sum (y_i-\bar{y})^2}}, \qquad -1 \le r \le 1.
+$$ {#eq-pearson}
+
+- $r = 1$: relação linear crescente perfeita.
+- $r = -1$: relação linear decrescente perfeita.
+- $r = 0$: ausência de relação **linear**. Pode haver relação não linear forte.
+
+O parâmetro populacional é $\rho$; $r$ é sua estimativa.
+
+### Teste e intervalo
+
+Para $H_0: \rho = 0$, com pares independentes e distribuição normal bivariada,
+
+$$
+t = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}} \;\overset{H_0}{\sim}\; t_{n-2}.
+$$ {#eq-teste-r}
+
+O intervalo de confiança usa a **transformação z de Fisher**, $z = \tanh^{-1}(r) = \frac{1}{2}\ln\frac{1+r}{1-r}$, aproximadamente normal com erro padrão $1/\sqrt{n-3}$. Calcula-se o intervalo em $z$ e volta-se com $\tanh$.
+
+```{r}
+#| label: pearson
+cor.test(mtcars$wt, mtcars$mpg)
+
+r <- cor(mtcars$wt, mtcars$mpg); n <- nrow(mtcars)
+tanh(atanh(r) + c(-1, 1) * qnorm(0.975) / sqrt(n - 3))  # mesmo intervalo
+```
+
+### O quarteto de Anscombe
+
+```{r}
+#| label: fig-anscombe
+#| fig-cap: "Quatro conjuntos com a mesma correlação (0,82) e histórias completamente diferentes"
+ans <- bind_rows(lapply(1:4, function(i)
+  data.frame(conjunto = paste("Conjunto", i),
+             x = anscombe[[paste0("x", i)]], y = anscombe[[paste0("y", i)]])))
+ans |> group_by(conjunto) |> summarise(r = cor(x, y))
+ggplot(ans, aes(x, y)) +
+  geom_smooth(method = "lm", se = FALSE, formula = y ~ x, colour = thr$cinza_esc) +
+  geom_point(size = 2.4) +
+  facet_wrap(~conjunto, nrow = 1) +
+  labs(title = "Mesmo r, quatro verdades.", x = NULL, y = NULL)
+```
+
+## Correlação de Spearman
+
+Pearson aplicado aos **postos** de $x$ e $y$. Mede associação **monotônica** (sempre crescente ou sempre decrescente, não necessariamente linear), é robusta a outliers e serve para variáveis ordinais. Sem empates,
+
+$$
+r_s = 1 - \frac{6\sum_{i=1}^n D_i^2}{n(n^2-1)},
+$$ {#eq-spearman}
+
+em que $D_i$ é a diferença entre os postos de $x_i$ e $y_i$. Com empates, calcula-se Pearson sobre os postos médios.
+
+**Exemplo.** Para $x = (2{,}1;\ 1{,}7;\ 4{,}8)$ os postos são $(2, 1, 3)$. O coeficiente de Spearman é a correlação de Pearson entre os postos de $x$ e os de $y$.
+
+## Tau de Kendall
+
+Baseia-se em pares de observações. Um par $(i,j)$ é **concordante** se $x$ e $y$ crescem juntos de $i$ para $j$, e **discordante** se vão em sentidos opostos. Sem empates,
+
+$$
+\tau = \frac{n_c - n_d}{n(n-1)/2}.
+$$ {#eq-kendall}
+
+$\tau$ tem interpretação direta: é a diferença entre a probabilidade de um par ser concordante e a de ser discordante. Com empates, usa-se o $\tau_b$, que corrige o denominador. Em geral $|\tau| < |r_s|$, então os dois não são comparáveis na mesma escala. Kendall tem distribuição amostral mais bem comportada em amostras pequenas e se estende a correlações parciais.
+
+```{r}
+#| label: postos-cor
+# Relação monotônica mas não linear
+x <- 1:30; y <- exp(x / 6) + rnorm(30, sd = 5)
+c(pearson = cor(x, y),
+  spearman = cor(x, y, method = "spearman"),
+  kendall = cor(x, y, method = "kendall"))
+cor.test(x, y, method = "kendall")$p.value
+```
+
+## Correlação ponto-bisserial
+
+Entre uma variável quantitativa $Y$ e uma binária $X \in \{0, 1\}$. É o próprio coeficiente de Pearson com $X$ codificada em 0 e 1:
+
+$$
+r_{pb} = \frac{\bar{y}_1 - \bar{y}_0}{s_y}\sqrt{\frac{n_1 n_0}{n(n-1)}} ,
+$$ {#eq-pb}
+
+em que $\bar{y}_1$ e $\bar{y}_0$ são as médias de $Y$ nos grupos com $X=1$ e $X=0$, $n_1$ e $n_0$ os tamanhos dos grupos e $s_y$ o desvio padrão amostral de **toda a variável quantitativa** $Y$ (e não da binária). Com $s_y$ calculado com divisor $n$, a fórmula se reduz a $\frac{\bar{y}_1 - \bar{y}_0}{s_y}\sqrt{pq}$, com $p = n_1/n$ e $q = 1-p$.
+
+Testar $r_{pb} = 0$ equivale ao teste t de Student para duas amostras.
+
+```{r}
+#| label: pb
+y <- mtcars$mpg; x <- mtcars$am
+n1 <- sum(x == 1); n0 <- sum(x == 0); n <- length(x)
+rpb <- (mean(y[x == 1]) - mean(y[x == 0])) / sd(y) * sqrt(n1 * n0 / (n * (n - 1)))
+c(formula = rpb, pearson = cor(x, y))
+```
+
+## Correlação parcial
+
+Mede a associação entre $X$ e $Y$ removendo o efeito linear de uma terceira variável $Z$:
+
+$$
+r_{XY\cdot Z} = \frac{r_{XY} - r_{XZ}\,r_{YZ}}{\sqrt{(1-r_{XZ}^2)(1-r_{YZ}^2)}}.
+$$ {#eq-parcial}
+
+Equivalente a correlacionar os resíduos das regressões de $X$ em $Z$ e de $Y$ em $Z$.
+
+```{r}
+#| label: parcial
+# Potência e consumo, controlando pelo peso
+with(mtcars, {
+  r <- cor(cbind(hp, mpg, wt))
+  parcial <- (r["hp", "mpg"] - r["hp", "wt"] * r["mpg", "wt"]) /
+    sqrt((1 - r["hp", "wt"]^2) * (1 - r["mpg", "wt"]^2))
+  c(simples = r["hp", "mpg"], parcial = parcial,
+    via_residuos = cor(resid(lm(hp ~ wt)), resid(lm(mpg ~ wt))))
+})
+```
+
+## Matriz de correlação
+
+```{r}
+#| label: fig-matriz
+#| fig-cap: "Correlações de Spearman entre variáveis de mtcars"
+vars <- c("mpg", "hp", "wt", "qsec", "disp", "drat")
+m <- cor(mtcars[, vars], method = "spearman")
+as.data.frame(as.table(m)) |>
+  setNames(c("v1", "v2", "r")) |>
+  mutate(v1 = factor(v1, vars), v2 = factor(v2, rev(vars))) |>
+  ggplot(aes(v1, v2, fill = r)) +
+  geom_tile(colour = thr$preto, linewidth = 1.5) +
+  geom_text(aes(label = br(r, 2)), size = 3.4, fontface = "bold",
+            colour = ifelse(abs(as.vector(m)) > 0.6, thr$preto, thr$branco)) +
+  scale_fill_gradient2(low = thr$cinza, mid = thr$preto, high = thr$cinza_claro,
+                       midpoint = 0, limits = c(-1, 1), guide = "none") +
+  labs(title = "Peso e cilindrada andam juntos.", x = NULL, y = NULL) +
+  theme_thr(grade = FALSE)
+```
+
+::: callout-warning
+## Armadilhas
+- **Correlação espúria**: duas séries com tendência no tempo se correlacionam sem relação causal. Trabalhe com as variações (diferenças).
+- **Restrição de amplitude**: correlacionar nota de admissão e desempenho só entre os admitidos subestima a correlação real.
+- **Dados agregados**: correlações entre médias de grupos (cidades, lojas) costumam ser bem maiores que entre indivíduos (falácia ecológica).
+:::
+
+## Qual coeficiente usar
+
+| Variáveis | Coeficiente |
+|---|---|
+| Duas quantitativas, relação linear | Pearson |
+| Quantitativas com outliers ou relação monotônica | Spearman, Kendall |
+| Duas ordinais | Spearman, Kendall ($\tau_b$) |
+| Quantitativa × binária | ponto-bisserial |
+| Duas nominais | V de Cramér (@sec-categoricos) |
+| Duas binárias | $\phi$ |
+
+: Coeficiente adequado por tipo de variável {#tbl-coef}
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Calcule a correlação de Pearson entre `Temp` e `Ozone` em `airquality`, com intervalo de 95%. Repita com Spearman. Por que diferem?
+2. Gere $x \sim U(-3, 3)$ e $y = x^2 + \varepsilon$. Qual o valor de $r$? O que isso ensina?
+3. Verifique numericamente que o teste de $r_{pb} = 0$ dá o mesmo valor-p do teste t de Student para `mpg` por `am`.
+4. Para três pares com postos $(1,2), (2,3), (3,1)$, conte pares concordantes e discordantes e calcule $\tau$.

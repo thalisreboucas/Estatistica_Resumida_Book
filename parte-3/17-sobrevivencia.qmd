@@ -1,0 +1,161 @@
+# Análise de sobrevivência {#sec-sobrevivencia}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+library(survival)
+```
+
+::: thr-lead
+Quanto tempo até o cliente cancelar, a máquina falhar, o paciente recair? **A resposta precisa usar também quem ainda não chegou ao evento.**
+:::
+
+## Tempo até o evento e censura
+
+A variável resposta é o tempo $T$ até um evento. A particularidade é a **censura**: para parte das unidades, o evento não foi observado até o fim do acompanhamento. Sabe-se apenas que $T > c$.
+
+- **Censura à direita**: o estudo terminou, ou a unidade saiu, antes do evento. É a mais comum.
+- **Censura à esquerda** e **intervalar**: o evento ocorreu antes de um ponto, ou entre duas visitas.
+
+Descartar as unidades censuradas ou tratá-las como eventos produz viés grave. Os métodos deste capítulo usam a informação parcial que elas trazem.
+
+## Funções de sobrevivência e de risco
+
+$$
+S(t) = P(T > t), \qquad
+h(t) = \lim_{\Delta t \to 0}\frac{P(t \le T < t + \Delta t \mid T \ge t)}{\Delta t} = \frac{f(t)}{S(t)}.
+$$ {#eq-sobrevivencia}
+
+$S(t)$ é a probabilidade de passar de $t$ sem o evento. $h(t)$, a **função de risco** (*hazard*), é a taxa instantânea de evento para quem chegou a $t$. A relação entre elas é $S(t) = \exp\{-H(t)\}$, com $H(t) = \int_0^t h(u)\,du$ o risco acumulado.
+
+## Estimador de Kaplan-Meier
+
+Sejam $t_{(1)} < \dots < t_{(k)}$ os tempos distintos com evento, $d_j$ o número de eventos em $t_{(j)}$ e $n_j$ o número de unidades **em risco** imediatamente antes de $t_{(j)}$. O estimador não paramétrico de Kaplan-Meier (1958) é
+
+$$
+\hat{S}(t) = \prod_{j:\, t_{(j)} \le t}\left(1 - \frac{d_j}{n_j}\right).
+$$ {#eq-km}
+
+As unidades censuradas saem do conjunto em risco sem contar como evento. A variância é estimada pela fórmula de Greenwood:
+
+$$
+\widehat{\mathrm{Var}}\big[\hat{S}(t)\big] = \hat{S}(t)^2\sum_{t_{(j)} \le t}\frac{d_j}{n_j(n_j - d_j)}.
+$$
+
+```{r}
+#| label: km
+# Câncer de pulmão avançado (pacote survival). status: 1 = censura, 2 = óbito
+pulmao <- transform(lung, sexo = factor(sex, 1:2, c("masculino", "feminino")))
+km <- survfit(Surv(time, status) ~ sexo, data = pulmao)
+km
+summary(km, times = c(180, 365))$table
+summary(km, times = c(180, 365))[c("time", "strata", "surv", "lower", "upper")] |>
+  as.data.frame() |> mutate(across(where(is.numeric), \(x) round(x, 3)))
+```
+
+```{r}
+#| label: fig-km
+#| fig-cap: "Curvas de Kaplan-Meier por sexo, com intervalos de 95%"
+km_df <- data.frame(t = km$time, s = km$surv, li = km$lower, ls = km$upper,
+                    censura = km$n.censor > 0,
+                    sexo = rep(c("masculino", "feminino"), km$strata))
+inicio <- data.frame(t = 0, s = 1, li = 1, ls = 1, censura = FALSE, sexo = c("masculino", "feminino"))
+km_df <- bind_rows(inicio, km_df)
+ggplot(km_df, aes(t, s, colour = sexo)) +
+  geom_step(aes(y = li), linetype = 3, linewidth = 0.4) +
+  geom_step(aes(y = ls), linetype = 3, linewidth = 0.4) +
+  geom_step(linewidth = 1) +
+  geom_point(data = subset(km_df, censura), shape = 3, size = 1.6, show.legend = FALSE) +
+  scale_colour_manual(values = c(masculino = thr$cinza, feminino = thr$branco), name = NULL) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(title = "Mulheres sobrevivem mais.", subtitle = "Cruzes marcam censuras",
+       x = "dias desde o diagnóstico", y = "sobrevivência estimada")
+```
+
+## Teste log-rank
+
+Compara curvas de sobrevivência de $G$ grupos, $H_0: S_1(t) = \dots = S_G(t)$ para todo $t$. Em cada tempo de evento, compara os eventos observados em cada grupo com os esperados se o risco fosse o mesmo:
+
+$$
+\chi^2_{LR} = \frac{\left(\sum_j (O_{1j} - E_{1j})\right)^2}{\sum_j V_{1j}} \;\overset{H_0}{\sim}\; \chi^2_{G-1},
+\qquad E_{1j} = d_j\frac{n_{1j}}{n_j}.
+$$ {#eq-logrank}
+
+O log-rank é mais poderoso quando os riscos são proporcionais e perde poder quando as curvas se cruzam.
+
+```{r}
+#| label: logrank
+survdiff(Surv(time, status) ~ sexo, data = pulmao)
+```
+
+## Modelo de riscos proporcionais de Cox
+
+O modelo de Cox (1972) relaciona o risco a covariáveis sem especificar a forma do risco de base:
+
+$$
+h(t \mid \mathbf{x}) = h_0(t)\exp(\beta_1 x_1 + \dots + \beta_p x_p).
+$$ {#eq-cox}
+
+$h_0(t)$ fica livre (por isso o modelo é **semiparamétrico**), e $\boldsymbol\beta$ é estimado pela verossimilhança parcial. $e^{\beta_j}$ é a **razão de riscos** (*hazard ratio*): o fator que multiplica o risco a cada unidade a mais de $x_j$, em qualquer instante.
+
+```{r}
+#| label: cox
+cox <- coxph(Surv(time, status) ~ sexo + age + ph.ecog, data = pulmao)
+summary(cox)$conf.int |> round(3)
+```
+
+Mulheres têm risco de óbito cerca de `r br(100*(1-exp(coef(cox)[1])),0)`% menor que homens de mesma idade e mesmo escore ECOG, a cada instante.
+
+### Verificando a proporcionalidade
+
+O pressuposto central é que as razões de risco não mudam no tempo. Os **resíduos de Schoenfeld** permitem testá-lo: se a proporcionalidade vale, eles não têm tendência ao longo do tempo.
+
+```{r}
+#| label: schoenfeld
+cox.zph(cox)
+```
+
+Valores-p pequenos indicam violação. As saídas são estratificar pela variável (`strata()`), incluir interação com o tempo ou usar modelos paramétricos.
+
+## Modelos paramétricos
+
+Quando se assume uma distribuição para $T$, ganha-se eficiência e a possibilidade de extrapolar. As mais usadas:
+
+| Distribuição | $S(t)$ | Forma do risco |
+|---|---|---|
+| Exponencial | $e^{-\lambda t}$ | constante |
+| Weibull | $e^{-(\lambda t)^\gamma}$ | crescente ($\gamma>1$) ou decrescente ($\gamma<1$) |
+| Log-normal | $1-\Phi\!\left(\frac{\log t - \mu}{\sigma}\right)$ | sobe e depois desce |
+| Log-logística | $\left[1+(\lambda t)^\gamma\right]^{-1}$ | sobe e depois desce ($\gamma>1$) |
+
+: Distribuições paramétricas de sobrevivência {#tbl-parametricas}
+
+```{r}
+#| label: weibull
+wb <- survreg(Surv(time, status) ~ sexo + age + ph.ecog, data = pulmao, dist = "weibull")
+c(forma_gamma = 1 / wb$scale)
+AIC(wb, survreg(Surv(time, status) ~ sexo + age + ph.ecog, data = pulmao, dist = "exponential"))
+```
+
+## Aplicação de negócio: churn
+
+O tempo até o cancelamento é um problema de sobrevivência. Clientes ativos são **censurados**: ainda não cancelaram. Calcular "tempo médio até o churn" só com quem já cancelou subestima a vida do cliente. Com Kaplan-Meier, a **vida média restrita** até um horizonte $\tau$ é a área sob $\hat S(t)$ de 0 a $\tau$.
+
+```{r}
+#| label: churn
+n <- 800
+plano <- sample(c("mensal", "anual"), n, TRUE, prob = c(0.65, 0.35))
+t_real <- rweibull(n, shape = 1.2, scale = ifelse(plano == "anual", 30, 14))  # meses
+fim_estudo <- runif(n, 3, 24)                                                 # entrada escalonada
+clientes <- data.frame(plano, tempo = pmin(t_real, fim_estudo), cancelou = as.integer(t_real <= fim_estudo))
+mean(clientes$cancelou)          # fração com evento observado
+fit <- survfit(Surv(tempo, cancelou) ~ plano, data = clientes)
+print(fit, rmean = 24)           # vida média restrita a 24 meses
+```
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Com tempos 3, 5+, 6, 6, 8+, 10, 12 (o + indica censura), calcule à mão a curva de Kaplan-Meier.
+2. Com `veteran`, compare a sobrevivência entre tratamentos (`trt`) com log-rank e ajuste um Cox com `trt`, `celltype` e `karno`. Verifique a proporcionalidade.
+3. Por que a média simples dos tempos observados, ignorando a censura, subestima a sobrevivência?
+4. No exemplo de churn, ajuste um Cox para `plano` e interprete a razão de riscos.

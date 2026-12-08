@@ -1,11 +1,84 @@
-# Bem vindos {.unnumbered}
+# Prefácio {.unnumbered}
 
-Estatística Resumida *BOOK* é um livro que oferece uma introdução completa e acessível aos princípios e métodos da estatística, focando especialmente na sua aplicação prática. Este livro é destinado a estudantes, profissionais e entusiastas que desejam compreender e aplicar conceitos estatísticos de forma eficiente em diversas áreas.
+::: thr-lead
+O problema não é falta de dados. **É a mentira que os dados não tratados contam.** Este livro é o caminho curto entre a planilha e a conclusão que se sustenta.
+:::
 
-A obra inicia com uma explicação dos fundamentos da estatística, apresentando os principais conceitos, como população, amostra, variável, medidas de tendência central e de dispersão. Em seguida, aborda os diferentes tipos de estudos estatísticos e suas respectivas metodologias, incluindo estudos observacionais e experimentais.
+::: thr-numeros
+::: thr-numero
+[Capítulos]{.rot}
 
-Uma parte significativa do livro é dedicada à coleta, organização e análise de dados. Os leitores aprenderão técnicas para selecionar amostras representativas, conduzir pesquisas e experimentos, além de explorar e visualizar os dados utilizando gráficos e tabelas. A importância da interpretação correta dos resultados estatísticos é enfatizada ao longo de todo o texto.
+[17]{.val}
+:::
+::: thr-numero
+[Exemplos em R]{.rot}
 
-A obra também explora os principais métodos estatísticos, como inferência estatística, teste de hipóteses, regressão e correlação. Cada método é explicado de forma clara e ilustrado com exemplos do mundo real, permitindo aos leitores compreender como aplicar essas técnicas em situações reais.
+[+110]{.val}
+:::
+::: thr-numero
+[Dados externos]{.rot}
 
-Além disso, o livro aborda tópicos avançados, como análise multivariada, séries temporais e análise de sobrevivência, ampliando ainda mais o conhecimento estatístico dos leitores.
+[0]{.val}
+:::
+:::
+
+*Estatística Resumida* cobre, numa sequência só, o que um analista usa de verdade: descrever, estimar, testar e modelar. Cada capítulo segue o mesmo roteiro.
+
+1. **Intuição.** O problema que o método resolve, em uma frase.
+2. **Definição e fórmula.** Notação consistente do começo ao fim.
+3. **Código.** R executável, com dados embutidos ou simulados. Copie, rode e o resultado será o mesmo.
+4. **Leitura.** O que o número diz e o que ele não diz.
+5. **Armadilhas.** Onde o método costuma ser usado errado.
+6. **Exercícios.** Com respostas no Apêndice C.
+
+## Para quem é {.unnumbered}
+
+Para quem já tem dados e precisa confiar neles: estudantes de graduação em estatística, ciência de dados e engenharia, e profissionais que tomam decisão com número. Matemática do ensino médio basta para a Parte I. A Parte III supõe álgebra matricial básica.
+
+## Como ler {.unnumbered}
+
+::: thr-fio
+Três partes
+:::
+
+- **Fundamentos** (capítulos 1 a 4). Tipos de dados, probabilidade, estatística descritiva e visualização.
+- **Inferência** (capítulos 5 a 12). Da amostra para a população: estimação, testes paramétricos e não paramétricos, dados categóricos, correlação, ANOVA e poder.
+- **Modelagem** (capítulos 13 a 17). Regressão linear, modelos lineares generalizados, métodos multivariados, séries temporais e análise de sobrevivência.
+
+Os apêndices trazem o formulário completo, um guia para escolher o teste certo e as respostas dos exercícios.
+
+## Convenções {.unnumbered}
+
+| Símbolo | Significado |
+|---|---|
+| $\mu,\ \sigma^2$ | média e variância populacionais |
+| $\bar{x},\ s^2$ | média e variância amostrais |
+| $n$ | tamanho da amostra |
+| $\alpha$ | nível de significância |
+| $H_0,\ H_1$ | hipótese nula e alternativa |
+| $\hat{\theta}$ | estimador do parâmetro $\theta$ |
+| $\mathbb{E}[X],\ \mathrm{Var}(X)$ | esperança e variância de $X$ |
+
+Todo código usa R 4.x com os pacotes `ggplot2`, `dplyr`, `MASS`, `cluster`, `survival`, `boot` e `patchwork`. A semente fixa (`set.seed(2026)`) garante os mesmos números deste texto.
+
+```r
+install.packages(c("ggplot2", "dplyr", "MASS", "cluster", "survival", "boot", "patchwork"))
+```
+
+## O que mudou na 2ª edição {.unnumbered}
+
+- Nova identidade visual e nova estrutura em três partes.
+- Sete capítulos novos: probabilidade, estimação, testes paramétricos, poder, MLG, séries temporais e sobrevivência.
+- Fórmulas revisadas. As de McNemar, qui-quadrado, variância amostral e Bonferroni estavam incorretas na 1ª edição.
+- Todos os métodos com código reproduzível e exercícios.
+
+## Sobre o autor {.unnumbered}
+
+Thalis Rebouças é estatístico e trabalha com Business Intelligence e Engenharia de Dados. Transforma bases bagunçadas em uma única verdade, com indicadores validados. Site: [thalisreboucas.com.br](https://thalisreboucas.com.br).
+
+::: thr-assinatura
+::: nome
+THALIS<br>REBOUÇAS
+:::
+![](assets/thr-simbolo-branco.png){.thr-simbolo-img fig-alt="Símbolo thr"}
+:::

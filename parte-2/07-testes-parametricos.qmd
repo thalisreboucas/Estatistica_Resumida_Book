@@ -1,0 +1,173 @@
+# Testes paramétricos {#sec-parametricos}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Média contra um valor, duas médias, duas proporções, duas variâncias. **Quatro perguntas cobrem a maior parte dos testes do dia a dia.**
+:::
+
+## Teste t para uma amostra
+
+Testa se a média populacional é igual a um valor de referência $\mu_0$, com $\sigma$ desconhecido. Supõe observações independentes de uma população aproximadamente normal (ou $n$ grande).
+
+$$
+t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} \;\overset{H_0}{\sim}\; t_{n-1}.
+$$ {#eq-t1}
+
+```{r}
+#| label: t1
+# O consumo médio declarado é 20 mpg. Os carros de mtcars confirmam?
+t.test(mtcars$mpg, mu = 20)
+```
+
+## Teste t para duas amostras independentes
+
+Compara as médias de uma variável **quantitativa** entre dois grupos independentes definidos por uma variável **categórica**.
+
+$$
+H_0: \mu_1 = \mu_2 \qquad \text{vs} \qquad H_1: \mu_1 \neq \mu_2.
+$$
+
+As hipóteses são sobre as médias **populacionais** $\mu_1$ e $\mu_2$, nunca sobre as médias amostrais, que são conhecidas.
+
+### Variâncias iguais (Student)
+
+$$
+t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\frac{1}{n_1}+\frac{1}{n_2}}}, \qquad
+s_p^2 = \frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2},
+$$ {#eq-t2}
+
+com $n_1 + n_2 - 2$ graus de liberdade. O denominador é o **erro padrão da diferença** entre as médias, e $s_p^2$ é a variância combinada (*pooled*).
+
+### Variâncias diferentes (Welch)
+
+$$
+t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}}, \qquad
+\nu \approx \frac{\left(\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}\right)^2}{\frac{(s_1^2/n_1)^2}{n_1-1}+\frac{(s_2^2/n_2)^2}{n_2-1}}.
+$$ {#eq-welch}
+
+O teste de Welch é o padrão do R e a escolha recomendada: perde muito pouco quando as variâncias são iguais e protege quando não são. Testar variâncias antes para escolher entre Student e Welch distorce o nível do teste.
+
+```{r}
+#| label: t2
+dados <- subset(ToothGrowth, dose == 0.5)
+t.test(len ~ supp, data = dados)              # Welch (padrão)
+t.test(len ~ supp, data = dados, var.equal = TRUE)$p.value  # Student
+```
+
+Tamanho do efeito:
+
+```{r}
+#| label: cohen
+cohen_d <- function(x, y) {
+  sp <- sqrt(((length(x)-1)*var(x) + (length(y)-1)*var(y)) / (length(x)+length(y)-2))
+  (mean(x) - mean(y)) / sp
+}
+with(dados, cohen_d(len[supp == "OJ"], len[supp == "VC"]))
+```
+
+## Teste t pareado
+
+Quando cada unidade é medida duas vezes (antes e depois, olho esquerdo e direito, mesma loja em dois meses), as observações não são independentes. Trabalha-se com as diferenças $d_i = x_{i1} - x_{i2}$ e aplica-se o teste t de uma amostra:
+
+$$
+t = \frac{\bar{d}}{s_d/\sqrt{n}} \;\overset{H_0}{\sim}\; t_{n-1}.
+$$ {#eq-tpareado}
+
+```{r}
+#| label: tpareado
+# Horas extras de sono com dois medicamentos nos mesmos 10 pacientes
+sono <- with(sleep, data.frame(id = ID[group == 1],
+                               drogaA = extra[group == 1],
+                               drogaB = extra[group == 2]))
+t.test(sono$drogaB, sono$drogaA, paired = TRUE)
+t.test(sleep$extra ~ sleep$group)$p.value  # errado: ignora o pareamento
+```
+
+Ignorar o pareamento joga fora a correlação entre as medidas e reduz muito o poder. A diferença entre os dois valores-p mostra o tamanho da perda.
+
+## Testes para proporções
+
+### Uma proporção
+
+Para $H_0: p = p_0$ com $n$ grande, sob $H_0$:
+
+$$
+Z = \frac{\hat{p} - p_0}{\sqrt{p_0(1-p_0)/n}} \;\overset{H_0}{\sim}\; N(0,1).
+$$ {#eq-prop1}
+
+O erro padrão usa $p_0$, o valor sob $H_0$, e não $\hat{p}$. A aproximação é razoável quando $np_0 \ge 10$ e $n(1-p_0) \ge 10$. Abaixo disso, use o teste binomial exato.
+
+| Alternativa | Rejeita $H_0$ se |
+|---|---|
+| $p \neq p_0$ | $\lvert Z\rvert > z_{1-\alpha/2}$ |
+| $p > p_0$ | $Z > z_{1-\alpha}$ |
+| $p < p_0$ | $Z < -z_{1-\alpha}$ |
+
+```{r}
+#| label: prop1
+# A taxa de churn histórica é 8%. No último trimestre: 61 cancelamentos em 600 clientes.
+prop.test(61, 600, p = 0.08, alternative = "greater", correct = FALSE)
+binom.test(61, 600, p = 0.08, alternative = "greater")$p.value
+```
+
+### Duas proporções
+
+$$
+Z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_1}+\frac{1}{n_2}\right)}}, \qquad
+\hat{p} = \frac{x_1 + x_2}{n_1 + n_2}.
+$$ {#eq-prop2}
+
+É o teste clássico de um experimento A/B. $Z^2$ é igual à estatística qui-quadrado da tabela 2×2 correspondente (@sec-categoricos).
+
+```{r}
+#| label: ab
+# Teste A/B: página A converteu 182 de 4.100; página B, 231 de 4.050
+prop.test(c(182, 231), c(4100, 4050), correct = FALSE)
+```
+
+## Comparação de variâncias
+
+### Teste F
+
+Para duas populações normais, sob $H_0: \sigma_1^2 = \sigma_2^2$,
+
+$$
+F = \frac{s_1^2}{s_2^2} \;\overset{H_0}{\sim}\; F_{n_1-1,\;n_2-1}.
+$$ {#eq-f}
+
+O teste F é muito sensível à falta de normalidade. Para mais de dois grupos ou dados não normais, use **Levene** (ANOVA dos desvios absolutos em relação à média ou à mediana, versão de Brown-Forsythe) ou **Fligner-Killeen**.
+
+```{r}
+#| label: varf
+var.test(len ~ supp, data = dados)
+
+levene <- function(y, g) {           # Brown-Forsythe: desvios da mediana
+  z <- abs(y - ave(y, g, FUN = median))
+  anova(lm(z ~ g))
+}
+with(ToothGrowth, levene(len, factor(dose)))
+```
+
+## Resumo
+
+| Pergunta | Teste | Função em R |
+|---|---|---|
+| Média = valor? | t de uma amostra | `t.test(x, mu = )` |
+| Duas médias, grupos independentes | t de Welch | `t.test(y ~ g)` |
+| Duas médias, mesmas unidades | t pareado | `t.test(x, y, paired = TRUE)` |
+| Proporção = valor? | Z ou binomial exato | `prop.test`, `binom.test` |
+| Duas proporções | Z (ou χ²) | `prop.test(c(x1,x2), c(n1,n2))` |
+| Duas variâncias | F, Levene, Fligner | `var.test`, `fligner.test` |
+
+: Testes paramétricos para uma e duas amostras {#tbl-resumo-param}
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Em `mtcars`, compare o consumo (`mpg`) entre câmbio manual e automático com o teste de Welch. Reporte a diferença, o intervalo de 95% e o $d$ de Cohen.
+2. Por que o teste t pareado é mais poderoso que o de duas amostras nos dados `sleep`? Calcule a correlação entre as duas medidas.
+3. Um e-commerce mede 2,1% de conversão em 12.000 visitas na versão nova contra 1,8% em 11.500 na antiga. A diferença é significativa a 5%? Ela é relevante?
+4. Simule duas amostras de tamanho 10 e 40 com desvios padrão 1 e 3. Compare, por simulação, o erro tipo I real do teste de Student e do de Welch.

@@ -2,36 +2,110 @@ project:
   type: book
   output-dir: docs
 
+lang: pt-BR
+
 book:
-  title: "Estatísca Resumida"
+  title: "Estatística Resumida."
+  subtitle: "Da média ao modelo. Teoria, fórmula e código em R."
   author: "Thalis Rebouças"
-  cover-image: cover.jpg
-  favicon: cover.jpg
-  page-footer:
-    left: |
-      Estatística Resumida BOOK (1e) por  Thalis Rebouças.
-    right: |
-      Esse livro foi feito em <a href="https://quarto.org/">Quarto</a>.
+  date: "2026-12"
+  date-format: "MMMM, YYYY"
+  edition: "2ª edição"
+  cover-image: assets/cover.png
+  cover-image-alt: "Capa do livro Estatística Resumida, 2ª edição"
+  favicon: assets/favicon.png
   site-url: https://thalisreboucas.com.br
   repo-url: https://github.com/thalisreboucas/Estatistica_Resumida_Book
   repo-branch: main
+  repo-actions: [edit, issue]
+  search: true
+  sidebar:
+    style: floating
+    logo: assets/thr-letras-branco.png
+    logo-alt: "thr"
+  page-footer:
+    left: "thalisreboucas.com.br"
+    center: "Estatística Resumida · 2ª edição · Dezembro, 2026"
+    right: "Menos ruído, mais clareza."
+  page-navigation: true
   chapters:
     - index.qmd
-    - 02-descritiva.qmd
-    - 03-correlacao.qmd
-    - 04-inferencia.qmd
-    - 05-nao_parametrica.qmd
-    - 06-regressao.qmd
-    - 07-multivariada.qmd
-    - 08-amostragem.qmd
-    - 09-graficos.qmd
-    - 10-referencia.qmd
+    - part: "Fundamentos"
+      chapters:
+        - parte-1/01-introducao.qmd
+        - parte-1/02-probabilidade.qmd
+        - parte-1/03-descritiva.qmd
+        - parte-1/04-visualizacao.qmd
+    - part: "Inferência"
+      chapters:
+        - parte-2/05-amostragem-estimacao.qmd
+        - parte-2/06-testes-hipoteses.qmd
+        - parte-2/07-testes-parametricos.qmd
+        - parte-2/08-dados-categoricos.qmd
+        - parte-2/09-nao-parametricos.qmd
+        - parte-2/10-correlacao.qmd
+        - parte-2/11-anova.qmd
+        - parte-2/12-poder-tamanho-amostral.qmd
+    - part: "Modelagem"
+      chapters:
+        - parte-3/13-regressao.qmd
+        - parte-3/14-mlg.qmd
+        - parte-3/15-multivariada.qmd
+        - parte-3/16-series-temporais.qmd
+        - parte-3/17-sobrevivencia.qmd
+    - references.qmd
+  appendices:
+    - apendices/a-formulario.qmd
+    - apendices/b-qual-teste.qmd
+    - apendices/c-respostas.qmd
 
+bibliography: references.bib
+csl: assets/abnt.csl
+
+crossref:
+  fig-prefix: "Figura"
+  tbl-prefix: "Tabela"
+  eq-prefix: "Equação"
+  sec-prefix: "Seção"
+  fig-title: "Figura"
+  tbl-title: "Tabela"
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  freeze: auto
+
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    dpi: 160
+    fig.width: 7.5
+    fig.height: 4.2
+    fig.align: "left"
+    comment: "#>"
+    collapse: true
 
 format:
   html:
-    theme: cosmo
-  pdf:
-    documentclass: scrreprt
-
-editor: visual
+    theme:
+      dark: [darkly, assets/thr.scss]
+      light: [flatly, assets/thr-papel.scss]
+    respect-user-color-scheme: false
+    toc: true
+    toc-depth: 3
+    toc-title: "Nesta seção"
+    number-sections: true
+    number-depth: 2
+    code-copy: true
+    code-fold: false
+    code-tools: false
+    highlight-style:
+      dark: assets/thr-code.theme
+      light: assets/thr-code-papel.theme
+    html-math-method: katex
+    reference-location: margin
+    citation-location: margin
+    smooth-scroll: true
+    include-in-header: assets/head.html
+    lightbox: true

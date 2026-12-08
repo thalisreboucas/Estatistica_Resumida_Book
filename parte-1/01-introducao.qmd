@@ -1,0 +1,104 @@
+# Dados, variáveis e estudos {#sec-introducao}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Estatística não começa na fórmula. **Começa na pergunta e no tipo de dado que responde a ela.**
+:::
+
+## População, amostra e parâmetro
+
+**População** é o conjunto completo de unidades sobre o qual se quer concluir algo: todos os clientes ativos, todas as peças produzidas em um lote, todos os eleitores de um estado. **Amostra** é a parte da população efetivamente observada.
+
+Uma característica numérica da população é um **parâmetro** (por exemplo, a média populacional $\mu$). A mesma característica calculada na amostra é uma **estatística** (a média amostral $\bar{x}$). Parâmetros são fixos e, em geral, desconhecidos. Estatísticas variam de amostra para amostra, e essa variação é o objeto central da inferência (Capítulo [-@sec-amostragem]).
+
+| | População | Amostra |
+|---|---|---|
+| Tamanho | $N$ | $n$ |
+| Média | $\mu$ | $\bar{x}$ |
+| Variância | $\sigma^2$ | $s^2$ |
+| Proporção | $p$ | $\hat{p}$ |
+| Correlação | $\rho$ | $r$ |
+
+: Notação para parâmetros e estatísticas {#tbl-notacao}
+
+## Tipos de variáveis
+
+O tipo da variável decide quais resumos, gráficos e testes fazem sentido. Errar aqui contamina todo o resto.
+
+::: thr-fio
+Qualitativas (categóricas)
+:::
+
+- **Nominal**: categorias sem ordem. Estado civil, região, meio de pagamento.
+- **Ordinal**: categorias com ordem natural, mas sem distância definida. Escolaridade, nível de satisfação (1 a 5), classe de risco.
+
+::: thr-fio
+Quantitativas (numéricas)
+:::
+
+- **Discreta**: valores contáveis. Número de pedidos, de defeitos, de filhos.
+- **Contínua**: qualquer valor em um intervalo. Peso, tempo de entrega, receita.
+
+Outra classificação útil é a **escala de mensuração**: nominal, ordinal, intervalar (zero arbitrário, como temperatura em °C) e de razão (zero absoluto, como receita). Razões como "o dobro" só fazem sentido na escala de razão.
+
+```{r}
+#| label: tipos
+dados <- data.frame(
+  regiao       = factor(c("Norte", "Sul", "Sul", "Nordeste")),
+  satisfacao   = factor(c("baixa", "alta", "média", "alta"),
+                        levels = c("baixa", "média", "alta"), ordered = TRUE),
+  pedidos      = c(3L, 7L, 1L, 4L),
+  ticket_medio = c(182.4, 95.1, 240.0, 133.7)
+)
+str(dados)
+```
+
+Em R, nominal é `factor`, ordinal é `ordered`, discreta é `integer` e contínua é `numeric`. Declarar o tipo certo faz com que modelos e gráficos tratem a variável corretamente.
+
+::: callout-warning
+## Armadilha: código numérico não é número
+CEP, matrícula e código de produto são guardados como números, mas são **nominais**. Calcular a média de CEPs produz um número sem significado.
+:::
+
+## Tipos de estudo
+
+**Estudo observacional.** O pesquisador apenas registra o que acontece. Permite identificar associações, mas não garante causalidade, porque outras variáveis (os **confundidores**) podem explicar a relação.
+
+**Experimento.** O pesquisador atribui os tratamentos, idealmente por sorteio (**aleatorização**). A aleatorização equilibra os confundidores, conhecidos e desconhecidos, entre os grupos. Por isso o experimento aleatorizado é o padrão-ouro para causalidade.
+
+Três princípios do planejamento de experimentos (Fisher):
+
+1. **Aleatorização**: o sorteio decide quem recebe cada tratamento.
+2. **Repetição**: várias unidades por tratamento, para medir a variação natural.
+3. **Controle local (blocos)**: agrupar unidades parecidas para reduzir o ruído.
+
+```{r}
+#| label: aleatorizacao
+unidades <- paste0("loja_", 1:10)
+grupo <- sample(rep(c("controle", "nova_vitrine"), each = 5))
+data.frame(unidades, grupo)
+```
+
+## O ciclo de uma análise
+
+1. **Pergunta.** O que se quer decidir, e com qual dado.
+2. **Coleta e tratamento.** Origem, dicionário de variáveis, valores ausentes, duplicidades.
+3. **Exploração.** Resumos e gráficos (Capítulos [-@sec-descritiva] e [-@sec-visualizacao]).
+4. **Modelagem ou teste.** O método adequado ao tipo de dado e à pergunta.
+5. **Comunicação.** O resultado com sua incerteza, em linguagem de quem decide.
+
+::: callout-important
+## Correlação não é causalidade
+Vendas de sorvete e afogamentos sobem juntos no verão. O calor é a causa comum. Antes de concluir que $X$ causa $Y$, pergunte qual terceira variável poderia mover as duas.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Classifique: (a) tempo de resposta de um chamado, em minutos; (b) nota de NPS de 0 a 10; (c) bandeira do cartão; (d) número de itens no carrinho.
+2. Uma empresa compara a produtividade de quem trabalha remoto e presencial usando os registros do RH. Que tipo de estudo é esse? Cite um possível confundidor.
+3. Por que a média de uma variável ordinal codificada de 1 a 5 deve ser interpretada com cautela?
+4. Reescreva o código do exemplo de aleatorização para sortear 3 tratamentos em 12 lojas, com 4 lojas por tratamento.

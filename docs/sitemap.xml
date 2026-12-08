@@ -2,46 +2,90 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://thalisreboucas.com.br/index.html</loc>
-    <lastmod>2023-09-17T17:03:00.901Z</lastmod>
+    <lastmod>2026-12-08T13:48:20.964Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/intro.html</loc>
-    <lastmod>2023-06-22T16:00:18.130Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-1/01-introducao.html</loc>
+    <lastmod>2026-12-08T13:30:51.730Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/09-graficos.html</loc>
-    <lastmod>2023-09-17T17:50:22.142Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-1/02-probabilidade.html</loc>
+    <lastmod>2026-12-08T13:32:26.102Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/10-referencia.html</loc>
-    <lastmod>2023-09-17T14:33:58.632Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-1/03-descritiva.html</loc>
+    <lastmod>2026-12-08T13:33:08.034Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/02-descritiva.html</loc>
-    <lastmod>2023-09-17T17:22:37.636Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-1/04-visualizacao.html</loc>
+    <lastmod>2026-12-08T13:33:36.806Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/03-correlacao.html</loc>
-    <lastmod>2023-09-17T17:34:33.666Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/05-amostragem-estimacao.html</loc>
+    <lastmod>2026-12-08T13:35:07.290Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/04-inferencia.html</loc>
-    <lastmod>2023-09-17T17:34:00.183Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/06-testes-hipoteses.html</loc>
+    <lastmod>2026-12-08T13:35:41.654Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/08-amostragem.html</loc>
-    <lastmod>2023-09-17T17:50:12.527Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/07-testes-parametricos.html</loc>
+    <lastmod>2026-12-08T13:36:09.330Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/05-nao_parametrica.html</loc>
-    <lastmod>2023-09-17T17:39:02.978Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/08-dados-categoricos.html</loc>
+    <lastmod>2026-12-08T13:39:59.792Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/06-regressao.html</loc>
-    <lastmod>2023-09-17T17:44:47.995Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/09-nao-parametricos.html</loc>
+    <lastmod>2026-12-08T13:37:23.090Z</lastmod>
   </url>
   <url>
-    <loc>https://thalisreboucas.com.br/07-multivariada.html</loc>
-    <lastmod>2023-09-17T17:49:46.461Z</lastmod>
+    <loc>https://thalisreboucas.com.br/parte-2/10-correlacao.html</loc>
+    <lastmod>2026-12-08T13:37:56.134Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-2/11-anova.html</loc>
+    <lastmod>2026-12-08T13:38:31.462Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-2/12-poder-tamanho-amostral.html</loc>
+    <lastmod>2026-12-08T13:38:52.762Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-3/13-regressao.html</loc>
+    <lastmod>2026-12-08T13:45:29.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-3/14-mlg.html</loc>
+    <lastmod>2026-12-08T13:41:44.486Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-3/15-multivariada.html</loc>
+    <lastmod>2026-12-08T13:45:29.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-3/16-series-temporais.html</loc>
+    <lastmod>2026-12-08T13:43:12.770Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/parte-3/17-sobrevivencia.html</loc>
+    <lastmod>2026-12-08T13:45:29.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/references.html</loc>
+    <lastmod>2026-12-08T13:47:17.102Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/apendices/a-formulario.html</loc>
+    <lastmod>2026-12-08T13:45:52.146Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/apendices/b-qual-teste.html</loc>
+    <lastmod>2026-12-08T13:46:06.334Z</lastmod>
+  </url>
+  <url>
+    <loc>https://thalisreboucas.com.br/apendices/c-respostas.html</loc>
+    <lastmod>2026-12-08T13:48:08.126Z</lastmod>
   </url>
 </urlset>

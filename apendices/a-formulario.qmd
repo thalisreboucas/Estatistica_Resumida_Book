@@ -1,0 +1,101 @@
+# Formulário {#sec-formulario}
+
+Todas as fórmulas do livro em um só lugar, na mesma notação. A referência entre colchetes indica onde cada uma é explicada.
+
+## Descritiva
+
+| Medida | Fórmula |
+|---|---|
+| Média | $\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$ |
+| Variância amostral | $s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar{x})^2$ |
+| Variância populacional | $\sigma^2 = \frac{1}{N}\sum_{i=1}^N (x_i-\mu)^2$ |
+| Coeficiente de variação | $CV = s/\bar{x}$ |
+| Amplitude interquartil | $AIQ = Q_3 - Q_1$ |
+| Assimetria | $g_1 = m_3/m_2^{3/2}$, com $m_k = \frac{1}{n}\sum (x_i-\bar{x})^k$ |
+| Curtose (excesso) | $g_2 = m_4/m_2^2 - 3$ |
+| Sturges | $k = 1 + \log_2 n$ |
+
+: Estatística descritiva [@sec-descritiva] {#tbl-f-desc}
+
+## Probabilidade
+
+| Resultado | Fórmula |
+|---|---|
+| Condicional | $P(A\mid B) = P(A\cap B)/P(B)$ |
+| Bayes | $P(B_j\mid A) = \dfrac{P(A\mid B_j)P(B_j)}{\sum_i P(A\mid B_i)P(B_i)}$ |
+| Variância | $\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$ |
+| Binomial | $P(X=x) = \binom{n}{x}p^x(1-p)^{n-x}$ |
+| Poisson | $P(X=x) = e^{-\lambda}\lambda^x/x!$ |
+| Normal padrão | $Z = (X-\mu)/\sigma$ |
+
+: Probabilidade [@sec-probabilidade] {#tbl-f-prob}
+
+## Estimação
+
+| Resultado | Fórmula |
+|---|---|
+| Erro padrão da média | $EP(\bar{x}) = \sigma/\sqrt{n}$ |
+| AASs | $\mathrm{Var}(\bar{y}) = (1 - n/N)\,S^2/n$ |
+| Estratificada | $\bar{y}_{st} = \sum_h W_h\bar{y}_h$ |
+| Neyman | $n_h = n\,N_hS_h/\sum_k N_kS_k$ |
+| IC média ($\sigma$ desconhecido) | $\bar{x} \pm t_{n-1;\,1-\alpha/2}\,s/\sqrt{n}$ |
+| IC proporção (Wilson) | @eq-wilson |
+| $n$ para proporção | $n = z^2p(1-p)/E^2$ |
+| $n$ para duas médias | $n = 2(z_{1-\alpha/2}+z_{1-\beta})^2\sigma^2/\delta^2$ |
+
+: Amostragem, estimação e tamanho de amostra [@sec-amostragem; @sec-poder] {#tbl-f-est}
+
+## Testes
+
+| Teste | Estatística | Distribuição sob $H_0$ |
+|---|---|---|
+| Z para média | $(\bar{x}-\mu_0)/(\sigma/\sqrt{n})$ | $N(0,1)$ |
+| t uma amostra | $(\bar{x}-\mu_0)/(s/\sqrt{n})$ | $t_{n-1}$ |
+| t duas amostras (Student) | $(\bar{x}_1-\bar{x}_2)/\left(s_p\sqrt{1/n_1+1/n_2}\right)$ | $t_{n_1+n_2-2}$ |
+| t de Welch | $(\bar{x}_1-\bar{x}_2)/\sqrt{s_1^2/n_1+s_2^2/n_2}$ | $t_\nu$ (Welch-Satterthwaite) |
+| t pareado | $\bar{d}/(s_d/\sqrt{n})$ | $t_{n-1}$ |
+| Uma proporção | $(\hat{p}-p_0)/\sqrt{p_0(1-p_0)/n}$ | $N(0,1)$ |
+| Duas proporções | $(\hat{p}_1-\hat{p}_2)/\sqrt{\hat{p}(1-\hat{p})(1/n_1+1/n_2)}$ | $N(0,1)$ |
+| F de variâncias | $s_1^2/s_2^2$ | $F_{n_1-1,\,n_2-1}$ |
+| Qui-quadrado | $\sum_{ij}(o_{ij}-e_{ij})^2/e_{ij}$ | $\chi^2_{(r-1)(c-1)}$ |
+| McNemar | $(b-c)^2/(b+c)$ | $\chi^2_1$ |
+| Mann-Whitney | $U_X = S_X - m(m+1)/2$ | exata ou normal |
+| Kruskal-Wallis | $\frac{12}{N(N+1)}\sum R_j^2/n_j - 3(N+1)$ | $\chi^2_{k-1}$ |
+| ANOVA | $QM_{Trat}/QM_{Res}$ | $F_{k-1,\,N-k}$ |
+| Correlação | $r\sqrt{n-2}/\sqrt{1-r^2}$ | $t_{n-2}$ |
+| Log-rank | @eq-logrank | $\chi^2_{G-1}$ |
+
+: Estatísticas de teste [@sec-parametricos; @sec-categoricos; @sec-nao-parametricos; @sec-anova] {#tbl-f-testes}
+
+## Associação
+
+| Medida | Fórmula |
+|---|---|
+| Pearson | $r = s_{xy}/(s_xs_y)$ |
+| Spearman (sem empates) | $r_s = 1 - 6\sum D_i^2/[n(n^2-1)]$ |
+| Kendall | $\tau = (n_c-n_d)/[n(n-1)/2]$ |
+| Ponto-bisserial | $r_{pb} = \frac{\bar{y}_1-\bar{y}_0}{s_y}\sqrt{\frac{n_1n_0}{n(n-1)}}$ |
+| Parcial | $r_{XY\cdot Z} = \dfrac{r_{XY}-r_{XZ}r_{YZ}}{\sqrt{(1-r_{XZ}^2)(1-r_{YZ}^2)}}$ |
+| V de Cramér | $V = \sqrt{\chi^2/[n(\min(r,c)-1)]}$ |
+| Razão de chances | $OR = ad/(bc)$ |
+| d de Cohen | $d = (\bar{x}_1-\bar{x}_2)/s_p$ |
+
+: Medidas de associação e efeito [@sec-correlacao] {#tbl-f-assoc}
+
+## Modelos
+
+| Resultado | Fórmula |
+|---|---|
+| Mínimos quadrados | $\hat{\boldsymbol\beta} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$ |
+| $R^2$ | $1 - SQ_{Res}/SQ_{Total}$ |
+| $R^2$ ajustado | $1 - \frac{SQ_{Res}/(n-p-1)}{SQ_{Total}/(n-1)}$ |
+| VIF | $1/(1-R_j^2)$ |
+| Distância de Cook | $D_i = \frac{r_i^2}{p+1}\frac{h_{ii}}{1-h_{ii}}$ |
+| AIC / BIC | $-2\ell + 2k$ / $-2\ell + k\log n$ |
+| Logística | $\log\frac{\pi}{1-\pi} = \mathbf{x}^\top\boldsymbol\beta$ |
+| Poisson com offset | $\log\mu = \mathbf{x}^\top\boldsymbol\beta + \log t$ |
+| Kaplan-Meier | $\hat S(t) = \prod_{t_{(j)}\le t}(1-d_j/n_j)$ |
+| Cox | $h(t\mid\mathbf{x}) = h_0(t)\exp(\mathbf{x}^\top\boldsymbol\beta)$ |
+| Wilks | $\Lambda = \lvert\mathbf{W}\rvert/\lvert\mathbf{B}+\mathbf{W}\rvert$ |
+
+: Modelagem [@sec-regressao; @sec-mlg; @sec-multivariada; @sec-sobrevivencia] {#tbl-f-modelos}

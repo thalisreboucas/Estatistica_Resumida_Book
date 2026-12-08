@@ -1,0 +1,259 @@
+# Estatística descritiva {#sec-descritiva}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Antes de testar, descreva. **Um bom resumo responde metade das perguntas e mostra quais as outras que valem a pena.**
+:::
+
+A análise descritiva resume, organiza e apresenta os dados disponíveis, sem generalizar para uma população maior. Ela responde três perguntas: onde os dados se concentram (**posição**), quanto se espalham (**dispersão**) e que formato têm (**forma**).
+
+Ao longo do capítulo usamos o conjunto `airquality`, que vem com o R: medições diárias de qualidade do ar em Nova York, de maio a setembro de 1973.
+
+```{r}
+#| label: dados-aq
+ozonio <- na.omit(airquality$Ozone)
+length(ozonio)
+head(ozonio, 12)
+```
+
+## Medidas de posição
+
+### Média aritmética
+
+Para $n$ valores $x_1, \dots, x_n$,
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i.
+$$ {#eq-media}
+
+A média é o ponto de equilíbrio dos dados: a soma dos desvios $\sum (x_i - \bar{x})$ é sempre zero. Por isso ela é **sensível a valores extremos**: um único valor muito alto puxa a média para cima.
+
+**Média ponderada.** Quando cada valor tem um peso $w_i$, $\bar{x}_w = \sum w_i x_i \big/ \sum w_i$. É o caso do preço médio de uma cesta ou da nota final com pesos por prova.
+
+**Média aparada.** Descarta uma fração $\gamma$ dos valores em cada ponta antes de calcular a média. Combina a eficiência da média com a robustez da mediana.
+
+### Mediana
+
+A mediana $Md$ é o valor que divide os dados ordenados ao meio. Com os dados em ordem, $x_{(1)} \le \dots \le x_{(n)}$:
+
+$$
+Md =
+\begin{cases}
+x_{\left(\frac{n+1}{2}\right)}, & n \text{ ímpar},\\[4pt]
+\dfrac{x_{\left(\frac{n}{2}\right)} + x_{\left(\frac{n}{2}+1\right)}}{2}, & n \text{ par}.
+\end{cases}
+$$ {#eq-mediana}
+
+A mediana é **robusta**: mudar o maior valor de 100 para 10.000 não altera a mediana.
+
+### Moda
+
+A moda é o valor mais frequente. Pode não existir (todos os valores distintos) ou não ser única (distribuições **bimodais** ou **multimodais**). É a única medida de posição aplicável a variáveis nominais.
+
+```{r}
+#| label: posicao
+moda <- function(x) {
+  tab <- table(x)
+  as.numeric(names(tab)[tab == max(tab)])
+}
+c(media = mean(ozonio),
+  aparada_10 = mean(ozonio, trim = 0.10),
+  mediana = median(ozonio))
+moda(ozonio)
+```
+
+A média (`r br(mean(ozonio),1)`) está bem acima da mediana (`r br(median(ozonio),1)`). Esse descolamento indica **assimetria à direita**: poucos dias com ozônio muito alto puxam a média.
+
+### Quantis, quartis e percentis
+
+O quantil $q_p$ é o valor abaixo do qual está uma fração $p$ dos dados. Os **quartis** são $Q_1 = q_{0,25}$, $Q_2 = q_{0,50}$ (a mediana) e $Q_3 = q_{0,75}$. Os **percentis** dividem os dados em 100 partes.
+
+Existem várias regras de interpolação para quantis. O R oferece nove (argumento `type`). O padrão (`type = 7`) interpola linearmente entre as estatísticas de ordem. Com amostras grandes, as diferenças entre regras são desprezíveis.
+
+```{r}
+#| label: quantis
+quantile(ozonio, probs = c(0.10, 0.25, 0.50, 0.75, 0.90))
+```
+
+## Medidas de dispersão
+
+### Amplitude
+
+$$
+A = x_{(n)} - x_{(1)} = \max - \min.
+$$
+
+Simples, mas depende apenas dos dois valores extremos e cresce com o tamanho da amostra.
+
+### Amplitude interquartil
+
+$$
+AIQ = Q_3 - Q_1.
+$$
+
+Mede o espalhamento dos 50% centrais. É a base da regra de outliers do boxplot: valores abaixo de $Q_1 - 1{,}5\,AIQ$ ou acima de $Q_3 + 1{,}5\,AIQ$ são marcados como atípicos.
+
+### Variância e desvio padrão
+
+A **variância populacional** é a média dos desvios quadráticos em relação a $\mu$:
+
+$$
+\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2.
+$$ {#eq-var-pop}
+
+Na amostra, como $\mu$ é desconhecido e substituído por $\bar{x}$, dividimos por $n-1$:
+
+$$
+s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2.
+$$ {#eq-var-amostral}
+
+O divisor $n-1$ (correção de Bessel) torna $s^2$ um estimador **não viesado** de $\sigma^2$: $\mathbb{E}[s^2] = \sigma^2$. Intuitivamente, $\bar{x}$ está sempre mais perto dos dados do que $\mu$, então os desvios em relação a $\bar{x}$ subestimam o espalhamento real. Perde-se um **grau de liberdade** ao estimar a média.
+
+O **desvio padrão** $s = \sqrt{s^2}$ volta à unidade original dos dados.
+
+```{r}
+#| label: bessel
+# Simulação: 20.000 amostras de tamanho 5 de uma N(0, 1)
+sim <- replicate(20000, {
+  x <- rnorm(5)
+  c(div_n = sum((x - mean(x))^2) / 5, div_n1 = var(x))
+})
+rowMeans(sim)  # o valor verdadeiro é 1
+```
+
+### Coeficiente de variação
+
+$$
+CV = \frac{s}{\bar{x}} \times 100\%.
+$$
+
+Mede a dispersão relativa à média e permite comparar variáveis em escalas diferentes. Só faz sentido para variáveis de razão, com média positiva.
+
+### Desvio absoluto mediano (MAD)
+
+$$
+MAD = \mathrm{mediana}\big(|x_i - Md|\big).
+$$
+
+É a versão robusta do desvio padrão. Para dados normais, $1{,}4826 \times MAD$ estima $\sigma$. O R já aplica essa constante em `mad()`.
+
+```{r}
+#| label: dispersao
+c(amplitude = diff(range(ozonio)),
+  AIQ = IQR(ozonio),
+  variancia = var(ozonio),
+  desvio_padrao = sd(ozonio),
+  CV_pct = 100 * sd(ozonio) / mean(ozonio),
+  MAD = mad(ozonio))
+```
+
+## Medidas de forma
+
+**Assimetria** (coeficiente de Fisher):
+
+$$
+g_1 = \frac{\frac{1}{n}\sum (x_i-\bar{x})^3}{\left[\frac{1}{n}\sum (x_i-\bar{x})^2\right]^{3/2}}.
+$$
+
+$g_1 > 0$ indica cauda longa à direita (média > mediana); $g_1 < 0$, à esquerda.
+
+**Curtose** (em excesso):
+
+$$
+g_2 = \frac{\frac{1}{n}\sum (x_i-\bar{x})^4}{\left[\frac{1}{n}\sum (x_i-\bar{x})^2\right]^{2}} - 3.
+$$
+
+A normal tem $g_2 = 0$. Valores positivos indicam caudas mais pesadas que a normal, ou seja, mais valores extremos.
+
+```{r}
+#| label: forma
+assimetria <- function(x) { d <- x - mean(x); mean(d^3) / mean(d^2)^1.5 }
+curtose    <- function(x) { d <- x - mean(x); mean(d^4) / mean(d^2)^2 - 3 }
+c(assimetria = assimetria(ozonio), curtose = curtose(ozonio))
+```
+
+## Resumo de cinco números
+
+Mínimo, $Q_1$, mediana, $Q_3$ e máximo descrevem posição, dispersão e assimetria de uma vez. `summary()` acrescenta a média.
+
+```{r}
+#| label: resumo
+summary(airquality$Ozone)   # note a contagem de NA
+```
+
+### Resumo por grupo
+
+```{r}
+#| label: resumo-grupo
+airquality |>
+  filter(!is.na(Ozone)) |>
+  group_by(Mes = month.abb[Month]) |>
+  summarise(n = n(), media = mean(Ozone), mediana = median(Ozone),
+            dp = sd(Ozone), AIQ = IQR(Ozone)) |>
+  arrange(match(Mes, month.abb))
+```
+
+## Tabelas de frequência
+
+### Variável qualitativa
+
+```{r}
+#| label: freq-quali
+tab <- table(mtcars$cyl)
+data.frame(cilindros = names(tab),
+           freq = as.vector(tab),
+           freq_rel = as.vector(prop.table(tab)),
+           freq_acum = cumsum(as.vector(prop.table(tab))))
+```
+
+### Variável contínua: tabela de classes
+
+Para agrupar uma variável contínua em $k$ classes:
+
+1. Amplitude total: $AT = \max - \min$.
+2. Número de classes pela **regra de Sturges**: $k = 1 + \log_2 n \approx 1 + 3{,}322\log_{10} n$.
+3. Amplitude de cada classe: $h = AT / k$, arredondada para cima.
+
+A regra de Sturges usa logaritmo **na base 2**, ou 3,322 vezes o logaritmo decimal. Escrever $1 + 3{,}3\log n$ sem indicar a base gera erro quando a calculadora usa logaritmo natural. Alternativas mais modernas são as regras de **Freedman-Diaconis** ($h = 2\,AIQ\,n^{-1/3}$) e de **Scott** ($h = 3{,}49\,s\,n^{-1/3}$).
+
+```{r}
+#| label: classes
+k <- nclass.Sturges(ozonio)
+cortes <- pretty(range(ozonio), n = k)
+classes <- cut(ozonio, breaks = cortes, right = FALSE, include.lowest = TRUE)
+tab <- table(classes)
+data.frame(classe = names(tab), freq = as.vector(tab),
+           freq_rel = round(as.vector(prop.table(tab)), 3),
+           acumulada = cumsum(as.vector(tab)))
+```
+
+## Tabelas de contingência
+
+Uma tabela de contingência cruza duas variáveis categóricas e mostra a frequência de cada combinação. A análise de independência entre as variáveis (qui-quadrado, Fisher, McNemar) está no @sec-categoricos.
+
+```{r}
+#| label: contingencia
+tab2 <- table(Cambio = ifelse(mtcars$am == 1, "manual", "automático"),
+              Cilindros = mtcars$cyl)
+addmargins(tab2)
+round(prop.table(tab2, margin = 1), 2)  # proporções por linha
+```
+
+Escolha a margem pela pergunta. Proporções por linha respondem: dado o tipo de câmbio, como se distribuem os cilindros?
+
+::: callout-warning
+## Armadilha: média de dados assimétricos
+Renda, tempo de atendimento, valor de pedido e quase toda métrica financeira são assimétricas à direita. Reporte a **mediana** e um quantil alto (p90 ou p95) junto com a média. Só a média esconde a cauda, que é onde estão os problemas e as oportunidades.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Para os dados 4, 8, 15, 16, 23, 42, calcule à mão a média, a mediana, a variância amostral e o desvio padrão. Confira em R.
+2. Substitua o 42 por 420 no exercício anterior. Quais medidas mudam muito e quais quase não mudam? Por quê?
+3. Com `mtcars`, compare o CV de `mpg` e de `hp`. Qual variável é relativamente mais dispersa?
+4. Calcule a assimetria de `airquality$Wind`. A média ou a mediana é o melhor resumo?
+5. Construa uma tabela de classes para `faithful$eruptions` pelas regras de Sturges e de Freedman-Diaconis. Quantas classes cada uma sugere? Qual revela melhor a bimodalidade?

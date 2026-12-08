@@ -1,0 +1,336 @@
+# Regressão linear {#sec-regressao}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Regressão não é desenhar uma reta. **É explicar quanto de uma variável muda quando outra muda, e com que incerteza.**
+:::
+
+## Regressão linear simples
+
+### Modelo
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \qquad \varepsilon_i \overset{iid}{\sim} N(0, \sigma^2), \quad i = 1,\dots,n.
+$$ {#eq-rls}
+
+$\beta_0$ é o intercepto (valor esperado de $y$ quando $x = 0$) e $\beta_1$ é a inclinação: a variação esperada em $y$ para cada unidade a mais em $x$.
+
+### Mínimos quadrados
+
+Os estimadores minimizam a soma dos quadrados dos resíduos $\sum (y_i - \beta_0 - \beta_1 x_i)^2$:
+
+$$
+\hat{\beta}_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = r\,\frac{s_y}{s_x}, \qquad
+\hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}.
+$$ {#eq-mqo}
+
+A variância residual é estimada por $\hat{\sigma}^2 = QM_{Res} = \frac{1}{n-2}\sum e_i^2$, com $e_i = y_i - \hat{y}_i$.
+
+```{r}
+#| label: rls
+m1 <- lm(mpg ~ wt, data = mtcars)
+summary(m1)
+```
+
+Cada 1.000 lb a mais de peso reduz o consumo esperado em `r br(-coef(m1)[2],2)` milhas por galão.
+
+### Inferência sobre os coeficientes
+
+$$
+t = \frac{\hat{\beta}_1}{EP(\hat{\beta}_1)} \;\overset{H_0}{\sim}\; t_{n-2}, \qquad
+EP(\hat{\beta}_1) = \frac{\hat{\sigma}}{\sqrt{\sum (x_i-\bar{x})^2}}.
+$$
+
+Na regressão simples, testar $\beta_1 = 0$ equivale a testar $\rho = 0$ (@eq-teste-r).
+
+### Intervalo de confiança e de predição
+
+- **Intervalo de confiança** para a **média** de $y$ em $x_0$: incerteza sobre a reta.
+- **Intervalo de predição** para uma **nova observação** em $x_0$: incerteza da reta mais a variação individual $\sigma^2$. É sempre mais largo.
+
+$$
+\hat{y}_0 \pm t_{n-2;\,1-\alpha/2}\;\hat{\sigma}\sqrt{\underbrace{1}_{\text{só na predição}} + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{\sum (x_i-\bar{x})^2}}.
+$$ {#eq-ic-pred}
+
+```{r}
+#| label: fig-rls
+#| fig-cap: "Reta ajustada com faixa de confiança (escura) e de predição (clara)"
+grade <- data.frame(wt = seq(1.5, 5.5, length.out = 100))
+ic <- cbind(grade, predict(m1, grade, interval = "confidence"))
+ip <- cbind(grade, predict(m1, grade, interval = "prediction"))
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_ribbon(data = ip, aes(wt, ymin = lwr, ymax = upr), inherit.aes = FALSE, fill = "#161616") +
+  geom_ribbon(data = ic, aes(wt, ymin = lwr, ymax = upr), inherit.aes = FALSE, fill = "#2E2E2E") +
+  geom_line(data = ic, aes(wt, fit)) +
+  geom_point() +
+  labs(title = "Prever um carro é mais incerto que prever a média.",
+       x = "peso (1.000 lb)", y = "milhas por galão")
+```
+
+## Coeficiente de determinação
+
+$$
+R^2 = \frac{SQ_{Reg}}{SQ_{Total}} = 1 - \frac{SQ_{Res}}{SQ_{Total}}, \qquad 0 \le R^2 \le 1.
+$$ {#eq-r2}
+
+É a fração da variância de $y$ explicada pelo modelo. Na regressão simples, $R^2 = r^2$. Como $R^2$ nunca diminui ao acrescentar variáveis, para comparar modelos com números diferentes de preditores use o **$R^2$ ajustado**:
+
+$$
+R^2_{aj} = 1 - \frac{SQ_{Res}/(n-p-1)}{SQ_{Total}/(n-1)},
+$$
+
+com $p$ preditores. $R^2$ alto não garante modelo adequado (lembre do quarteto de Anscombe), e $R^2$ baixo não torna um coeficiente irrelevante.
+
+## Regressão linear múltipla
+
+### Forma matricial
+
+$$
+\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}, \qquad \boldsymbol{\varepsilon} \sim N(\mathbf{0}, \sigma^2\mathbf{I}),
+$$ {#eq-rlm}
+
+em que $\mathbf{X}$ é a matriz $n \times (p+1)$ com uma coluna de uns e as $p$ variáveis. O estimador de mínimos quadrados é
+
+$$
+\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}, \qquad
+\widehat{\mathrm{Var}}(\hat{\boldsymbol{\beta}}) = \hat{\sigma}^2(\mathbf{X}^\top\mathbf{X})^{-1}.
+$$ {#eq-beta-hat}
+
+Cada $\beta_j$ é o efeito de $x_j$ **mantidas as demais variáveis constantes**.
+
+```{r}
+#| label: matricial
+X <- cbind(1, as.matrix(mtcars[, c("wt", "hp")]))
+y <- mtcars$mpg
+beta <- solve(t(X) %*% X, t(X) %*% y)
+cbind(manual = drop(beta), lm = coef(lm(mpg ~ wt + hp, data = mtcars)))
+```
+
+### Teste F global
+
+$H_0: \beta_1 = \dots = \beta_p = 0$, com
+
+$$
+F = \frac{SQ_{Reg}/p}{SQ_{Res}/(n-p-1)} \;\overset{H_0}{\sim}\; F_{p,\,n-p-1}.
+$$
+
+Modelos **aninhados** se comparam com o teste F parcial (`anova(m_menor, m_maior)`).
+
+### Variáveis categóricas e interações
+
+Um fator com $k$ níveis entra como $k-1$ variáveis indicadoras (*dummies*), comparadas a um nível de referência. Uma **interação** $x_1 x_2$ permite que o efeito de $x_1$ dependa de $x_2$.
+
+```{r}
+#| label: rlm
+m2 <- lm(mpg ~ wt * factor(am) + hp, data = mtcars)
+summary(m2)$coefficients |> round(3)
+anova(lm(mpg ~ wt + hp, data = mtcars), m2)
+```
+
+### Multicolinearidade
+
+Preditores muito correlacionados inflam os erros padrão e deixam os coeficientes instáveis. O **fator de inflação da variância** de $x_j$ é
+
+$$
+VIF_j = \frac{1}{1 - R_j^2},
+$$
+
+em que $R_j^2$ vem da regressão de $x_j$ nas demais variáveis. $VIF > 5$ merece atenção; $VIF > 10$ indica problema sério.
+
+```{r}
+#| label: vif
+vif <- function(modelo) {
+  X <- model.matrix(modelo)[, -1, drop = FALSE]
+  sapply(seq_len(ncol(X)), \(j) 1 / (1 - summary(lm(X[, j] ~ X[, -j]))$r.squared)) |>
+    setNames(colnames(X))
+}
+vif(lm(mpg ~ wt + hp + disp + cyl, data = mtcars))
+```
+
+### Seleção de variáveis
+
+Critérios de informação equilibram ajuste e complexidade (quanto menor, melhor):
+
+$$
+AIC = -2\ell(\hat{\theta}) + 2k, \qquad BIC = -2\ell(\hat{\theta}) + k\log n,
+$$ {#eq-aic}
+
+com $k$ parâmetros. O BIC penaliza mais e tende a modelos menores.
+
+```{r}
+#| label: step
+completo <- lm(mpg ~ wt + hp + disp + qsec + drat + factor(am), data = mtcars)
+escolhido <- step(completo, direction = "both", trace = 0)
+formula(escolhido)
+```
+
+::: callout-warning
+## Armadilha: inferência depois da seleção
+Os valores-p e intervalos de um modelo escolhido por *stepwise* são otimistas: os mesmos dados escolheram e testaram as variáveis. Para predição, prefira validação cruzada e regularização (ridge, lasso). Para explicação, defina as variáveis pela teoria antes de olhar os dados.
+:::
+
+## Diagnóstico
+
+Os pressupostos se verificam nos **resíduos**:
+
+1. **Linearidade**: resíduos × ajustados sem padrão.
+2. **Homocedasticidade**: dispersão constante dos resíduos.
+3. **Normalidade**: QQ-plot dos resíduos.
+4. **Independência**: em dados no tempo, verificar autocorrelação dos resíduos (teste de Durbin-Watson).
+
+### Resíduos padronizados e studentizados
+
+Os resíduos ordinários têm variâncias diferentes: $\mathrm{Var}(e_i) = \sigma^2(1 - h_{ii})$, em que $h_{ii}$ é o elemento diagonal da **matriz chapéu** $\mathbf{H} = \mathbf{X}(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top$. Daí
+
+$$
+r_i = \frac{e_i}{\hat{\sigma}\sqrt{1-h_{ii}}} \quad \text{(padronizado)}, \qquad
+t_i = \frac{e_i}{\hat{\sigma}_{(i)}\sqrt{1-h_{ii}}} \quad \text{(studentizado)},
+$$
+
+com $\hat{\sigma}_{(i)}$ estimado sem a observação $i$. Sob o modelo, $t_i \sim t_{n-p-2}$; valores acima de 3 em módulo são suspeitos.
+
+### Alavanca e influência
+
+- **Alavanca** $h_{ii}$: quão incomum é a combinação de preditores da observação $i$. Pontos com $h_{ii} > 2(p+1)/n$ têm alta alavanca.
+- **Distância de Cook**: quanto todos os ajustados mudam quando a observação $i$ é removida:
+
+$$
+D_i = \frac{r_i^2}{p+1}\cdot\frac{h_{ii}}{1-h_{ii}}.
+$$ {#eq-cook}
+
+Valores acima de $4/n$ (critério usual) ou de 1 (critério conservador) indicam influência.
+
+```{r}
+#| label: fig-diagnostico
+#| fig-cap: "Diagnóstico do modelo mpg ~ wt + hp"
+#| fig-height: 6.5
+m3 <- lm(mpg ~ wt + hp, data = mtcars)
+diag <- data.frame(
+  ajustado = fitted(m3), residuo = rstudent(m3),
+  alavanca = hatvalues(m3), cook = cooks.distance(m3),
+  carro = rownames(mtcars), id = seq_len(nrow(mtcars))
+)
+corte <- 4 / nrow(mtcars)
+p1 <- ggplot(diag, aes(ajustado, residuo)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_point() + geom_smooth(method = "loess", se = FALSE, formula = y ~ x, colour = thr$cinza) +
+  labs(title = "Resíduos × ajustados", x = "ajustado", y = "resíduo studentizado")
+p2 <- ggplot(diag, aes(sample = residuo)) + stat_qq(colour = thr$branco) +
+  stat_qq_line(colour = thr$cinza) + labs(title = "QQ-plot", x = "teórico", y = "amostral")
+p3 <- ggplot(diag, aes(id, cook)) +
+  geom_segment(aes(xend = id, yend = 0), colour = thr$cinza_esc) +
+  geom_point(aes(colour = cook > corte)) +
+  geom_hline(yintercept = corte, linetype = 2) +
+  geom_text(data = subset(diag, cook > corte), aes(label = carro), hjust = -0.1, size = 3) +
+  scale_colour_manual(values = c(`FALSE` = thr$cinza, `TRUE` = thr$brasa), guide = "none") +
+  expand_limits(x = 42) +
+  labs(title = "Distância de Cook", x = "observação", y = "D")
+p4 <- ggplot(diag, aes(alavanca, residuo)) + geom_point() +
+  geom_vline(xintercept = 2 * 3 / nrow(mtcars), linetype = 2) +
+  labs(title = "Alavanca × resíduo", x = "h", y = "resíduo studentizado")
+library(patchwork)
+(p1 + p2) / (p3 + p4) +
+  plot_annotation(theme = theme(plot.background = element_rect(fill = thr$preto, colour = NA))) &
+  theme(plot.title = element_text(size = 12, colour = thr$cinza_claro, face = "bold"))
+```
+
+O padrão curvo nos resíduos sugere não linearidade, e alguns carros pesados e potentes são influentes. Um termo quadrático ou a transformação da resposta são os próximos passos.
+
+### Gráfico de envelope
+
+O QQ-plot com **envelope simulado** (Atkinson, 1985) indica se os resíduos são compatíveis com o modelo: simulam-se respostas a partir do modelo ajustado, reajusta-se, e os resíduos ordenados de cada simulação formam uma faixa. Pontos fora da faixa indicam problema.
+
+```{r}
+#| label: fig-envelope
+#| fig-cap: "QQ-plot com envelope simulado de 95%"
+envelope <- function(modelo, B = 200) {
+  X <- model.matrix(modelo); n <- nrow(X)
+  sim <- replicate(B, {
+    y_sim <- simulate(modelo)[[1]]
+    sort(rstudent(lm(y_sim ~ X - 1)))
+  })
+  data.frame(teorico = qnorm(ppoints(n)),
+             obs = sort(rstudent(modelo)),
+             li = apply(sim, 1, quantile, 0.025),
+             ls = apply(sim, 1, quantile, 0.975),
+             med = apply(sim, 1, median))
+}
+env <- envelope(m3)
+ggplot(env, aes(teorico)) +
+  geom_ribbon(aes(ymin = li, ymax = ls), fill = "#222222") +
+  geom_line(aes(y = med), colour = thr$cinza, linetype = 2) +
+  geom_point(aes(y = obs, colour = obs < li | obs > ls)) +
+  scale_colour_manual(values = c(`FALSE` = thr$branco, `TRUE` = thr$brasa), guide = "none") +
+  labs(title = "Resíduos dentro do envelope.", x = "quantil normal", y = "resíduo studentizado")
+```
+
+## Transformações
+
+Quando a variância cresce com a média ou os resíduos são assimétricos, transformar a resposta costuma resolver.
+
+### Box-Cox
+
+Para $y > 0$:
+
+$$
+y^{(\lambda)} =
+\begin{cases}
+\dfrac{y^\lambda - 1}{\lambda}, & \lambda \neq 0,\\[4pt]
+\log y, & \lambda = 0.
+\end{cases}
+$$ {#eq-boxcox}
+
+$\lambda$ é escolhido por máxima verossimilhança. Valores usuais: $\lambda = 1$ (nenhuma), $0{,}5$ (raiz), $0$ (log), $-1$ (inverso).
+
+### Yeo-Johnson
+
+Estende Box-Cox para valores negativos e zero:
+
+$$
+\psi(y, \lambda) =
+\begin{cases}
+\dfrac{(y+1)^\lambda - 1}{\lambda}, & y \ge 0,\ \lambda \neq 0,\\[4pt]
+\log(y+1), & y \ge 0,\ \lambda = 0,\\[4pt]
+-\dfrac{(1-y)^{2-\lambda} - 1}{2-\lambda}, & y < 0,\ \lambda \neq 2,\\[4pt]
+-\log(1-y), & y < 0,\ \lambda = 2.
+\end{cases}
+$$ {#eq-yeojohnson}
+
+```{r}
+#| label: fig-boxcox
+#| fig-cap: "Log-verossimilhança de Box-Cox para o modelo de consumo"
+bc <- MASS::boxcox(m3, lambda = seq(-1.5, 1.5, 0.02), plotit = FALSE)
+lam <- bc$x[which.max(bc$y)]
+ggplot(data.frame(lambda = bc$x, ll = bc$y), aes(lambda, ll)) +
+  geom_line() +
+  geom_vline(xintercept = lam, colour = thr$brasa) +
+  labs(title = paste0("λ ótimo ≈ ", br(lam, 2), ": a escala log serve."),
+       x = "λ", y = "log-verossimilhança")
+```
+
+```{r}
+#| label: yeo
+yeo_johnson <- function(y, lambda) {
+  out <- numeric(length(y)); pos <- y >= 0
+  out[pos]  <- if (abs(lambda) > 1e-8) ((y[pos] + 1)^lambda - 1) / lambda else log1p(y[pos])
+  out[!pos] <- if (abs(lambda - 2) > 1e-8) -((1 - y[!pos])^(2 - lambda) - 1) / (2 - lambda) else -log1p(-y[!pos])
+  out
+}
+yeo_johnson(c(-2, -0.5, 0, 0.5, 3), lambda = 0.5)
+```
+
+::: callout-note
+## Interpretação na escala log
+Em $\log y = \beta_0 + \beta_1 x$, um aumento de uma unidade em $x$ multiplica $y$ por $e^{\beta_1}$, ou seja, muda $y$ em cerca de $100\beta_1\%$ quando $\beta_1$ é pequeno.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Ajuste `dist ~ speed` em `cars`. Interprete $\hat{\beta}_1$, calcule o intervalo de predição para `speed = 21` e analise os resíduos.
+2. Mostre que $\hat{\beta}_1 = r\,s_y/s_x$ numericamente com `mtcars`.
+3. Ajuste `log(mpg) ~ wt + hp`. O diagnóstico melhora em relação a `mpg ~ wt + hp`?
+4. Calcule os VIF de `lm(mpg ~ ., data = mtcars)`. Quais variáveis você removeria primeiro?
+5. Identifique a observação mais influente em `lm(Ozone ~ Temp + Wind, data = airquality)` e reajuste sem ela. Quanto mudam os coeficientes?
