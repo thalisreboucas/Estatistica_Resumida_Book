@@ -1,0 +1,256 @@
+# Amostragem e estimação {#sec-amostragem}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Uma amostra bem desenhada de mil vale mais que um censo mal feito. **O desenho decide o que a amostra pode afirmar.**
+:::
+
+## Planos amostrais probabilísticos
+
+Em um plano **probabilístico**, toda unidade da população tem probabilidade conhecida e positiva de ser sorteada, $\pi_i > 0$. É essa probabilidade que permite medir o erro da estimativa. Amostras por conveniência (quem respondeu ao formulário, os clientes mais fáceis de contatar) não têm $\pi_i$ conhecida e não sustentam inferência.
+
+Considere uma população de $N$ unidades com valores $y_1,\dots,y_N$, média $\bar{Y}$ e variância $S^2 = \frac{1}{N-1}\sum (y_i - \bar{Y})^2$.
+
+### Amostragem aleatória simples sem reposição (AASs)
+
+Todas as $\binom{N}{n}$ amostras possíveis têm a mesma probabilidade. Cada unidade tem $\pi_i = n/N$. A média amostral $\bar{y}$ é não viesada para $\bar{Y}$, com
+
+$$
+\mathrm{Var}(\bar{y}) = \left(1 - \frac{n}{N}\right)\frac{S^2}{n}.
+$$ {#eq-var-aass}
+
+O termo $1 - f$, com $f = n/N$, é a **correção para população finita**. Quando a amostra é menos de 5% da população, ela pode ser ignorada.
+
+### Amostragem aleatória simples com reposição (AASc)
+
+Cada sorteio é independente e uma unidade pode sair mais de uma vez. Com $\sigma^2 = \frac{N-1}{N}S^2$, temos $\mathrm{Var}(\bar{y}) = \sigma^2/n$. Para o mesmo $n$, a AASc é sempre menos precisa que a AASs, porque repetir uma unidade não traz informação nova.
+
+### Amostragem sistemática (AS)
+
+Ordena-se a população, calcula-se o passo $k = N/n$, sorteia-se um início $r \in \{1,\dots,k\}$ e tomam-se as unidades $r, r+k, r+2k, \dots$ É simples de executar em campo e em listas. O risco é a **periodicidade**: se a lista tiver um ciclo de tamanho $k$ (por exemplo, toda sétima linha é um domingo), a amostra fica viesada.
+
+### Amostragem estratificada (AE)
+
+A população é dividida em $H$ **estratos** homogêneos (região, porte, segmento) e uma AAS independente é tirada em cada um. O estimador da média é
+
+$$
+\bar{y}_{st} = \sum_{h=1}^{H} W_h\,\bar{y}_h, \qquad W_h = \frac{N_h}{N},
+\qquad
+\mathrm{Var}(\bar{y}_{st}) = \sum_{h=1}^{H} W_h^2\left(1-\frac{n_h}{N_h}\right)\frac{S_h^2}{n_h}.
+$$ {#eq-estratificada}
+
+Ganha-se precisão quando os estratos são internamente homogêneos e diferentes entre si. Duas regras de alocação:
+
+- **Proporcional**: $n_h = n\,W_h$.
+- **Ótima de Neyman**: $n_h = n\,\dfrac{N_h S_h}{\sum_k N_k S_k}$. Mais amostra onde há mais unidades e mais variabilidade.
+
+### Amostragem por conglomerados (AC)
+
+A população é dividida em grupos naturais (quarteirões, escolas, lojas). Sorteiam-se **conglomerados inteiros** e observam-se todas as unidades deles (um estágio) ou uma subamostra (dois estágios). Reduz custo de deslocamento, mas perde precisão quando as unidades de um mesmo conglomerado são parecidas. Essa perda é medida pelo **efeito do plano** (*design effect*):
+
+$$
+\mathrm{deff} = \frac{\mathrm{Var}_{\text{plano}}(\hat{\theta})}{\mathrm{Var}_{\text{AAS}}(\hat{\theta})} \approx 1 + (m - 1)\,\rho_{icc},
+$$
+
+em que $m$ é o tamanho do conglomerado e $\rho_{icc}$ a correlação intraclasse.
+
+### Amostragem de Bernoulli e de Poisson
+
+Na **amostragem de Bernoulli**, cada unidade entra na amostra com a mesma probabilidade $\pi$, por um sorteio independente. O tamanho da amostra é aleatório, com distribuição Binomial$(N,\pi)$. Na **amostragem de Poisson**, a probabilidade $\pi_i$ varia por unidade, em geral proporcional a uma medida de tamanho. Ambas são práticas em fluxos contínuos (auditoria de transações, inspeção na linha de produção). Estimam-se totais pelo estimador de **Horvitz-Thompson**:
+
+$$
+\hat{Y}_{HT} = \sum_{i \in s} \frac{y_i}{\pi_i}.
+$$ {#eq-ht}
+
+```{r}
+#| label: planos
+# População simulada: 3 segmentos com médias e dispersões diferentes
+N <- c(6000, 3000, 1000)
+pop <- data.frame(
+  seg = rep(c("varejo", "atacado", "corporativo"), N),
+  y = c(rlnorm(N[1], 5, 0.4), rlnorm(N[2], 6, 0.5), rlnorm(N[3], 7.5, 0.6))
+)
+media_real <- mean(pop$y)
+
+aas <- function() mean(sample(pop$y, 300))
+estr_neyman <- function() {
+  S <- tapply(pop$y, pop$seg, sd)[c("varejo", "atacado", "corporativo")]
+  n_h <- round(300 * N * S / sum(N * S))
+  medias <- mapply(function(s, n) mean(sample(pop$y[pop$seg == s], n)),
+                   c("varejo", "atacado", "corporativo"), n_h)
+  sum(N / sum(N) * medias)
+}
+sims <- data.frame(AAS = replicate(2000, aas()), Estratificada = replicate(2000, estr_neyman()))
+sapply(sims, \(x) c(vies = mean(x) - media_real, erro_padrao = sd(x)))
+```
+
+Com o mesmo tamanho de amostra, a estratificação com alocação de Neyman reduz o erro padrão a uma fração do erro da AAS.
+
+## Distribuição amostral e Teorema Central do Limite {#sec-tcl}
+
+Uma estatística, como $\bar{X}$, muda de amostra para amostra. A distribuição desses valores é a **distribuição amostral**, e seu desvio padrão é o **erro padrão**. Para a média, $EP(\bar{X}) = \sigma/\sqrt{n}$.
+
+**Teorema Central do Limite.** Se $X_1,\dots,X_n$ são independentes, com média $\mu$ e variância $\sigma^2 < \infty$, então
+
+$$
+\frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} N(0, 1) \quad \text{quando } n \to \infty.
+$$ {#eq-tcl}
+
+O TCL vale **qualquer que seja a distribuição dos dados**, desde que a variância seja finita. É por isso que médias e proporções podem ser tratadas como normais em amostras grandes.
+
+```{r}
+#| label: fig-tcl
+#| fig-cap: "Médias de amostras de uma exponencial: a assimetria desaparece com n"
+tcl <- lapply(c(1, 5, 30), function(n)
+  data.frame(n = paste("n =", n), media = replicate(5000, mean(rexp(n)))))
+bind_rows(tcl) |>
+  mutate(n = factor(n, levels = paste("n =", c(1, 5, 30)))) |>
+  ggplot(aes(media)) +
+  geom_histogram(bins = 45, fill = thr$cinza_claro, colour = thr$preto) +
+  facet_wrap(~n, scales = "free") +
+  labs(title = "A média vira normal.", x = "média amostral", y = NULL)
+```
+
+::: callout-warning
+## Armadilha: "n ≥ 30 sempre basta"
+A regra de 30 observações vale para distribuições moderadamente assimétricas. Com assimetria forte (renda, tempo até falha, valor de sinistro) podem ser necessárias centenas. Com variância infinita (Cauchy), o TCL não vale para nenhum $n$.
+:::
+
+## Estimadores e suas propriedades
+
+Um **estimador** $\hat{\theta}$ é uma regra que calcula um valor do parâmetro $\theta$ a partir da amostra. Três propriedades orientam a escolha:
+
+- **Viés**: $B(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$. Não viesado quando $B = 0$.
+- **Erro quadrático médio**: $EQM(\hat{\theta}) = \mathbb{E}[(\hat{\theta}-\theta)^2] = \mathrm{Var}(\hat{\theta}) + B(\hat{\theta})^2$.
+- **Consistência**: $\hat{\theta} \to \theta$ em probabilidade quando $n \to \infty$.
+
+Um estimador levemente viesado com variância muito menor pode ter EQM menor. Essa troca entre viés e variância reaparece na regularização de modelos.
+
+### Máxima verossimilhança
+
+Dada uma amostra independente com densidade $f(x \mid \theta)$, a **verossimilhança** é
+
+$$
+L(\theta) = \prod_{i=1}^n f(x_i \mid \theta), \qquad \ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log f(x_i \mid \theta).
+$$ {#eq-verossimilhanca}
+
+O **estimador de máxima verossimilhança** (EMV) é o $\hat{\theta}$ que maximiza $\ell(\theta)$. Sob condições gerais, ele é consistente, assintoticamente normal e eficiente, com variância aproximada pelo inverso da **informação de Fisher**, $I(\theta) = -\mathbb{E}[\ell''(\theta)]$.
+
+**Exemplo.** Para uma Poisson$(\lambda)$, $\ell(\lambda) = \sum x_i \log\lambda - n\lambda - \sum \log x_i!$. Derivando e igualando a zero, $\hat{\lambda} = \bar{x}$.
+
+```{r}
+#| label: emv
+x <- rpois(80, lambda = 3.2)
+nll <- function(lambda) -sum(dpois(x, lambda, log = TRUE))
+otim <- optim(1, nll, method = "Brent", lower = 0.01, upper = 20, hessian = TRUE)
+c(emv_numerico = otim$par, media_amostral = mean(x),
+  erro_padrao = sqrt(1 / otim$hessian[1, 1]))
+```
+
+## Intervalos de confiança
+
+Um **intervalo de confiança** de nível $1-\alpha$ é um procedimento que, em amostragens repetidas, captura o parâmetro verdadeiro em $100(1-\alpha)\%$ das vezes.
+
+### Média com $\sigma$ conhecido
+
+$$
+\bar{x} \pm z_{1-\alpha/2}\,\frac{\sigma}{\sqrt{n}}.
+$$
+
+### Média com $\sigma$ desconhecido
+
+$$
+\bar{x} \pm t_{n-1;\,1-\alpha/2}\,\frac{s}{\sqrt{n}}.
+$$ {#eq-ic-t}
+
+```{r}
+#| label: ic-media
+x <- na.omit(airquality$Temp)
+n <- length(x)
+ic <- mean(x) + c(-1, 1) * qt(0.975, n - 1) * sd(x) / sqrt(n)
+ic
+t.test(x)$conf.int  # o mesmo resultado
+```
+
+### Proporção
+
+O intervalo de **Wald**, $\hat{p} \pm z\sqrt{\hat{p}(1-\hat{p})/n}$, é o mais ensinado e um dos piores: com $n$ pequeno ou $p$ perto de 0 ou 1, sua cobertura real fica bem abaixo da nominal. Prefira o intervalo de **Wilson**:
+
+$$
+\frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}.
+$$ {#eq-wilson}
+
+```{r}
+#| label: ic-prop
+# 7 conversões em 40 visitas
+prop.test(7, 40, correct = FALSE)$conf.int  # Wilson
+binom.test(7, 40)$conf.int                  # exato (Clopper-Pearson)
+```
+
+### Variância
+
+Para dados normais, $(n-1)s^2/\sigma^2 \sim \chi^2_{n-1}$, o que dá
+
+$$
+\left[\frac{(n-1)s^2}{\chi^2_{n-1;\,1-\alpha/2}},\ \frac{(n-1)s^2}{\chi^2_{n-1;\,\alpha/2}}\right].
+$$
+
+Esse intervalo é muito sensível à falta de normalidade. Fora dela, use bootstrap.
+
+### O que "95% de confiança" quer dizer
+
+```{r}
+#| label: fig-cobertura
+#| fig-cap: "100 intervalos de 95% para a média de uma N(50, 10²)"
+ics <- t(replicate(100, {
+  a <- rnorm(25, 50, 10)
+  mean(a) + c(-1, 1) * qt(0.975, 24) * sd(a) / sqrt(25)
+}))
+data.frame(id = 1:100, li = ics[, 1], ls = ics[, 2]) |>
+  mutate(erra = li > 50 | ls < 50) |>
+  ggplot(aes(y = id, xmin = li, xmax = ls, colour = erra)) +
+  geom_errorbarh(height = 0, linewidth = 0.6) +
+  geom_vline(xintercept = 50) +
+  scale_colour_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$brasa), guide = "none") +
+  labs(title = "Cerca de 5 em cada 100 erram.",
+       subtitle = "Em laranja, os intervalos que não contêm a média verdadeira",
+       x = "intervalo", y = NULL) +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+```
+
+O parâmetro é fixo. Quem varia é o intervalo. Depois de calculado, um intervalo específico contém ou não contém $\mu$. Os 95% descrevem o procedimento, não aquele intervalo.
+
+## Bootstrap
+
+O **bootstrap** (Efron, 1979) estima a distribuição amostral de qualquer estatística reamostrando os próprios dados com reposição. Funciona para mediana, quantis, razões e correlações, casos em que não há fórmula simples para o erro padrão.
+
+Algoritmo:
+
+1. Sorteie, com reposição, $n$ observações da amostra.
+2. Calcule a estatística $\hat{\theta}^*_b$.
+3. Repita $B$ vezes (de 2.000 a 10.000).
+4. Use a distribuição de $\hat{\theta}^*_1,\dots,\hat{\theta}^*_B$: o desvio padrão estima o erro padrão e os quantis formam o intervalo.
+
+```{r}
+#| label: bootstrap
+library(boot)
+ozonio <- na.omit(airquality$Ozone)
+med <- function(d, i) median(d[i])
+b <- boot(ozonio, med, R = 5000)
+b
+boot.ci(b, type = c("perc", "bca"))
+```
+
+O intervalo **BCa** (*bias-corrected and accelerated*) corrige viés e assimetria e é o recomendado quando disponível.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Uma população de 2.000 notas fiscais tem $S = 350$ reais. Qual o erro padrão da média com AASs de $n = 200$? E ignorando a correção para população finita?
+2. Repita a simulação de planos amostrais com alocação proporcional. Ela fica mais perto da AAS ou da alocação de Neyman?
+3. Mostre que o EMV de $p$ em uma Bernoulli é $\hat{p} = \bar{x}$.
+4. Simule a cobertura real do intervalo de Wald e do de Wilson para $p = 0{,}05$ e $n = 30$. Use 10.000 réplicas.
+5. Calcule por bootstrap um intervalo de 95% para o coeficiente de variação de `mtcars$hp`.

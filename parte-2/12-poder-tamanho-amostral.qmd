@@ -1,0 +1,129 @@
+# Poder e tamanho de amostra {#sec-poder}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Um estudo sem poder gasta dinheiro para não concluir nada. **O tamanho da amostra se decide antes da coleta, não depois.**
+:::
+
+## Os quatro elementos
+
+Poder, tamanho de amostra, tamanho do efeito e nível de significância estão amarrados. Fixados três, o quarto fica determinado.
+
+- $\alpha$: probabilidade de erro tipo I (em geral 5%).
+- $1-\beta$: **poder**, probabilidade de detectar o efeito se ele existir (em geral 80% ou 90%).
+- $\delta$: o **menor efeito relevante** para o negócio ou a ciência. É uma decisão de conteúdo, não estatística.
+- $n$: tamanho da amostra.
+
+## Poder do teste Z
+
+Para $H_1: \mu > \mu_0$ com $\sigma$ conhecido, o teste rejeita quando $\bar{X} > \mu_0 + z_{1-\alpha}\,\sigma/\sqrt{n}$. Se a média verdadeira é $\mu_1 = \mu_0 + \delta$,
+
+$$
+1-\beta = P\!\left(Z > z_{1-\alpha} - \frac{\delta\sqrt{n}}{\sigma}\right) = \Phi\!\left(\frac{\delta\sqrt{n}}{\sigma} - z_{1-\alpha}\right).
+$$ {#eq-poder-z}
+
+```{r}
+#| label: fig-poder
+#| fig-cap: "Curvas de poder do teste t de duas amostras (α = 5%, bilateral)"
+grade <- expand.grid(n = seq(5, 120, by = 1), d = c(0.2, 0.5, 0.8))
+grade$poder <- mapply(\(n, d) power.t.test(n = n, delta = d, sd = 1)$power, grade$n, grade$d)
+ggplot(grade, aes(n, poder, colour = factor(d))) +
+  geom_hline(yintercept = 0.8, linetype = 2) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("0.2" = thr$cinza_esc, "0.5" = thr$cinza, "0.8" = thr$branco),
+                      name = "d de Cohen") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Efeito pequeno exige muita amostra.", x = "n por grupo", y = "poder")
+```
+
+## Tamanho de amostra
+
+### Uma média
+
+Para estimar $\mu$ com margem de erro $E$ e confiança $1-\alpha$:
+
+$$
+n = \left(\frac{z_{1-\alpha/2}\,\sigma}{E}\right)^2.
+$$ {#eq-n-media}
+
+### Uma proporção
+
+$$
+n = \frac{z_{1-\alpha/2}^2\;p(1-p)}{E^2}.
+$$ {#eq-n-prop}
+
+Sem informação prévia, use $p = 0{,}5$, que maximiza $p(1-p)$ e dá o $n$ mais conservador. Para população finita de tamanho $N$, corrija: $n_{f} = \dfrac{n}{1 + (n-1)/N}$.
+
+```{r}
+#| label: n-prop
+n_prop <- function(E, p = 0.5, conf = 0.95, N = Inf) {
+  n <- qnorm(1 - (1 - conf) / 2)^2 * p * (1 - p) / E^2
+  ceiling(n / (1 + (n - 1) / N))
+}
+c(margem_3pp = n_prop(0.03), margem_2pp = n_prop(0.02),
+  pop_2000_margem_3pp = n_prop(0.03, N = 2000))
+```
+
+### Comparar duas médias
+
+Por grupo, com teste bilateral:
+
+$$
+n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2}.
+$$ {#eq-n-2medias}
+
+### Comparar duas proporções (teste A/B)
+
+$$
+n = \frac{\left(z_{1-\alpha/2}\sqrt{2\bar{p}(1-\bar{p})} + z_{1-\beta}\sqrt{p_1(1-p_1)+p_2(1-p_2)}\right)^2}{(p_1-p_2)^2}, \qquad \bar{p} = \frac{p_1+p_2}{2}.
+$$ {#eq-n-2prop}
+
+```{r}
+#| label: n-testes
+# Detectar diferença de 5 unidades com desvio 12, poder 80%
+power.t.test(delta = 5, sd = 12, power = 0.80)
+
+# Teste A/B: conversão de 3,0% para 3,6%, poder 80%
+power.prop.test(p1 = 0.030, p2 = 0.036, power = 0.80)
+```
+
+Um aumento de 0,6 ponto percentual em uma conversão de 3% exige cerca de 14 mil visitantes por versão. Por isso testes A/B em sites pequenos raramente detectam melhorias modestas.
+
+## Poder por simulação
+
+Para desenhos sem fórmula fechada (modelos mistos, testes não paramétricos, regressões com várias covariáveis), o caminho é simular:
+
+1. Gere dados sob o cenário alternativo que se quer detectar.
+2. Aplique o teste planejado.
+3. Repita muitas vezes e conte a fração de rejeições.
+
+```{r}
+#| label: poder-sim
+poder_mw <- function(n, deslocamento, reps = 2000) {
+  mean(replicate(reps, {
+    x <- rlnorm(n, 0, 1); y <- rlnorm(n, deslocamento, 1)
+    wilcox.test(x, y)$p.value < 0.05
+  }))
+}
+sapply(c(20, 40, 80), poder_mw, deslocamento = 0.5)
+```
+
+## Poder observado: não faça
+
+Calcular o poder depois do teste, com o efeito estimado na própria amostra (*post hoc power*), não traz informação nova: ele é uma função direta do valor-p. Se o resultado não foi significativo, reporte o intervalo de confiança. Ele mostra quais efeitos os dados conseguem e quais não conseguem descartar.
+
+::: callout-important
+## Efeito mínimo relevante
+A pergunta certa antes de dimensionar não é "qual efeito espero ver?", e sim "qual o menor efeito que mudaria uma decisão?". Dimensionar pelo efeito otimista produz estudos sem poder para os efeitos realistas.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Uma pesquisa de satisfação quer margem de 4 pontos percentuais com 95% de confiança em uma base de 3.500 clientes. Qual o tamanho da amostra?
+2. Qual o poder de um teste t com 25 unidades por grupo para detectar $d = 0{,}5$? Quantas unidades são necessárias para 90%?
+3. Refaça o cálculo do teste A/B para detectar 3,0% contra 3,3%. Quanto o $n$ aumenta?
+4. Estime por simulação o poder do teste t e do Mann-Whitney para dados de uma $t_3$ (caudas pesadas) com deslocamento de 0,5 e $n = 30$. Qual é mais poderoso?

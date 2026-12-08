@@ -1,0 +1,206 @@
+# Probabilidade e distribuições {#sec-probabilidade}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Toda conclusão estatística é uma afirmação de probabilidade. **Sem esta linguagem, valor-p e intervalo de confiança viram ritual.**
+:::
+
+## Experimento, espaço amostral e evento
+
+Um **experimento aleatório** tem resultado incerto, mas o conjunto de resultados possíveis é conhecido. Esse conjunto é o **espaço amostral** $\Omega$. Um **evento** é qualquer subconjunto de $\Omega$.
+
+Os axiomas de Kolmogorov definem uma probabilidade $P$:
+
+1. $P(A) \ge 0$ para todo evento $A$;
+2. $P(\Omega) = 1$;
+3. Se $A_1, A_2, \dots$ são disjuntos, $P\left(\bigcup_i A_i\right) = \sum_i P(A_i)$.
+
+Deles saem as regras de uso diário:
+
+$$
+P(A^c) = 1 - P(A), \qquad P(A \cup B) = P(A) + P(B) - P(A \cap B).
+$$
+
+## Probabilidade condicional e independência
+
+A probabilidade de $A$ dado que $B$ ocorreu é
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0.
+$$ {#eq-condicional}
+
+$A$ e $B$ são **independentes** quando $P(A \cap B) = P(A)\,P(B)$, ou seja, quando saber de $B$ não muda a chance de $A$.
+
+### Teorema de Bayes
+
+Se $B_1, \dots, B_k$ particionam $\Omega$,
+
+$$
+P(B_j \mid A) = \frac{P(A \mid B_j)\,P(B_j)}{\sum_{i=1}^{k} P(A \mid B_i)\,P(B_i)}.
+$$ {#eq-bayes}
+
+**Exemplo.** Um teste de fraude acerta 99% das fraudes (sensibilidade) e 95% das transações legítimas (especificidade). A fraude ocorre em 0,5% das transações. Qual a chance de uma transação sinalizada ser fraude?
+
+```{r}
+#| label: bayes
+prev <- 0.005; sens <- 0.99; espec <- 0.95
+p_sinal <- sens * prev + (1 - espec) * (1 - prev)
+vpp <- sens * prev / p_sinal
+vpp
+```
+
+Só `r br(100*vpp,1)`% dos alertas são fraude. Quando o evento é raro, até um bom teste gera mais falsos positivos que verdadeiros.
+
+## Variáveis aleatórias
+
+Uma **variável aleatória** $X$ associa um número a cada resultado do experimento.
+
+- **Discreta**: descrita pela função de probabilidade $p(x) = P(X = x)$.
+- **Contínua**: descrita pela densidade $f(x)$, com $P(a \le X \le b) = \int_a^b f(x)\,dx$.
+
+Em ambos os casos, a **função de distribuição acumulada** é $F(x) = P(X \le x)$.
+
+**Esperança e variância:**
+
+$$
+\mathbb{E}[X] = \sum_x x\,p(x) \;\text{ ou }\; \int x f(x)\,dx, \qquad
+\mathrm{Var}(X) = \mathbb{E}\big[(X-\mu)^2\big] = \mathbb{E}[X^2] - \mu^2.
+$$
+
+Propriedades: $\mathbb{E}[aX+b] = a\,\mathbb{E}[X]+b$ e $\mathrm{Var}(aX+b) = a^2\,\mathrm{Var}(X)$. Para $X$ e $Y$ independentes, $\mathrm{Var}(X+Y) = \mathrm{Var}(X)+\mathrm{Var}(Y)$.
+
+## Distribuições discretas
+
+| Distribuição | Uso típico | $p(x)$ | $\mathbb{E}[X]$ | $\mathrm{Var}(X)$ |
+|---|---|---|---|---|
+| Bernoulli$(p)$ | sucesso/fracasso | $p^x(1-p)^{1-x}$ | $p$ | $p(1-p)$ |
+| Binomial$(n,p)$ | nº de sucessos em $n$ ensaios | $\binom{n}{x}p^x(1-p)^{n-x}$ | $np$ | $np(1-p)$ |
+| Poisson$(\lambda)$ | contagens por intervalo | $\dfrac{e^{-\lambda}\lambda^x}{x!}$ | $\lambda$ | $\lambda$ |
+| Geométrica$(p)$ | ensaios até o 1º sucesso | $(1-p)^{x-1}p$ | $1/p$ | $(1-p)/p^2$ |
+| Hipergeométrica | sorteio sem reposição | $\dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$ | $nK/N$ | $n\frac{K}{N}\frac{N-K}{N}\frac{N-n}{N-1}$ |
+
+: Principais distribuições discretas {#tbl-discretas}
+
+Em R, cada distribuição tem quatro funções: `d` (densidade ou probabilidade), `p` (acumulada), `q` (quantil) e `r` (simulação).
+
+```{r}
+#| label: discretas
+# Uma central recebe, em média, 4 chamados por hora. P(mais de 6 em uma hora)?
+1 - ppois(6, lambda = 4)
+
+# 20 peças, 5% de defeito. P(no máximo 1 defeituosa)?
+pbinom(1, size = 20, prob = 0.05)
+```
+
+```{r}
+#| label: fig-poisson
+#| fig-cap: "Distribuição de Poisson para três taxas"
+tibble::tibble(x = rep(0:15, 3), lambda = rep(c(1, 4, 8), each = 16)) |>
+  mutate(p = dpois(x, lambda), lambda = factor(paste("λ =", lambda),
+                                               levels = paste("λ =", c(1, 4, 8)))) |>
+  ggplot(aes(x, p)) +
+  geom_col(width = 0.7) +
+  facet_wrap(~lambda) +
+  labs(title = "Poisson.", x = "x", y = "P(X = x)")
+```
+
+## Distribuições contínuas
+
+### Normal
+
+A distribuição normal $N(\mu, \sigma^2)$ tem densidade
+
+$$
+f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left\{-\frac{(x-\mu)^2}{2\sigma^2}\right\}, \quad x \in \mathbb{R}.
+$$ {#eq-normal}
+
+Ela importa por dois motivos: muitos fenômenos de medição são aproximadamente normais, e o Teorema Central do Limite (@sec-tcl) faz médias amostrais tenderem à normal. A padronização $Z = (X-\mu)/\sigma$ leva qualquer normal à **normal padrão** $N(0,1)$.
+
+```{r}
+#| label: fig-normal
+#| fig-cap: "Regra 68-95-99,7 da normal padrão"
+x <- seq(-4, 4, length.out = 400)
+ggplot(data.frame(x, y = dnorm(x)), aes(x, y)) +
+  geom_area(data = \(d) subset(d, abs(x) <= 1.96), fill = "#2A2A2A") +
+  geom_line() +
+  geom_vline(xintercept = c(-1.96, 1.96), linetype = 2) +
+  annotate("text", x = 0, y = 0.15, label = "95%", size = 7, fontface = "bold") +
+  labs(title = "Normal padrão.", subtitle = "95% da área entre -1,96 e 1,96",
+       x = "z", y = "densidade")
+```
+
+```{r}
+#| label: normal-calc
+pnorm(1.96) - pnorm(-1.96)  # área central
+qnorm(0.975)                # quantil de 97,5%
+# Tempo de entrega ~ N(48h, 6h²). P(atraso acima de 60h)?
+1 - pnorm(60, mean = 48, sd = 6)
+```
+
+### Outras contínuas
+
+| Distribuição | Uso típico | $\mathbb{E}[X]$ | $\mathrm{Var}(X)$ |
+|---|---|---|---|
+| Uniforme$(a,b)$ | sem informação além do intervalo | $(a+b)/2$ | $(b-a)^2/12$ |
+| Exponencial$(\lambda)$ | tempo até um evento | $1/\lambda$ | $1/\lambda^2$ |
+| Gama$(k,\lambda)$ | soma de $k$ exponenciais | $k/\lambda$ | $k/\lambda^2$ |
+| Log-normal$(\mu,\sigma^2)$ | valores positivos assimétricos (renda, preço) | $e^{\mu+\sigma^2/2}$ | $(e^{\sigma^2}-1)e^{2\mu+\sigma^2}$ |
+| Beta$(a,b)$ | proporções | $a/(a+b)$ | $\dfrac{ab}{(a+b)^2(a+b+1)}$ |
+
+: Distribuições contínuas usuais {#tbl-continuas}
+
+### Distribuições amostrais
+
+Três distribuições derivadas da normal aparecem em quase todo teste:
+
+- **Qui-quadrado** $\chi^2_k$: soma de $k$ normais padrão ao quadrado. Usada em variâncias e tabelas de contingência.
+- **t de Student** $t_k = Z / \sqrt{\chi^2_k/k}$: como a normal, porém com caudas mais pesadas. Usada quando $\sigma$ é estimado.
+- **F de Snedecor** $F_{k_1,k_2} = (\chi^2_{k_1}/k_1)/(\chi^2_{k_2}/k_2)$: razão de variâncias. Usada na ANOVA e na regressão.
+
+```{r}
+#| label: fig-t
+#| fig-cap: "A t de Student se aproxima da normal quando os graus de liberdade crescem"
+x <- seq(-4, 4, length.out = 400)
+bind_rows(
+  data.frame(x, y = dt(x, 2),  dist = "t (2 gl)"),
+  data.frame(x, y = dt(x, 10), dist = "t (10 gl)"),
+  data.frame(x, y = dnorm(x),  dist = "Normal")
+) |>
+  ggplot(aes(x, y, colour = dist)) +
+  geom_line() +
+  scale_colour_thr(name = NULL) +
+  labs(title = "Caudas pesadas.", x = NULL, y = "densidade")
+```
+
+## Lei dos Grandes Números
+
+Se $X_1, \dots, X_n$ são independentes e com média $\mu$, a média amostral converge para $\mu$ quando $n$ cresce. É o que justifica estimar uma probabilidade pela frequência relativa.
+
+```{r}
+#| label: fig-lgn
+#| fig-cap: "Frequência de caras em lançamentos de uma moeda honesta"
+n <- 1:3000
+caras <- rbinom(3000, 1, 0.5)
+ggplot(data.frame(n, prop = cumsum(caras) / n), aes(n, prop)) +
+  geom_hline(yintercept = 0.5, linetype = 2) +
+  geom_line() +
+  scale_x_log10() +
+  labs(title = "A frequência converge.", x = "lançamentos (escala log)", y = "proporção de caras")
+```
+
+::: callout-warning
+## Armadilha: a falácia do jogador
+A Lei dos Grandes Números não diz que, depois de cinco caras, coroa fica mais provável. Cada lançamento é independente. A média converge porque os primeiros resultados são diluídos, não compensados.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Em uma loja, 30% dos clientes usam cupom. Dentre os que usam, 60% voltam em 30 dias; dentre os que não usam, 35%. Qual a probabilidade de um cliente que voltou ter usado cupom?
+2. Um site recebe em média 2,5 erros 500 por dia. Calcule $P(X = 0)$ e $P(X \ge 5)$.
+3. A altura de uma população segue $N(170, 8^2)$ cm. Que altura separa os 10% mais altos?
+4. Simule 10.000 valores de uma exponencial com $\lambda = 0{,}2$ e compare a média e a variância simuladas com as teóricas.
+5. Mostre que $\mathrm{Var}(X) = \mathbb{E}[X^2] - \mu^2$ a partir da definição.

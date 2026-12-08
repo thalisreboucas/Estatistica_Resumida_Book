@@ -1,0 +1,170 @@
+# Testes de hipóteses {#sec-testes}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Um teste não prova nada. **Ele mede o quanto os dados seriam surpreendentes se nada estivesse acontecendo.**
+:::
+
+## A lógica do teste
+
+Um teste de hipóteses confronta duas afirmações disjuntas sobre um parâmetro:
+
+- **Hipótese nula** $H_0$: a afirmação de "nenhum efeito" ou "nenhuma diferença", que se mantém até prova em contrário.
+- **Hipótese alternativa** $H_1$: o que se quer demonstrar.
+
+O roteiro é sempre o mesmo:
+
+1. Formule $H_0$ e $H_1$ **antes** de olhar os dados.
+2. Escolha o nível de significância $\alpha$.
+3. Escolha a **estatística de teste** $T$ e determine sua distribuição sob $H_0$.
+4. Calcule $T$ nos dados e o valor-p.
+5. Decida e, principalmente, interprete em termos do problema.
+
+## Erros tipo I e tipo II
+
+| | $H_0$ verdadeira | $H_0$ falsa |
+|---|---|---|
+| **Rejeita $H_0$** | Erro tipo I (prob. $\alpha$) | Acerto (poder $= 1-\beta$) |
+| **Não rejeita $H_0$** | Acerto ($1-\alpha$) | Erro tipo II (prob. $\beta$) |
+
+: Decisões e erros em um teste {#tbl-erros}
+
+- **Erro tipo I**: rejeitar $H_0$ quando ela é verdadeira. Sua probabilidade máxima é o **nível de significância** $\alpha$, fixado pelo analista.
+- **Erro tipo II**: não rejeitar $H_0$ quando ela é falsa. Sua probabilidade é $\beta$.
+- **Poder**: $1 - \beta$, a probabilidade de detectar um efeito que existe (@sec-poder).
+
+Para um $n$ fixo, reduzir $\alpha$ aumenta $\beta$. A única forma de reduzir os dois ao mesmo tempo é aumentar a amostra. Por isso $H_0$ deve ser formulada de modo que o erro tipo I seja o mais grave.
+
+## Estatística de teste e região crítica
+
+Para testar a média com $\sigma$ conhecido, usa-se
+
+$$
+Z = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}} \;\overset{H_0}{\sim}\; N(0,1).
+$$ {#eq-z}
+
+A **região crítica** reúne os valores de $Z$ que levam à rejeição de $H_0$. Ela depende da alternativa:
+
+| Alternativa | Região crítica |
+|---|---|
+| $H_1: \mu \neq \mu_0$ (bilateral) | $\lvert Z\rvert > z_{1-\alpha/2}$ |
+| $H_1: \mu > \mu_0$ (unilateral à direita) | $Z > z_{1-\alpha}$ |
+| $H_1: \mu < \mu_0$ (unilateral à esquerda) | $Z < -z_{1-\alpha}$ |
+
+: Regiões críticas do teste Z {#tbl-regioes}
+
+```{r}
+#| label: fig-regiao
+#| fig-cap: "Região crítica bilateral com α = 5%"
+z <- seq(-4, 4, length.out = 500)
+d <- data.frame(z, f = dnorm(z))
+ggplot(d, aes(z, f)) +
+  geom_area(data = subset(d, z <= -1.96), fill = thr$brasa) +
+  geom_area(data = subset(d, z >= 1.96), fill = thr$brasa) +
+  geom_line() +
+  annotate("text", x = c(-2.9, 2.9), y = 0.06, label = "2,5%", fontface = "bold") +
+  labs(title = "Rejeite nas caudas.", x = "Z sob H0", y = "densidade")
+```
+
+## Valor-p
+
+O **valor-p** é a probabilidade, calculada supondo $H_0$ verdadeira, de obter uma estatística de teste tão ou mais extrema que a observada. Para o teste bilateral, $p = 2\,P(Z \ge |z_{obs}|)$.
+
+Regra de decisão: **rejeita-se $H_0$ se $p \le \alpha$**.
+
+```{r}
+#| label: valor-p
+# Uma máquina deve encher 500 ml (σ = 4 ml). Amostra de 25 garrafas: média 498,1 ml.
+z_obs <- (498.1 - 500) / (4 / sqrt(25))
+p <- 2 * pnorm(-abs(z_obs))
+c(z = z_obs, valor_p = p)
+```
+
+O valor-p de `r br(p,3)` indica que uma média tão afastada de 500 ml seria rara se a máquina estivesse regulada. Com $\alpha = 5\%$, rejeitamos $H_0$.
+
+::: callout-important
+## O que o valor-p não é
+- Não é a probabilidade de $H_0$ ser verdadeira.
+- Não mede o tamanho nem a importância do efeito.
+- $p > 0{,}05$ não prova que não há efeito. Pode faltar amostra.
+- $p = 0{,}049$ e $p = 0{,}051$ dizem praticamente a mesma coisa.
+
+A declaração da American Statistical Association sobre valores-p (2016) recomenda reportar o tamanho do efeito e o intervalo de confiança junto com o valor-p.
+:::
+
+## Testes e intervalos de confiança
+
+Um teste bilateral de nível $\alpha$ rejeita $H_0: \theta = \theta_0$ exatamente quando $\theta_0$ fica **fora** do intervalo de confiança de nível $1-\alpha$. O intervalo diz mais que o teste: mostra todos os valores compatíveis com os dados e a precisão da estimativa.
+
+## Significância estatística e relevância prática
+
+Com amostras enormes, diferenças irrelevantes ficam "significativas". Sempre reporte um **tamanho de efeito**:
+
+| Situação | Tamanho de efeito | Referência (Cohen) |
+|---|---|---|
+| Duas médias | $d = (\bar{x}_1 - \bar{x}_2)/s_p$ | 0,2 pequeno · 0,5 médio · 0,8 grande |
+| Correlação | $r$ | 0,1 · 0,3 · 0,5 |
+| ANOVA | $\eta^2 = SQ_{trat}/SQ_{total}$ | 0,01 · 0,06 · 0,14 |
+| Tabela de contingência | $V$ de Cramér | depende dos graus de liberdade |
+
+: Tamanhos de efeito usuais {#tbl-efeito}
+
+```{r}
+#| label: efeito-n
+# Diferença real minúscula (0,02 desvio padrão) com 200 mil observações por grupo
+a <- rnorm(2e5, 100, 15); b <- rnorm(2e5, 100.3, 15)
+t.test(a, b)$p.value
+(mean(b) - mean(a)) / sqrt((var(a) + var(b)) / 2)  # d de Cohen
+```
+
+O valor-p é minúsculo, mas o efeito é desprezível. A pergunta de negócio é se 0,3 ponto importa, e o teste não responde isso.
+
+## Testes múltiplos
+
+Ao fazer $m$ testes independentes, cada um com nível $\alpha$, a probabilidade de pelo menos um falso positivo (a **taxa de erro por família**, FWER) é
+
+$$
+\mathrm{FWER} = 1 - (1-\alpha)^m.
+$$ {#eq-fwer}
+
+Com 20 testes a 5%, a chance de ao menos um falso positivo é `r br(100*(1-0.95^20),0)`%. Correções:
+
+- **Bonferroni**: compara cada valor-p com $\alpha/m$, ou multiplica cada valor-p por $m$. Simples e conservador.
+- **Holm**: ordena os valores-p, $p_{(1)} \le \dots \le p_{(m)}$, e compara $p_{(k)}$ com $\alpha/(m-k+1)$, parando no primeiro que não rejeita. Controla a FWER e é sempre ao menos tão poderoso quanto Bonferroni.
+- **Benjamini-Hochberg**: controla a **taxa de falsas descobertas** (FDR), a proporção esperada de falsos positivos entre as rejeições. Rejeita os $k$ menores valores-p, com $k$ o maior índice tal que $p_{(k)} \le \frac{k}{m}\alpha$. Adequado quando há muitos testes e alguns falsos positivos são aceitáveis (triagem de variáveis, testes A/B em massa).
+
+```{r}
+#| label: multiplos
+p <- c(0.001, 0.008, 0.012, 0.021, 0.04, 0.049, 0.11, 0.35)
+data.frame(p,
+           bonferroni = p.adjust(p, "bonferroni"),
+           holm = p.adjust(p, "holm"),
+           BH = p.adjust(p, "BH")) |>
+  mutate(across(everything(), \(x) round(x, 3)))
+```
+
+## Verificando pressupostos
+
+Testes paramétricos supõem um modelo para os dados. Os mais comuns:
+
+- **Normalidade**: teste de Shapiro-Wilk (`shapiro.test`) e, sobretudo, o QQ-plot. Com $n$ grande, o TCL torna os testes de médias robustos a desvios moderados. Com $n$ muito grande, Shapiro-Wilk rejeita por diferenças irrelevantes.
+- **Homogeneidade de variâncias**: testes de Levene, de Bartlett (`bartlett.test`) ou de Fligner-Killeen (`fligner.test`, robusto).
+- **Independência**: decorre do desenho do estudo, não de um teste.
+
+```{r}
+#| label: pressupostos
+shapiro.test(mtcars$mpg)
+fligner.test(len ~ factor(dose), data = ToothGrowth)
+```
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Um fornecedor afirma que o tempo médio de entrega é 3 dias ($\sigma = 1{,}2$). Em 40 entregas, a média foi 3,4 dias. Teste $H_1: \mu > 3$ com $\alpha = 5\%$ e interprete.
+2. Explique por que "não rejeitamos $H_0$" é diferente de "aceitamos $H_0$".
+3. Em um painel com 50 métricas testadas a 5%, quantos falsos positivos se esperam se nenhuma métrica mudou de fato?
+4. Aplique Holm e BH aos valores-p 0,002; 0,009; 0,03; 0,04; 0,2. Quais hipóteses cada método rejeita a 5%?
+5. Simule 10.000 testes t com $H_0$ verdadeira e $n = 10$ por grupo. Que fração tem $p < 0{,}05$? Faça o histograma dos valores-p.

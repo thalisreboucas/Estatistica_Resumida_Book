@@ -1,0 +1,59 @@
+/*-- scss:defaults --*/
+// Versão "papel" (fundo claro) da identidade THR, para leitura longa e impressão.
+
+$thr-preto:        #080808;
+$thr-grafite:      #1B1B1B;
+$thr-papel:        #F4F4F1;
+$thr-papel-2:      #EAEAE6;
+$thr-cinza:        #5E5E5E;
+$thr-cinza-claro:  #C9C9C4;
+$thr-brasa:        #D2652F;
+$thr-rubro:        #C9503F;
+
+$body-bg:            $thr-papel;
+$body-color:         $thr-preto;
+$body-secondary:     $thr-cinza;
+$link-color:         $thr-preto;
+$link-hover-color:   $thr-grafite;
+$primary:            $thr-preto;
+$secondary:          $thr-cinza;
+$danger:             $thr-rubro;
+$warning:            $thr-grafite;
+$info:               $thr-grafite;
+$success:            $thr-grafite;
+$border-color:       $thr-cinza-claro;
+$border-radius:      0;
+$border-radius-sm:   0;
+$border-radius-lg:   0;
+$box-shadow:         none;
+$enable-shadows:     false;
+$enable-gradients:   false;
+
+$font-family-sans-serif: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-monospace:  "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+$font-size-root:         17px;
+$line-height-base:       1.7;
+$headings-font-weight:   900;
+$headings-color:         $thr-grafite;
+
+$navbar-bg:              $thr-papel;
+$navbar-fg:              $thr-preto;
+$sidebar-bg:             $thr-papel;
+$sidebar-fg:             $thr-cinza;
+$sidebar-hl:             $thr-preto;
+$footer-bg:              $thr-papel;
+$footer-fg:              $thr-cinza;
+$code-bg:                $thr-papel-2;
+$code-color:             $thr-preto;
+$code-block-bg:          $thr-papel-2;
+$code-block-border-left: $thr-cinza-claro;
+$table-border-color:     $thr-cinza-claro;
+$callout-color-note:      $thr-grafite;
+$callout-color-tip:       $thr-grafite;
+$callout-color-important: $thr-brasa;
+$callout-color-caution:   $thr-grafite;
+$callout-color-warning:   $thr-rubro;
+
+/*-- scss:rules --*/
+@import "thr-regras";
+

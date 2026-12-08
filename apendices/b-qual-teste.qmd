@@ -1,0 +1,75 @@
+# Qual teste usar {#sec-qual-teste}
+
+Três perguntas resolvem quase todos os casos: **qual o tipo da resposta**, **quantos grupos** e **se as amostras são independentes ou pareadas**.
+
+## Comparar grupos
+
+::: thr-fio
+Resposta quantitativa
+:::
+
+| Grupos | Independentes | Pareados / mesmos blocos |
+|---|---|---|
+| 1 contra um valor | t de uma amostra · Wilcoxon postos sinalizados · sinal | — |
+| 2 | t de Welch · Mann-Whitney · permutação | t pareado · Wilcoxon postos sinalizados |
+| 3 ou mais | ANOVA (Welch se variâncias diferem) · Kruskal-Wallis | ANOVA de medidas repetidas · Friedman |
+| Depois de rejeitar com 3+ | Tukey · Dunnett · Holm · Dunn | Wilcoxon pareado com Holm |
+| Vários desfechos juntos | MANOVA | — |
+
+: Resposta quantitativa {#tbl-qt-quant}
+
+::: thr-fio
+Resposta categórica
+:::
+
+| Situação | Independentes | Pareados |
+|---|---|---|
+| Uma proporção contra um valor | Z para proporção · binomial exato | — |
+| Duas proporções | Z (≡ χ² 2×2) · Fisher | McNemar |
+| Tabela $r\times c$ | χ² de independência · Fisher-Freeman-Halton | Q de Cochran (binário, 3+ condições) |
+| Distribuição contra proporções teóricas | χ² de aderência | — |
+
+: Resposta categórica {#tbl-qt-cat}
+
+## Relacionar variáveis
+
+| Variáveis | Associação | Modelo |
+|---|---|---|
+| Quantitativa × quantitativa | Pearson · Spearman · Kendall | regressão linear |
+| Binária × preditores | ponto-bisserial · OR | regressão logística |
+| Contagem × preditores | razão de taxas | Poisson · binomial negativa |
+| Positiva assimétrica × preditores | — | gama (ligação log) |
+| Tempo até evento × preditores | log-rank | Kaplan-Meier · Cox · Weibull |
+| Série no tempo | FAC · FACP | ARIMA · Holt-Winters |
+| Muitas variáveis, sem resposta | matriz de correlação | PCA · agrupamento |
+
+: Associação e modelagem {#tbl-qt-modelo}
+
+## Prever ou explicar?
+
+| Objetivo | Abordagem | Validação |
+|---|---|---|
+| Estimar um efeito e sua incerteza | modelo estatístico (Partes III e IV) | diagnóstico de resíduos, intervalos |
+| Estimar um efeito **causal** | desenho + ajuste (IPW, AIPW, DiD, IV) | balanceamento, sensibilidade |
+| Prever bem com dados tabulares | floresta aleatória, gradient boosting | validação cruzada sem vazamento |
+| Prever com $p \gg n$ | Lasso, elastic net | validação cruzada para $\lambda$ |
+| Imagem, som, texto | redes profundas, transformers | conjunto de teste separado |
+| Intervalo de previsão com garantia | predição conformal sobre qualquer modelo | cobertura no teste |
+| Comparar dois modelos nas mesmas questões | McNemar, bootstrap pareado | — |
+
+: Objetivos de modelagem e predição {#tbl-qt-ml}
+
+## Paramétrico ou não paramétrico?
+
+1. A variável é ordinal? **Não paramétrico.**
+2. A amostra é grande (dezenas por grupo) e sem outliers extremos? **Paramétrico**, pelo TCL.
+3. Amostra pequena: o QQ-plot dos resíduos é razoável? Se sim, paramétrico; se não, não paramétrico ou permutação.
+4. Interesse em médias (custo total, receita)? Prefira o paramétrico ou o bootstrap da média, porque a mediana responde outra pergunta.
+
+## Antes de qualquer teste
+
+- A hipótese foi definida antes de olhar os dados?
+- As unidades são independentes? Se não, qual é a estrutura (pareamento, blocos, tempo)?
+- Qual o menor efeito relevante? A amostra tem poder para ele?
+- Quantos testes serão feitos? Qual correção será usada?
+- Como será reportado: estimativa, intervalo e tamanho de efeito, não só o valor-p.

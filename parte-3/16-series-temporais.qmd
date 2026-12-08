@@ -1,0 +1,164 @@
+# Séries temporais {#sec-series}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Em uma série temporal, a ordem é informação. **O valor de hoje carrega o de ontem, e o modelo precisa saber disso.**
+:::
+
+## Componentes
+
+Uma série $y_t$, $t = 1, \dots, T$, costuma ser descrita por:
+
+- **Tendência** $T_t$: movimento de longo prazo.
+- **Sazonalidade** $S_t$: padrão que se repete em período fixo (mês, dia da semana).
+- **Ciclo**: oscilações sem período fixo, como ciclos econômicos.
+- **Ruído** $\varepsilon_t$: o que sobra.
+
+Na decomposição **aditiva**, $y_t = T_t + S_t + \varepsilon_t$; na **multiplicativa**, $y_t = T_t \times S_t \times \varepsilon_t$. Quando a amplitude da sazonalidade cresce com o nível, a multiplicativa é a certa, e o logaritmo a transforma em aditiva.
+
+```{r}
+#| label: fig-decomposicao
+#| fig-cap: "Decomposição STL do log de passageiros aéreos"
+#| fig-height: 6
+dec <- stl(log(AirPassengers), s.window = "periodic")
+comp <- data.frame(t = as.numeric(time(AirPassengers)), dec$time.series, serie = log(as.numeric(AirPassengers)))
+comp |>
+  tidyr::pivot_longer(-t, names_to = "componente") |>
+  mutate(componente = factor(componente, c("serie", "trend", "seasonal", "remainder"),
+                             c("Série (log)", "Tendência", "Sazonalidade", "Resíduo"))) |>
+  ggplot(aes(t, value)) + geom_line(linewidth = 0.6) +
+  facet_wrap(~componente, ncol = 1, scales = "free_y") +
+  labs(title = "Tendência firme, sazonalidade estável.", x = NULL, y = NULL)
+```
+
+## Estacionariedade e autocorrelação
+
+Uma série é **(fracamente) estacionária** se média e variância são constantes e a covariância entre $y_t$ e $y_{t-k}$ depende só da defasagem $k$. A maioria dos modelos clássicos supõe estacionariedade; séries com tendência ou sazonalidade são estacionarizadas por **diferenciação**:
+
+$$
+\nabla y_t = y_t - y_{t-1}, \qquad \nabla_s y_t = y_t - y_{t-s}.
+$$
+
+A **função de autocorrelação** (FAC) é
+
+$$
+\rho_k = \mathrm{Corr}(y_t, y_{t-k}), \qquad \hat{\rho}_k = \frac{\sum_{t=k+1}^{T}(y_t - \bar{y})(y_{t-k} - \bar{y})}{\sum_{t=1}^{T}(y_t - \bar{y})^2}.
+$$ {#eq-fac}
+
+A **autocorrelação parcial** (FACP) $\phi_{kk}$ mede a correlação entre $y_t$ e $y_{t-k}$ removido o efeito das defasagens intermediárias. Sob ruído branco, $\hat\rho_k \approx N(0, 1/T)$, daí as bandas $\pm 1{,}96/\sqrt{T}$.
+
+```{r}
+#| label: fig-fac
+#| fig-cap: "FAC e FACP da série log-diferenciada (regular e sazonal)"
+z <- diff(diff(log(AirPassengers)), lag = 12)
+fac <- acf(z, lag.max = 36, plot = FALSE); facp <- pacf(z, lag.max = 36, plot = FALSE)
+banda <- 1.96 / sqrt(length(z))
+bind_rows(data.frame(lag = fac$lag[-1] * 12, r = fac$acf[-1], tipo = "FAC"),
+          data.frame(lag = facp$lag * 12, r = facp$acf, tipo = "FACP")) |>
+  ggplot(aes(lag, r)) +
+  geom_hline(yintercept = c(-banda, banda), linetype = 2, colour = thr$cinza) +
+  geom_segment(aes(xend = lag, yend = 0, colour = abs(r) > banda), linewidth = 1) +
+  scale_colour_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$branco), guide = "none") +
+  facet_wrap(~tipo, ncol = 1) +
+  labs(title = "Picos nas defasagens 1 e 12.", x = "defasagem (meses)", y = NULL)
+```
+
+## Modelos ARIMA
+
+### Componentes
+
+- **AR($p$)**, autorregressivo: $y_t = \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + \varepsilon_t$. FAC decai, FACP corta após $p$.
+- **MA($q$)**, médias móveis: $y_t = \varepsilon_t + \theta_1\varepsilon_{t-1} + \dots + \theta_q\varepsilon_{t-q}$. FAC corta após $q$, FACP decai.
+- **I($d$)**: número de diferenças para estacionarizar.
+
+Com o operador de defasagem $B y_t = y_{t-1}$, o **ARIMA($p,d,q$)** é
+
+$$
+\phi(B)(1-B)^d y_t = \theta(B)\varepsilon_t,
+$$ {#eq-arima}
+
+e o **SARIMA($p,d,q$)($P,D,Q$)$_s$** acrescenta polinômios sazonais em $B^s$. O modelo "airline" de Box e Jenkins, SARIMA(0,1,1)(0,1,1)$_{12}$, é o clássico para os passageiros aéreos.
+
+### Metodologia de Box-Jenkins
+
+1. **Identificação**: transformar (log), diferenciar e escolher ordens pela FAC/FACP ou por AIC.
+2. **Estimação** por máxima verossimilhança.
+3. **Diagnóstico**: resíduos devem ser ruído branco (teste de Ljung-Box).
+4. **Previsão**, com intervalos.
+
+```{r}
+#| label: arima
+treino <- window(AirPassengers, end = c(1958, 12))
+teste  <- window(AirPassengers, start = c(1959, 1))
+m_air <- arima(log(treino), order = c(0, 1, 1), seasonal = list(order = c(0, 1, 1), period = 12))
+m_air
+Box.test(residuals(m_air), lag = 24, type = "Ljung-Box", fitdf = 2)
+```
+
+O valor-p alto de Ljung-Box indica que não sobrou autocorrelação nos resíduos.
+
+```{r}
+#| label: fig-previsao
+#| fig-cap: "Previsão de 24 meses com intervalo de 95% contra os valores reais"
+prev <- predict(m_air, n.ahead = 24)
+df_prev <- data.frame(t = as.numeric(time(prev$pred)), fit = exp(prev$pred),
+                      li = exp(prev$pred - 1.96 * prev$se), ls = exp(prev$pred + 1.96 * prev$se))
+df_obs <- data.frame(t = as.numeric(time(AirPassengers)), y = as.numeric(AirPassengers))
+ggplot() +
+  geom_ribbon(data = df_prev, aes(t, ymin = li, ymax = ls), fill = "#222222") +
+  geom_line(data = df_obs, aes(t, y), colour = thr$cinza) +
+  geom_line(data = df_prev, aes(t, fit), colour = thr$brasa, linewidth = 1) +
+  labs(title = "A previsão acompanha 1959 e 1960.",
+       subtitle = "Cinza: observado · laranja: previsão feita com dados até 1958",
+       x = NULL, y = "passageiros (milhares)")
+
+mape <- mean(abs(exp(prev$pred) - teste) / teste) * 100
+c(MAPE_pct = mape)
+```
+
+## Suavização exponencial
+
+A suavização exponencial pondera as observações passadas com pesos que decaem geometricamente. O método de **Holt-Winters** tem três equações, para nível $\ell_t$, tendência $b_t$ e sazonalidade $s_t$ (versão multiplicativa):
+
+$$
+\begin{aligned}
+\ell_t &= \alpha\frac{y_t}{s_{t-m}} + (1-\alpha)(\ell_{t-1} + b_{t-1}),\\
+b_t &= \beta(\ell_t - \ell_{t-1}) + (1-\beta)\,b_{t-1},\\
+s_t &= \gamma\frac{y_t}{\ell_t} + (1-\gamma)\,s_{t-m},\\
+\hat{y}_{t+h} &= (\ell_t + h\,b_t)\,s_{t+h-m}.
+\end{aligned}
+$$ {#eq-holt-winters}
+
+```{r}
+#| label: holt-winters
+hw <- HoltWinters(treino, seasonal = "multiplicative")
+c(alpha = hw$alpha, beta = hw$beta, gamma = hw$gamma)
+prev_hw <- predict(hw, n.ahead = 24)
+c(MAPE_HW = mean(abs(prev_hw - teste) / teste) * 100, MAPE_SARIMA = mape)
+```
+
+## Avaliação de previsões
+
+Avalie sempre **fora da amostra**, em um período que o modelo não viu, respeitando a ordem do tempo (nunca validação cruzada aleatória). Métricas:
+
+| Métrica | Fórmula | Observação |
+|---|---|---|
+| MAE | $\frac{1}{h}\sum \lvert y_t - \hat{y}_t\rvert$ | na unidade da série |
+| RMSE | $\sqrt{\frac{1}{h}\sum (y_t - \hat{y}_t)^2}$ | penaliza erros grandes |
+| MAPE | $\frac{100}{h}\sum \left\lvert\frac{y_t - \hat{y}_t}{y_t}\right\rvert$ | indefinido se $y_t = 0$ |
+| MASE | MAE dividido pelo MAE do ingênuo sazonal | abaixo de 1: melhor que o ingênuo |
+
+: Métricas de previsão {#tbl-metricas}
+
+Compare sempre com um modelo **ingênuo** (repetir o último valor ou o mesmo mês do ano anterior). Um modelo sofisticado que não bate o ingênuo não serve.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Decomponha `co2` com STL e descreva tendência e sazonalidade.
+2. Simule um AR(1) com $\phi = 0{,}7$ (`arima.sim`) e um MA(1) com $\theta = 0{,}7$. Compare FAC e FACP.
+3. Ajuste um SARIMA a `nottem` (temperatura mensal) e verifique os resíduos com Ljung-Box.
+4. Calcule o MASE das previsões SARIMA e Holt-Winters para `AirPassengers` em relação ao ingênuo sazonal.

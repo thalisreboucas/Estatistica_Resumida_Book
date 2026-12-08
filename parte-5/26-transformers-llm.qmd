@@ -1,0 +1,357 @@
+# Transformers e grandes modelos de linguagem {#sec-transformers}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+softmax_lin <- function(Z) { E <- exp(Z - apply(Z, 1, max)); E / rowSums(E) }
+```
+
+::: thr-lead
+Um LLM é um modelo de n-gramas sem limite de contexto, estimado por uma rede. **A peça que tornou isso possível é a atenção.**
+:::
+
+## Do contexto fixo à atenção
+
+O trigrama olha duas palavras para trás. As redes recorrentes (@sec-deep) carregam o passado num único vetor de estado, que vira gargalo em textos longos e obriga a processar um token de cada vez. A **atenção** (Bahdanau et al., 2015; Vaswani et al., 2017) permite que cada posição consulte **diretamente** todas as outras e decida quanto pesar cada uma. O artigo *Attention Is All You Need* (2017) descartou a recorrência e propôs o **transformer**, base de todos os LLMs atuais.
+
+## Embeddings de entrada e posição
+
+1. O texto é tokenizado (@sec-linguagem) em uma sequência de $n$ ids.
+2. Cada id indexa uma linha da matriz de embeddings $\mathbf{W}_E \in \mathbb{R}^{V \times d}$, gerando $\mathbf{X} \in \mathbb{R}^{n \times d}$.
+3. Como a atenção trata a sequência como um conjunto, sem ordem, soma-se uma **codificação posicional**. A versão senoidal original é
+
+$$
+PE_{(pos,\,2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \qquad PE_{(pos,\,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d}}\right).
+$$ {#eq-posicional}
+
+Cada dimensão oscila em uma frequência diferente, como os ponteiros de um relógio. Modelos atuais preferem posições **rotativas** (RoPE), que giram os vetores de consulta e chave por um ângulo proporcional à posição, de modo que o produto interno dependa só da distância relativa.
+
+```{r}
+#| label: fig-posicional
+#| fig-cap: "Codificação posicional senoidal: 64 posições × 64 dimensões"
+pos_enc <- function(n, d) {
+  pe <- matrix(0, n, d)
+  for (i in seq(0, d - 1, by = 2)) {
+    freq <- 1 / 10000^(i / d)
+    pe[, i + 1] <- sin((0:(n - 1)) * freq); pe[, i + 2] <- cos((0:(n - 1)) * freq)
+  }
+  pe
+}
+PE <- pos_enc(64, 64)
+data.frame(expand.grid(pos = 1:64, dim = 1:64), v = as.vector(PE)) |>
+  ggplot(aes(dim, pos, fill = v)) + geom_raster() +
+  scale_fill_gradient2(low = "#3A3A3A", mid = thr$preto, high = thr$branco, guide = "none") +
+  scale_y_reverse() +
+  labs(title = "Cada posição, uma assinatura.", subtitle = "Dimensões baixas giram rápido; altas, devagar",
+       x = "dimensão do embedding", y = "posição na sequência") +
+  theme_thr(grade = FALSE)
+```
+
+## Atenção por produto escalar
+
+Cada token gera três vetores por projeções lineares aprendidas:
+
+- **consulta** (*query*) $\mathbf{q} = \mathbf{x}\mathbf{W}_Q$: o que este token procura;
+- **chave** (*key*) $\mathbf{k} = \mathbf{x}\mathbf{W}_K$: o que este token oferece;
+- **valor** (*value*) $\mathbf{v} = \mathbf{x}\mathbf{W}_V$: a informação que ele passa adiante.
+
+Para a sequência inteira, $\mathbf{Q} = \mathbf{X}\mathbf{W}_Q$, $\mathbf{K} = \mathbf{X}\mathbf{W}_K$, $\mathbf{V} = \mathbf{X}\mathbf{W}_V$, e
+
+$$
+\mathrm{Atenção}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right)\mathbf{V}.
+$$ {#eq-atencao}
+
+- $\mathbf{Q}\mathbf{K}^\top$ é a matriz $n \times n$ de afinidades entre todas as posições.
+- A divisão por $\sqrt{d_k}$ mantém a variância dos escores perto de 1: se $\mathbf{q}$ e $\mathbf{k}$ têm componentes independentes de variância 1, $\mathrm{Var}(\mathbf{q}^\top\mathbf{k}) = d_k$. Sem a escala, a softmax satura e os gradientes somem.
+- A softmax é aplicada **por linha**: cada posição distribui uma unidade de atenção entre as demais.
+- $\mathbf{M}$ é a **máscara causal**: $M_{ij} = -\infty$ se $j > i$, e 0 caso contrário. Num modelo que gera texto, a posição $i$ não pode olhar o futuro.
+
+O resultado é uma média ponderada dos valores: o novo vetor de cada token mistura informação dos tokens relevantes. É uma regressão de kernel (Nadaraya-Watson) com pesos aprendidos.
+
+```{r}
+#| label: atencao
+atencao <- function(X, Wq, Wk, Wv, causal = TRUE) {
+  Q <- X %*% Wq; K <- X %*% Wk; V <- X %*% Wv
+  S <- Q %*% t(K) / sqrt(ncol(K))
+  if (causal) S[upper.tri(S)] <- -Inf
+  A <- softmax_lin(S)
+  list(saida = A %*% V, pesos = A)
+}
+tokens <- c("a", "média", "da", "amostra", "estima", "a", "média", "populacional")
+n <- length(tokens); d <- 16; dk <- 8
+X <- matrix(rnorm(n * d), n, d) + pos_enc(n, d)
+Wq <- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)
+Wk <- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)
+Wv <- matrix(rnorm(d * dk, sd = 1 / sqrt(d)), d, dk)
+at <- atencao(X, Wq, Wk, Wv)
+round(rowSums(at$pesos), 6)   # cada linha soma 1
+dim(at$saida)
+```
+
+```{r}
+#| label: fig-atencao
+#| fig-cap: "Pesos de atenção com máscara causal: cada token só enxerga a si e aos anteriores"
+rot <- paste0(seq_len(n), ". ", tokens)
+data.frame(expand.grid(consulta = rot, chave = rot), peso = as.vector(at$pesos)) |>
+  mutate(consulta = factor(consulta, rev(rot)), chave = factor(chave, rot)) |>
+  ggplot(aes(chave, consulta, fill = peso)) +
+  geom_tile(colour = thr$preto, linewidth = 0.8) +
+  scale_fill_gradient(low = thr$preto, high = thr$branco, guide = "none") +
+  labs(title = "O futuro é invisível.", subtitle = "Pesos de uma cabeça com parâmetros aleatórios (antes do treino)",
+       x = "chave (posição consultada)", y = "consulta") +
+  theme_thr(grade = FALSE) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Múltiplas cabeças
+
+Uma única atenção captura um tipo de relação por vez. A **atenção multi-cabeça** roda $h$ atenções em paralelo, cada uma com suas projeções de dimensão $d_k = d/h$, concatena e projeta de volta:
+
+$$
+\mathrm{MultiHead}(\mathbf{X}) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\,\mathbf{W}_O, \qquad \mathrm{head}_j = \mathrm{Atenção}(\mathbf{X}\mathbf{W}_Q^{(j)}, \mathbf{X}\mathbf{W}_K^{(j)}, \mathbf{X}\mathbf{W}_V^{(j)}).
+$$ {#eq-multihead}
+
+Em modelos treinados, cabeças diferentes se especializam: uma liga pronomes a seus referentes, outra segue a sintaxe, outra copia padrões vistos antes no contexto (as *induction heads*, ligadas ao aprendizado em contexto).
+
+## O bloco transformer
+
+Um bloco do decodificador (arquitetura pré-normalização, usada pelos LLMs atuais) faz:
+
+$$
+\begin{aligned}
+\mathbf{H} &= \mathbf{X} + \mathrm{MultiHead}\big(\mathrm{LN}(\mathbf{X})\big),\\
+\mathbf{Y} &= \mathbf{H} + \mathrm{FFN}\big(\mathrm{LN}(\mathbf{H})\big), \qquad \mathrm{FFN}(\mathbf{z}) = \phi(\mathbf{z}\mathbf{W}_1 + \mathbf{b}_1)\,\mathbf{W}_2 + \mathbf{b}_2.
+\end{aligned}
+$$ {#eq-bloco}
+
+- **Conexões residuais** ($\mathbf{X} + \dots$): cada camada soma uma correção à representação, o que deixa o gradiente atravessar dezenas de camadas.
+- **Layer norm**: $\mathrm{LN}(\mathbf{z}) = \boldsymbol\gamma \odot \frac{\mathbf{z} - \bar z}{\sqrt{s_z^2 + \epsilon}} + \boldsymbol\beta$, padronizando cada vetor de token.
+- **FFN**: uma rede densa aplicada a cada posição separadamente, com dimensão interna em geral $4d$ e ativação GELU ou SwiGLU. A atenção mistura informação **entre** tokens; a FFN processa **cada** token. Boa parte do "conhecimento factual" do modelo parece estar guardada nas FFNs.
+
+Empilham-se $L$ blocos. No fim, uma última layer norm e uma projeção para o vocabulário produzem os **logits** de cada posição, e a softmax dá $P(w_{t+1} \mid w_{\le t})$.
+
+```{r}
+#| label: bloco
+layer_norm <- function(Z, eps = 1e-5) t(apply(Z, 1, \(z) (z - mean(z)) / sqrt(mean((z - mean(z))^2) + eps)))
+gelu <- function(z) 0.5 * z * (1 + tanh(sqrt(2 / pi) * (z + 0.044715 * z^3)))
+iniciar_bloco <- function(d, h) {
+  dk <- d / h; r <- \(a, b) matrix(rnorm(a * b, sd = 0.02), a, b)
+  list(cabecas = lapply(1:h, \(j) list(Wq = r(d, dk), Wk = r(d, dk), Wv = r(d, dk))),
+       Wo = r(d, d), W1 = r(d, 4 * d), b1 = rep(0, 4 * d), W2 = r(4 * d, d), b2 = rep(0, d))
+}
+bloco <- function(X, p) {
+  Xn <- layer_norm(X)
+  cab <- do.call(cbind, lapply(p$cabecas, \(c) atencao(Xn, c$Wq, c$Wk, c$Wv)$saida))
+  H <- X + cab %*% p$Wo
+  Hn <- layer_norm(H)
+  H + sweep(gelu(sweep(Hn %*% p$W1, 2, p$b1, "+")) %*% p$W2, 2, p$b2, "+")
+}
+# Mini-GPT: vocabulário 50, d = 32, 4 cabeças, 2 blocos
+V <- 50; d <- 32; ids <- sample(V, 10)
+WE <- matrix(rnorm(V * d, sd = 0.02), V, d)
+H <- WE[ids, ] + pos_enc(length(ids), d)
+blocos <- lapply(1:2, \(l) iniciar_bloco(d, h = 4))
+for (b in blocos) H <- bloco(H, b)
+logits <- layer_norm(H) %*% t(WE)            # pesos amarrados: saída usa W_E transposta
+P <- softmax_lin(logits)
+dim(P); round(sum(P[10, ]), 6)                # distribuição do próximo token após a 10ª posição
+```
+
+Esse é o cálculo de um GPT inteiro, só que minúsculo e sem treino. Usar a transposta da matriz de embeddings na saída (**pesos amarrados**) economiza parâmetros.
+
+### Contando parâmetros
+
+Por bloco, a atenção tem $4d^2$ parâmetros ($\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V, \mathbf{W}_O$) e a FFN, $8d^2$ (de $d$ para $4d$ e de volta). Somando, cerca de $12d^2$ por bloco, mais os embeddings:
+
+$$
+N \approx 12\,L\,d^2 + V d.
+$$ {#eq-parametros}
+
+```{r}
+#| label: parametros
+conta_param <- function(L, d, V, ctx) {
+  por_bloco <- 4 * d^2 + 4 * d + 8 * d^2 + 5 * d + 4 * d   # pesos, vieses e 2 layer norms
+  L * por_bloco + V * d + ctx * d + 2 * d
+}
+c(GPT2_small = conta_param(L = 12, d = 768, V = 50257, ctx = 1024),
+  aproximacao = 12 * 12 * 768^2 + 50257 * 768) / 1e6   # milhões
+```
+
+O resultado reproduz os 124 milhões de parâmetros do GPT-2 *small* (Radford et al., 2019).
+
+### Custo e memória
+
+A atenção custa $O(n^2 d)$ em tempo e $O(n^2)$ em memória por camada: dobrar o contexto quadruplica o custo. Daí o interesse em atenção eficiente (FlashAttention, janelas deslizantes, atenção esparsa). Na geração, as chaves e valores de tokens anteriores não mudam e são guardados no **cache KV**, de modo que cada novo token custa $O(n d)$.
+
+## Famílias de transformers
+
+| Arquitetura | Atenção | Objetivo de treino | Exemplos | Uso |
+|---|---|---|---|---|
+| Codificador | bidirecional | prever tokens mascarados | BERT, RoBERTa | classificação, busca, embeddings |
+| Decodificador | causal | prever o próximo token | GPT, Claude, Llama | geração, chat, raciocínio |
+| Codificador-decodificador | ambas + cruzada | reconstruir/traduzir sequência | T5, BART | tradução, resumo |
+
+: As três famílias {#tbl-familias}
+
+## Pré-treinamento
+
+Um LLM decodificador é treinado para minimizar a entropia cruzada do próximo token em trilhões de tokens:
+
+$$
+\mathcal{L}(\boldsymbol\theta) = -\frac{1}{T}\sum_{t=1}^{T}\log P_{\boldsymbol\theta}(w_t \mid w_{<t}).
+$$ {#eq-pretreino}
+
+É **exatamente** a log-verossimilhança negativa média do modelo de linguagem (@eq-cadeia), e $\exp(\mathcal{L})$ é a perplexidade (@eq-perplexidade). O mesmo critério do trigrama, com um estimador muito mais poderoso.
+
+### Leis de escala
+
+A perda cai como lei de potência no número de parâmetros $N$ e de tokens de treino $D$. O ajuste de Hoffmann et al. (2022, "Chinchilla") é
+
+$$
+L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}, \qquad E = 1{,}69,\ A = 406{,}4,\ B = 410{,}7,\ \alpha = 0{,}34,\ \beta = 0{,}28.
+$$ {#eq-chinchilla}
+
+Com orçamento de computação $C \approx 6ND$ operações, a alocação ótima cresce $N$ e $D$ em proporções parecidas, cerca de **20 tokens por parâmetro**. $E$ é a entropia irredutível do texto. Na prática, modelos atuais são treinados com muito mais tokens que isso, porque um modelo menor é mais barato de usar.
+
+```{r}
+#| label: fig-escala
+#| fig-cap: "Perda prevista pela lei de Chinchilla para três tamanhos de modelo"
+L_ch <- function(N, D) 1.69 + 406.4 / N^0.34 + 410.7 / D^0.28
+D <- 10^seq(9, 13, length.out = 100)
+bind_rows(lapply(c(1e8, 1e9, 7e10), \(N)
+  data.frame(D, perda = L_ch(N, D), modelo = paste0(format(N / 1e9, decimal.mark = ","), " bi parâmetros")))) |>
+  ggplot(aes(D, perda, colour = modelo)) +
+  geom_hline(yintercept = 1.69, linetype = 2) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  scale_colour_manual(values = c(thr$cinza_esc, thr$cinza, thr$branco), name = NULL) +
+  labs(title = "Mais dados ajudam, até o tamanho virar o limite.",
+       subtitle = "Tracejado: entropia irredutível E", x = "tokens de treino (escala log)", y = "perda (nats/token)")
+```
+
+## Do modelo de linguagem ao assistente
+
+O modelo pré-treinado completa texto; não segue instruções. O **pós-treinamento** o transforma em assistente:
+
+1. **Ajuste fino supervisionado (SFT)**: continuar o treino com pares (instrução, resposta ideal) escritos por pessoas.
+2. **Modelo de recompensa**: pessoas comparam duas respostas; ajusta-se um modelo $r_\phi$ pelo modelo de **Bradley-Terry**, o mesmo das comparações pareadas em estatística:
+
+$$
+P(y_a \succ y_b \mid x) = \sigma\big(r_\phi(x, y_a) - r_\phi(x, y_b)\big).
+$$ {#eq-bradley-terry}
+
+3. **RLHF**: otimiza-se a política $\pi_\theta$ para maximizar a recompensa sem se afastar demais do modelo de referência $\pi_{ref}$:
+
+$$
+\max_{\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta}\big[r_\phi(x, y)\big] - \beta\,\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{ref}(\cdot\mid x)\big).
+$$ {#eq-rlhf}
+
+4. **DPO** (Rafailov et al., 2023) resolve o mesmo problema sem modelo de recompensa explícito, com uma perda logística direta sobre os pares preferido ($y_w$) e rejeitado ($y_l$):
+
+$$
+\mathcal{L}_{DPO} = -\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{ref}(y_w\mid x)} - \beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{ref}(y_l\mid x)}\right).
+$$ {#eq-dpo}
+
+Outras técnicas: treino com princípios escritos (IA constitucional), aprendizado por reforço com recompensas verificáveis (respostas de matemática e código conferidas automaticamente) e cadeias de raciocínio longas antes da resposta final.
+
+## Decodificação
+
+O modelo entrega uma distribuição; a **decodificação** decide qual token emitir.
+
+- **Gulosa**: sempre o mais provável. Determinística, tende a repetir.
+- **Temperatura** $\tau$: $p_k \propto \exp(z_k/\tau)$. $\tau < 1$ concentra; $\tau > 1$ espalha.
+- **Top-k**: amostra só entre os $k$ tokens mais prováveis.
+- **Top-p (núcleo)**: amostra entre o menor conjunto de tokens cuja probabilidade acumulada passa de $p$ (Holtzman et al., 2020). O tamanho do conjunto se adapta à incerteza do modelo.
+
+```{r}
+#| label: decodificacao
+logits <- c(estima = 3.1, resume = 2.6, mede = 2.2, descreve = 1.9, calcula = 1.2,
+            gato = -0.5, banana = -1.0, recife = -1.4, azul = -2.0, voa = -2.5)
+temperatura <- function(z, tau) { p <- exp(z / tau); p / sum(p) }
+top_k <- function(p, k) { q <- p; q[rank(-q) > k] <- 0; q / sum(q) }
+top_p <- function(p, lim) {
+  o <- order(p, decreasing = TRUE); acum <- cumsum(p[o])
+  manter <- o[seq_len(which(acum >= lim)[1])]
+  q <- p * 0; q[manter] <- p[manter]; q / sum(q)
+}
+p1 <- temperatura(logits, 1)
+round(rbind(`τ = 0,5` = temperatura(logits, 0.5), `τ = 1` = p1, `τ = 2` = temperatura(logits, 2),
+            `top-k 3` = top_k(p1, 3), `top-p 0,9` = top_p(p1, 0.9)), 3)
+```
+
+```{r}
+#| label: fig-temperatura
+#| fig-cap: "Efeito da temperatura na distribuição do próximo token"
+bind_rows(lapply(c(0.5, 1, 2), \(tau) data.frame(token = names(logits), p = temperatura(logits, tau),
+                                                  tau = paste("τ =", format(tau, decimal.mark = ","))))) |>
+  mutate(token = factor(token, names(logits)), destaque = token == "estima") |>
+  ggplot(aes(token, p, fill = destaque)) + geom_col(width = 0.7) +
+  facet_wrap(~tau, ncol = 1) +
+  scale_fill_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$brasa), guide = "none") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Temperatura baixa, resposta previsível.", subtitle = "Contexto: \"a média da amostra ...\"",
+       x = NULL, y = "probabilidade") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Usando LLMs com dados
+
+### Recuperação aumentada (RAG)
+
+Em vez de confiar na memória do modelo, busca-se em uma base de documentos os trechos relevantes e eles entram no contexto:
+
+1. Divida os documentos em trechos e calcule o **embedding** de cada um (com um modelo codificador).
+2. Para uma pergunta, calcule seu embedding e recupere os trechos de maior similaridade do cosseno (@eq-cosseno), em geral combinada com busca lexical (BM25).
+3. Monte o prompt com os trechos e peça a resposta citando as fontes.
+
+RAG reduz alucinação em fatos que mudam e permite usar dados privados sem treinar o modelo. Sua qualidade depende mais da recuperação que do gerador.
+
+### Aprendizado em contexto
+
+Exemplos no prompt (*few-shot*) mudam o comportamento sem alterar nenhum peso. O modelo faz, dentro da atenção, algo análogo a ajustar um modelo simples aos exemplos dados.
+
+### Ajuste fino eficiente
+
+Ajustar todos os bilhões de pesos é caro. O **LoRA** (Hu et al., 2022) congela $\mathbf{W}$ e aprende uma correção de posto baixo, $\mathbf{W} + \mathbf{B}\mathbf{A}$, com $\mathbf{B} \in \mathbb{R}^{d \times r}$, $\mathbf{A} \in \mathbb{R}^{r \times d}$ e $r \ll d$: a mesma ideia da aproximação de posto baixo pela SVD.
+
+## Avaliação estatística de LLMs
+
+Avaliar LLMs é um problema estatístico, e os métodos deste livro se aplicam diretamente:
+
+- **Acurácia em benchmark é uma proporção**: reporte o intervalo de confiança (@sec-amostragem). Com 500 questões e 80% de acerto, o intervalo de 95% tem cerca de ±3,5 pontos.
+- **Comparar dois modelos nas mesmas questões é um desenho pareado**: use McNemar (@sec-categoricos) ou bootstrap pareado, não dois intervalos separados.
+- **Respostas são aleatórias** com temperatura > 0: repita e modele a variância entre execuções.
+- **Contaminação**: questões do benchmark podem ter vazado para os dados de treino, inflando o resultado (é o vazamento de dados do @sec-ml).
+- **LLM como juiz**: tem vieses (posição, tamanho da resposta, preferência pelo próprio estilo). Calibre contra avaliação humana.
+
+```{r}
+#| label: avaliacao-llm
+# Dois modelos nas mesmas 500 questões (simulado)
+n <- 500
+dificuldade <- rnorm(n)
+acerta_A <- rbinom(n, 1, plogis(1.6 - 1.2 * dificuldade))
+acerta_B <- rbinom(n, 1, plogis(1.9 - 1.2 * dificuldade))
+tab <- table(A = factor(acerta_A, 0:1, c("erra", "acerta")), B = factor(acerta_B, 0:1, c("erra", "acerta")))
+tab
+c(acuracia_A = mean(acerta_A), acuracia_B = mean(acerta_B))
+mcnemar.test(tab)$p.value                           # pareado
+prop.test(c(sum(acerta_A), sum(acerta_B)), c(n, n))$p.value   # ignora o pareamento: menos poder
+boot_dif <- replicate(5000, { i <- sample(n, replace = TRUE); mean(acerta_B[i] - acerta_A[i]) })
+quantile(boot_dif, c(0.025, 0.975))                 # IC bootstrap pareado da diferença
+```
+
+### Alucinação e incerteza
+
+Um LLM é treinado para produzir texto **provável**, não texto **verdadeiro**. Quando não sabe, tende a gerar uma resposta fluente e plausível. Estratégias estatísticas para lidar com isso:
+
+- **Calibração**: verificar se a confiança declarada (ou a probabilidade dos tokens) corresponde à taxa de acerto (@sec-ml).
+- **Consistência**: amostrar várias respostas e medir a concordância entre elas; baixa concordância sinaliza incerteza.
+- **Predição conformal para LLMs**: construir conjuntos de respostas com garantia de cobertura, ou decidir quando o modelo deve se abster.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Remova a divisão por $\sqrt{d_k}$ na função `atencao` com $d_k = 256$ e veja os pesos. O que acontece com a softmax?
+2. Calcule os parâmetros de um modelo com $L = 32$, $d = 4096$ e $V = 32\,000$. Compare com a aproximação $12Ld^2$.
+3. Pela @eq-chinchilla, qual a perda prevista para $N = 7 \times 10^{10}$ e $D = 1{,}4 \times 10^{12}$ (o Chinchilla original)?
+4. Em `top_p`, qual o número de tokens mantidos com $p = 0{,}5$ e $p = 0{,}99$? Por que top-p se adapta melhor que top-k?
+5. Na simulação de avaliação, aumente $n$ para 2.000 questões. O que acontece com o valor-p de McNemar e com a largura do intervalo bootstrap?
+6. Explique por que minimizar a perplexidade de um modelo de trigramas e pré-treinar um GPT são o mesmo problema estatístico com estimadores diferentes.

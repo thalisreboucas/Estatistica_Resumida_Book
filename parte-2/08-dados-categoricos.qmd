@@ -1,0 +1,218 @@
+# Dados categóricos {#sec-categoricos}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Quando os dados são contagens, a pergunta muda. **Não se compara médias, compara-se o observado com o que se esperaria por acaso.**
+:::
+
+## Tabela de contingência
+
+Uma tabela $r \times c$ cruza duas variáveis categóricas. A frequência observada na célula $(i,j)$ é $o_{ij}$. Os totais de linha são $n_{i\cdot}$, os de coluna $n_{\cdot j}$ e o total geral $n$.
+
+Para uma tabela 2×2 usaremos a notação:
+
+| | Coluna 1 | Coluna 2 | Total |
+|---|---|---|---|
+| **Linha 1** | $a$ | $b$ | $a+b$ |
+| **Linha 2** | $c$ | $d$ | $c+d$ |
+| **Total** | $a+c$ | $b+d$ | $n$ |
+
+: Notação da tabela 2×2 {#tbl-2x2}
+
+## Teste qui-quadrado de independência
+
+**Hipóteses:**
+
+$$
+\begin{cases}
+H_0: \text{as variáveis linha e coluna são independentes};\\
+H_1: \text{as variáveis não são independentes}.
+\end{cases}
+$$
+
+Sob independência, a frequência **esperada** na célula $(i,j)$ é
+
+$$
+e_{ij} = \frac{n_{i\cdot}\; n_{\cdot j}}{n}.
+$$ {#eq-esperada}
+
+A estatística de Pearson soma as discrepâncias quadráticas relativas:
+
+$$
+\chi^2 = \sum_{i=1}^{r}\sum_{j=1}^{c} \frac{(o_{ij} - e_{ij})^2}{e_{ij}} \;\overset{H_0}{\sim}\; \chi^2_{(r-1)(c-1)}.
+$$ {#eq-qui2}
+
+O quadrado se aplica à diferença $(o_{ij} - e_{ij})$ inteira e a divisão por $e_{ij}$ fica dentro do somatório, célula a célula. Rejeita-se $H_0$ quando $\chi^2$ é grande, ou seja, quando o valor-p é menor que $\alpha$.
+
+**Pressupostos:**
+
+1. Dados são contagens de unidades independentes; cada unidade aparece em uma única célula.
+2. As frequências **esperadas** (não as observadas) devem ser suficientes: a regra de Cochran pede todas $e_{ij} \ge 1$ e no máximo 20% delas abaixo de 5.
+3. Se a regra falhar, agrupe categorias ou use o teste exato de Fisher (ou um valor-p por simulação de Monte Carlo).
+
+```{r}
+#| label: qui2
+# Cor de cabelo × cor dos olhos (592 estudantes), somando os dois sexos
+cabelo_olhos <- margin.table(HairEyeColor, c(1, 2))
+cabelo_olhos
+teste <- chisq.test(cabelo_olhos)
+teste
+round(teste$expected, 1)
+```
+
+### Resíduos: onde está a associação
+
+O teste diz que há associação, mas não onde. Os **resíduos padronizados ajustados**
+
+$$
+r_{ij} = \frac{o_{ij} - e_{ij}}{\sqrt{e_{ij}\left(1-\frac{n_{i\cdot}}{n}\right)\left(1-\frac{n_{\cdot j}}{n}\right)}}
+$$
+
+seguem aproximadamente $N(0,1)$ sob $H_0$. Valores acima de 2 em módulo apontam as células que mais contribuem.
+
+```{r}
+#| label: fig-residuos
+#| fig-cap: "Resíduos padronizados: cabelo loiro e olhos azuis aparecem juntos muito mais que o esperado"
+as.data.frame(as.table(teste$stdres)) |>
+  setNames(c("cabelo", "olhos", "residuo")) |>
+  ggplot(aes(olhos, cabelo)) +
+  geom_tile(aes(fill = abs(residuo)), colour = thr$preto, linewidth = 1.5) +
+  geom_tile(data = \(d) slice_max(d, residuo, n = 1), fill = thr$brasa,
+            colour = thr$preto, linewidth = 1.5) +
+  geom_text(aes(label = br(residuo, 1)), fontface = "bold") +
+  scale_fill_gradient(low = thr$preto, high = "#4A4A4A", guide = "none") +
+  labs(title = "Loiro com azul.", x = "olhos", y = "cabelo") +
+  theme_thr(grade = FALSE)
+```
+
+### Correção de continuidade de Yates
+
+Em tabelas 2×2, a distribuição $\chi^2$ contínua aproxima uma estatística discreta. Yates propôs subtrair 0,5 de cada discrepância:
+
+$$
+\chi^2_{Y} = \sum_{i,j} \frac{\left(|o_{ij} - e_{ij}| - 0{,}5\right)^2}{e_{ij}}.
+$$ {#eq-yates}
+
+A correção é conservadora. Hoje se prefere o teste exato de Fisher quando a amostra é pequena e o teste sem correção quando é grande. Em R, `chisq.test` aplica Yates por padrão em tabelas 2×2; use `correct = FALSE` para desligar.
+
+## Teste qui-quadrado de aderência
+
+Compara a distribuição observada de uma única variável com proporções teóricas $p_1, \dots, p_k$:
+
+$$
+\chi^2 = \sum_{i=1}^{k}\frac{(o_i - np_i)^2}{np_i} \;\overset{H_0}{\sim}\; \chi^2_{k-1-m},
+$$
+
+em que $m$ é o número de parâmetros estimados a partir dos dados.
+
+```{r}
+#| label: aderencia
+# Chamados por dia da semana: a demanda é uniforme?
+chamados <- c(seg = 132, ter = 118, qua = 121, qui = 109, sex = 140)
+chisq.test(chamados, p = rep(1/5, 5))
+```
+
+## Teste exato de Fisher
+
+Para tabelas 2×2 com margens fixas, sob $H_0$ a frequência $a$ segue uma distribuição **hipergeométrica**:
+
+$$
+P(A = a) = \frac{\binom{a+b}{a}\binom{c+d}{c}}{\binom{n}{a+c}} = \frac{(a+b)!\,(c+d)!\,(a+c)!\,(b+d)!}{a!\,b!\,c!\,d!\,n!}.
+$$ {#eq-fisher}
+
+O valor-p soma as probabilidades de todas as tabelas com as mesmas margens que são tão ou menos prováveis que a observada. O teste é exato para qualquer tamanho de amostra, e é o indicado quando as frequências esperadas são pequenas. Para tabelas maiores que 2×2, `fisher.test` usa a generalização de Freeman-Halton.
+
+```{r}
+#| label: fisher
+# Ensaio com 20 pacientes: tratamento × melhora
+tab <- matrix(c(8, 2, 3, 7), nrow = 2, byrow = TRUE,
+              dimnames = list(Grupo = c("tratamento", "controle"),
+                              Melhora = c("sim", "não")))
+tab
+fisher.test(tab)
+```
+
+## Medidas de associação
+
+### Razão de chances e risco relativo
+
+Em uma tabela 2×2 com exposição nas linhas e desfecho nas colunas:
+
+$$
+RR = \frac{a/(a+b)}{c/(c+d)}, \qquad OR = \frac{a\,d}{b\,c}.
+$$ {#eq-or}
+
+O **risco relativo** compara probabilidades e só pode ser estimado em estudos de coorte ou experimentos. A **razão de chances** (*odds ratio*) pode ser estimada também em estudos caso-controle e é o que a regressão logística estima (@sec-mlg). Quando o desfecho é raro, $OR \approx RR$.
+
+Um intervalo de 95% para $\log OR$ é $\log \widehat{OR} \pm 1{,}96\sqrt{\frac{1}{a}+\frac{1}{b}+\frac{1}{c}+\frac{1}{d}}$.
+
+```{r}
+#| label: or
+a <- 8; b <- 2; c <- 3; d <- 7
+OR <- (a * d) / (b * c)
+ep <- sqrt(1/a + 1/b + 1/c + 1/d)
+c(RR = (a/(a+b)) / (c/(c+d)), OR = OR, exp(log(OR) + c(-1, 1) * 1.96 * ep))
+```
+
+### V de Cramér
+
+Mede a intensidade da associação entre variáveis nominais, em uma escala de 0 a 1:
+
+$$
+V = \sqrt{\frac{\chi^2}{n\,(l-1)}}, \qquad l = \min(r, c).
+$$ {#eq-cramer}
+
+Em tabelas 2×2, $V$ coincide com o módulo do coeficiente $\phi$. O teste de $H_0: V = 0$ é o próprio teste qui-quadrado.
+
+```{r}
+#| label: cramer
+cramer_v <- function(tab) {
+  chi2 <- suppressWarnings(chisq.test(tab, correct = FALSE)$statistic)
+  unname(sqrt(chi2 / (sum(tab) * (min(dim(tab)) - 1))))
+}
+cramer_v(cabelo_olhos)
+```
+
+## Teste de McNemar
+
+Para **dados pareados** binários: a mesma unidade classificada duas vezes (antes e depois de uma campanha, por dois avaliadores, por dois testes diagnósticos). A tabela cruza a resposta no momento 1 com a resposta no momento 2.
+
+| | Depois: sim | Depois: não |
+|---|---|---|
+| **Antes: sim** | $a$ | $b$ |
+| **Antes: não** | $c$ | $d$ |
+
+As células $a$ e $d$ são os **concordantes**: não mudaram e não informam sobre mudança. A hipótese de homogeneidade marginal, $H_0: p_{1\cdot} = p_{\cdot 1}$, equivale a $H_0: p_b = p_c$ e depende só das células **discordantes** $b$ e $c$:
+
+$$
+\chi^2_{McN} = \frac{(b - c)^2}{b + c} \;\overset{H_0}{\sim}\; \chi^2_1.
+$$ {#eq-mcnemar}
+
+Com correção de continuidade, $(|b-c|-1)^2/(b+c)$. Quando $b + c$ é pequeno (abaixo de 25), use o teste exato: sob $H_0$, $b \sim \text{Binomial}(b+c,\ 0{,}5)$.
+
+```{r}
+#| label: mcnemar
+# 300 clientes: conheciam a marca antes e depois da campanha?
+campanha <- matrix(c(95, 12, 48, 145), nrow = 2,
+                   dimnames = list(Antes = c("sim", "não"), Depois = c("sim", "não")))
+campanha
+mcnemar.test(campanha, correct = FALSE)
+binom.test(12, 12 + 48)$p.value   # versão exata
+```
+
+::: callout-warning
+## Armadilha: qui-quadrado em dados pareados
+Aplicar o qui-quadrado de independência à tabela antes × depois responde outra pergunta (se a resposta de depois depende da de antes) e quase sempre dá "dependente", o que é óbvio. A pergunta de mudança é a de McNemar. Para mais de dois momentos ou condições, use o **teste Q de Cochran**.
+:::
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Com `UCBAdmissions` somado por departamento, teste a associação entre sexo e admissão. Depois repita por departamento. O que explica a diferença (paradoxo de Simpson)?
+2. Uma tabela 2×2 tem $a = 3$, $b = 9$, $c = 10$, $d = 2$. Calcule as frequências esperadas. O qui-quadrado é adequado? Rode Fisher.
+3. Calcule a razão de chances e seu intervalo de 95% para a tabela do exercício 2.
+4. Dois avaliadores classificaram 80 contratos como "risco" ou "ok". Concordaram em 61 casos; nos discordantes, o avaliador A marcou "risco" 14 vezes e o B, 5. Há diferença sistemática entre eles?
+5. Teste se um dado é honesto a partir de 600 lançamentos simulados com `sample(1:6, 600, TRUE)`.

@@ -1,0 +1,204 @@
+# Fundamentos de aprendizado de máquina {#sec-ml}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Aprendizado de máquina é estatística com outro objetivo. **Não importa explicar o coeficiente, importa errar pouco em dados que o modelo nunca viu.**
+:::
+
+## Estatística e aprendizado de máquina
+
+Breiman (2001) descreveu duas culturas. A **modelagem de dados** supõe um mecanismo gerador ($y = \mathbf{x}^\top\boldsymbol\beta + \varepsilon$) e quer estimar seus parâmetros. A **modelagem algorítmica** trata o mecanismo como caixa-preta e julga o modelo pela qualidade de previsão. Os métodos são os mesmos (regressão, verossimilhança, otimização); muda o critério de sucesso.
+
+| | Supervisionado | Não supervisionado | Por reforço |
+|---|---|---|---|
+| Dados | pares $(\mathbf{x}_i, y_i)$ | só $\mathbf{x}_i$ | ações e recompensas |
+| Tarefas | regressão, classificação | agrupamento, redução de dimensão, densidade | política de decisão |
+| Exemplos | prever churn, preço, fraude | segmentar clientes, PCA, detecção de anomalia | bandits, robótica, ajuste fino de LLMs |
+
+: Tipos de aprendizado {#tbl-tipos-ml}
+
+## Risco e generalização
+
+Dada uma função de perda $L(y, \hat{y})$, o objetivo é minimizar o **risco** (erro esperado em dados novos):
+
+$$
+R(f) = \mathbb{E}_{(\mathbf{x}, y)}\big[L(y, f(\mathbf{x}))\big].
+$$ {#eq-risco}
+
+Como a distribuição é desconhecida, minimiza-se o **risco empírico** no treino, $\hat{R}(f) = \frac{1}{n}\sum L(y_i, f(\mathbf{x}_i))$. O problema é que $\hat R$ subestima $R$, e tanto mais quanto mais flexível é o modelo. A diferença é o **erro de generalização**. A teoria do aprendizado estatístico limita essa diferença pela complexidade da classe de modelos (dimensão VC, complexidade de Rademacher).
+
+## Decomposição viés-variância
+
+Para perda quadrática e $y = f(\mathbf{x}) + \varepsilon$ com $\mathrm{Var}(\varepsilon) = \sigma^2$, o erro esperado em um ponto $\mathbf{x}_0$ é
+
+$$
+\mathbb{E}\big[(y_0 - \hat{f}(\mathbf{x}_0))^2\big] = \underbrace{\sigma^2}_{\text{irredutível}} + \underbrace{\big(\mathbb{E}[\hat f(\mathbf{x}_0)] - f(\mathbf{x}_0)\big)^2}_{\text{viés}^2} + \underbrace{\mathrm{Var}\big(\hat f(\mathbf{x}_0)\big)}_{\text{variância}}.
+$$ {#eq-vies-variancia}
+
+Modelos simples têm viés alto e variância baixa (**subajuste**); modelos flexíveis, o contrário (**sobreajuste**). O melhor modelo equilibra os dois.
+
+```{r}
+#| label: fig-vies-variancia
+#| fig-cap: "Erro de treino e de teste de polinômios de grau crescente"
+f <- function(x) sin(2 * pi * x)
+treino <- data.frame(x = runif(40)); treino$y <- f(treino$x) + rnorm(40, sd = 0.3)
+teste  <- data.frame(x = runif(2000)); teste$y <- f(teste$x) + rnorm(2000, sd = 0.3)
+erros <- bind_rows(lapply(1:15, function(g) {
+  m <- lm(y ~ poly(x, g, raw = FALSE), data = treino)
+  data.frame(grau = g,
+             conjunto = c("treino", "teste"),
+             eqm = c(mean(resid(m)^2), mean((teste$y - predict(m, teste))^2)))
+}))
+melhor <- erros |> filter(conjunto == "teste") |> slice_min(eqm, n = 1)
+ggplot(erros, aes(grau, eqm, colour = conjunto)) +
+  geom_line(linewidth = 1) + geom_point() +
+  geom_point(data = melhor, colour = thr$brasa, size = 4) +
+  scale_colour_manual(values = c(treino = thr$cinza, teste = thr$branco), name = NULL) +
+  scale_y_log10() +
+  labs(title = "O treino sempre melhora; o teste, não.", x = "grau do polinômio", y = "EQM (escala log)")
+```
+
+::: callout-note
+## Dupla descida
+Em modelos muito sobreparametrizados (redes neurais, regressão com $p \gg n$ e norma mínima), o erro de teste pode subir perto do limiar de interpolação ($p \approx n$) e **voltar a cair** depois dele. É o fenômeno da *double descent* (Belkin et al., 2019), que explica por que redes enormes generalizam bem apesar de interpolarem o treino. A regularização implícita do gradiente descendente favorece soluções de norma pequena.
+:::
+
+## Validação
+
+Nunca avalie um modelo nos dados em que ele foi ajustado. Separe:
+
+- **Treino**: ajusta os parâmetros.
+- **Validação**: escolhe hiperparâmetros (grau, $\lambda$, profundidade).
+- **Teste**: estimativa final, usada **uma vez**.
+
+### Validação cruzada k-fold
+
+Divide os dados em $k$ partes; treina em $k-1$ e avalia na restante, girando. A estimativa é a média dos $k$ erros:
+
+$$
+\mathrm{CV}_{(k)} = \frac{1}{k}\sum_{j=1}^{k}\mathrm{Erro}_j.
+$$ {#eq-cv}
+
+$k = 5$ ou $10$ equilibra viés e variância da estimativa. Com $k = n$ (*leave-one-out*), em regressão linear há atalho exato: $\mathrm{LOOCV} = \frac{1}{n}\sum\left(\frac{e_i}{1-h_{ii}}\right)^2$.
+
+```{r}
+#| label: cv-kfold
+cv_kfold <- function(dados, grau, k = 10) {
+  dobra <- sample(rep(1:k, length.out = nrow(dados)))
+  mean(sapply(1:k, function(j) {
+    m <- lm(y ~ poly(x, grau), data = dados[dobra != j, ])
+    mean((dados$y[dobra == j] - predict(m, dados[dobra == j, ]))^2)
+  }))
+}
+cvs <- sapply(1:10, cv_kfold, dados = treino)
+c(grau_escolhido = which.min(cvs))
+```
+
+::: callout-warning
+## Vazamento de dados
+Qualquer passo que usa os dados (padronização, imputação, seleção de variáveis, balanceamento de classes) precisa acontecer **dentro** de cada dobra, só com o treino daquela dobra. Selecionar variáveis com a base inteira e depois validar produz estimativas otimistas. Em séries temporais, a validação respeita a ordem: treina no passado, testa no futuro.
+:::
+
+## Métricas
+
+### Regressão
+
+EQM, RMSE, MAE e $R^2$ fora da amostra. Para alvos assimétricos, considere o erro em escala log ou a perda quantílica.
+
+### Classificação
+
+Com um ponto de corte, a **matriz de confusão** gera:
+
+| Métrica | Fórmula | Pergunta |
+|---|---|---|
+| Acurácia | $(VP + VN)/n$ | quanto acerta no geral? (enganosa com classes raras) |
+| Precisão | $VP/(VP + FP)$ | dos alertas, quantos são reais? |
+| Sensibilidade (*recall*) | $VP/(VP + FN)$ | dos casos reais, quantos pega? |
+| Especificidade | $VN/(VN + FP)$ | dos negativos, quantos acerta? |
+| F1 | $2\cdot\frac{\text{precisão}\cdot\text{recall}}{\text{precisão} + \text{recall}}$ | equilíbrio entre os dois |
+
+: Métricas de classificação {#tbl-metricas-clf}
+
+Sem ponto de corte: **AUC-ROC** (@sec-mlg) e **AUC-PR**, mais informativa quando a classe positiva é rara.
+
+### Probabilidades: regras de pontuação própria
+
+Quando o modelo entrega probabilidades $\hat{p}_i$, avalie-as com **regras próprias**, minimizadas apenas pela probabilidade verdadeira:
+
+$$
+\text{Brier} = \frac{1}{n}\sum_{i=1}^n(\hat p_i - y_i)^2, \qquad
+\text{Log-loss} = -\frac{1}{n}\sum_{i=1}^n\big[y_i\log\hat p_i + (1-y_i)\log(1-\hat p_i)\big].
+$$ {#eq-brier}
+
+A log-loss é a entropia cruzada, a mesma função de perda das redes neurais e dos LLMs (@sec-transformers).
+
+## Calibração
+
+Um modelo é **calibrado** se, entre os casos com $\hat p = 0{,}3$, cerca de 30% são positivos. Boa discriminação (AUC alta) não garante calibração. O diagnóstico é a **curva de confiabilidade**: agrupar as previsões por faixas e comparar a média prevista com a frequência observada. Correções: **Platt** (logística sobre o escore) ou **isotônica**.
+
+```{r}
+#| label: fig-calibracao
+#| fig-cap: "Curva de confiabilidade de um modelo descalibrado e após a correção de Platt"
+n <- 6000
+x <- rnorm(n); p_real <- plogis(-1 + 1.5 * x); yb <- rbinom(n, 1, p_real)
+escore <- plogis(-1 + 3 * x)                    # superconfiante: inclinação dobrada
+cal <- sample(n, n / 2)
+platt <- glm(yb[cal] ~ qlogis(escore[cal]), family = binomial)
+p_corr <- plogis(cbind(1, qlogis(escore[-cal])) %*% coef(platt))
+curva <- function(p, y, rotulo) {
+  data.frame(p, y) |> mutate(faixa = cut(p, quantile(p, 0:10 / 10), include.lowest = TRUE)) |>
+    group_by(faixa) |> summarise(prev = mean(p), obs = mean(y)) |> mutate(modelo = rotulo)
+}
+bind_rows(curva(escore[-cal], yb[-cal], "original"), curva(drop(p_corr), yb[-cal], "Platt")) |>
+  ggplot(aes(prev, obs, colour = modelo)) +
+  geom_abline(linetype = 2, colour = thr$cinza_esc) +
+  geom_line(linewidth = 1) + geom_point(size = 2.5) +
+  scale_colour_manual(values = c(original = thr$cinza, Platt = thr$branco), name = NULL) +
+  coord_equal() +
+  labs(title = "Superconfiante, depois calibrado.", x = "probabilidade prevista", y = "frequência observada")
+c(brier_original = mean((escore[-cal] - yb[-cal])^2), brier_platt = mean((p_corr - yb[-cal])^2))
+```
+
+## Predição conformal
+
+Como dar um intervalo de previsão com garantia, para **qualquer** modelo e **qualquer** distribuição? A **predição conformal dividida** (*split conformal*):
+
+1. Divida os dados em treino e **calibração**.
+2. Ajuste o modelo no treino.
+3. Na calibração, calcule os escores de não conformidade $s_i = |y_i - \hat f(\mathbf{x}_i)|$, $i = 1, \dots, n_c$.
+4. Tome $\hat{q}$ como o quantil de ordem $\lceil (n_c + 1)(1-\alpha)\rceil / n_c$ dos escores.
+5. O intervalo para um novo ponto é $\hat f(\mathbf{x}) \pm \hat q$.
+
+Se os dados são **permutáveis** (por exemplo, i.i.d.), vale a garantia de amostra finita
+
+$$
+P\big(y_{n+1} \in \hat{C}(\mathbf{x}_{n+1})\big) \ge 1 - \alpha,
+$$ {#eq-conformal}
+
+sem nenhuma hipótese sobre o modelo estar certo (Angelopoulos e Bates, 2023). Um modelo ruim produz intervalos largos, mas válidos.
+
+```{r}
+#| label: conformal
+n <- 1500
+x <- runif(n, -3, 3); y <- 2 * sin(x) + rnorm(n, sd = 0.3 + 0.3 * abs(x))   # heterocedástico
+idx <- sample(rep(c("treino", "cal", "teste"), c(700, 400, 400)))
+m <- lm(y ~ poly(x, 5), subset = idx == "treino")
+s <- abs(y[idx == "cal"] - predict(m, data.frame(x = x[idx == "cal"])))
+alpha <- 0.10; nc <- length(s)
+q <- quantile(s, ceiling((nc + 1) * (1 - alpha)) / nc, type = 1)
+pt <- predict(m, data.frame(x = x[idx == "teste"]))
+c(q = unname(q), cobertura = mean(abs(y[idx == "teste"] - pt) <= q))
+```
+
+O intervalo de largura constante cobre 90% na média, mas fica largo demais no centro e estreito demais nas pontas. A **regressão quantílica conformalizada** (CQR) usa escores baseados em quantis condicionais e adapta a largura a cada $\mathbf{x}$.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Repita a simulação viés-variância com 400 pontos de treino. O grau ótimo muda? Por quê?
+2. Implemente LOOCV pelo atalho $\frac{1}{n}\sum(e_i/(1-h_{ii}))^2$ e compare com o laço explícito para `lm(mpg ~ wt + hp)`.
+3. Em uma base com 1% de positivos, um modelo que sempre responde "negativo" tem qual acurácia? E qual sensibilidade?
+4. Repita a predição conformal 500 vezes com novas divisões e faça o histograma da cobertura. Ela fica acima de 90% em média?

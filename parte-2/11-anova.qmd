@@ -1,0 +1,202 @@
+# ANOVA e comparações múltiplas {#sec-anova}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Comparar três grupos com três testes t aumenta o erro sem avisar. **A ANOVA faz uma pergunta só: alguma média é diferente?**
+:::
+
+## ANOVA de um fator
+
+### Modelo
+
+Com $k$ grupos e $n_i$ observações no grupo $i$ ($N = \sum n_i$):
+
+$$
+y_{ij} = \mu + \tau_i + \varepsilon_{ij}, \qquad \varepsilon_{ij} \overset{iid}{\sim} N(0, \sigma^2),
+$$ {#eq-anova-modelo}
+
+em que $\tau_i$ é o efeito do grupo $i$, com $\sum n_i \tau_i = 0$. As hipóteses são
+
+$$
+H_0: \mu_1 = \mu_2 = \dots = \mu_k \qquad \text{vs} \qquad H_1: \text{pelo menos uma média difere}.
+$$
+
+### Decomposição da variabilidade
+
+A variação total se divide em uma parte **entre** grupos e outra **dentro** dos grupos:
+
+$$
+\underbrace{\sum_{i}\sum_{j}(y_{ij} - \bar{y})^2}_{SQ_{Total}} =
+\underbrace{\sum_{i} n_i(\bar{y}_i - \bar{y})^2}_{SQ_{Trat}} +
+\underbrace{\sum_{i}\sum_{j}(y_{ij} - \bar{y}_i)^2}_{SQ_{Res}}.
+$$ {#eq-sq}
+
+| Fonte | gl | SQ | QM | F |
+|---|---|---|---|---|
+| Tratamentos | $k-1$ | $SQ_{Trat}$ | $QM_{Trat} = SQ_{Trat}/(k-1)$ | $QM_{Trat}/QM_{Res}$ |
+| Resíduo | $N-k$ | $SQ_{Res}$ | $QM_{Res} = SQ_{Res}/(N-k)$ | |
+| Total | $N-1$ | $SQ_{Total}$ | | |
+
+: Quadro da ANOVA de um fator {#tbl-anova}
+
+Sob $H_0$, $F \sim F_{k-1,\,N-k}$. $QM_{Res}$ estima $\sigma^2$ sempre; $QM_{Trat}$ só estima $\sigma^2$ se $H_0$ for verdadeira, e fica maior quando as médias diferem.
+
+```{r}
+#| label: anova1
+# Peso seco de plantas: controle e dois tratamentos
+modelo <- aov(weight ~ group, data = PlantGrowth)
+summary(modelo)
+
+# Tamanho de efeito: eta² = SQ_trat / SQ_total
+sq <- summary(modelo)[[1]][["Sum Sq"]]
+c(eta2 = sq[1] / sum(sq))
+```
+
+```{r}
+#| label: fig-anova
+#| fig-cap: "Peso das plantas por grupo, com média e intervalo de 95%"
+ggplot(PlantGrowth, aes(group, weight)) +
+  geom_jitter(width = 0.08, colour = thr$cinza, size = 2) +
+  stat_summary(fun.data = \(y) {
+    e <- qt(0.975, length(y) - 1) * sd(y) / sqrt(length(y))
+    data.frame(y = mean(y), ymin = mean(y) - e, ymax = mean(y) + e)
+  }, colour = thr$branco, linewidth = 0.9, size = 0.6) +
+  labs(title = "O tratamento 2 se destaca.", x = NULL, y = "peso seco")
+```
+
+### Pressupostos
+
+1. **Independência** das observações (garantida pelo desenho).
+2. **Normalidade** dos resíduos: QQ-plot e Shapiro-Wilk nos resíduos, não nos dados brutos.
+3. **Homogeneidade de variâncias**: Levene ou Fligner-Killeen.
+
+Se as variâncias forem diferentes, use a **ANOVA de Welch** (`oneway.test`). Se a normalidade falhar gravemente com amostras pequenas, use **Kruskal-Wallis** (@sec-nao-parametricos).
+
+```{r}
+#| label: anova-pressup
+shapiro.test(residuals(modelo))
+fligner.test(weight ~ group, data = PlantGrowth)
+oneway.test(weight ~ group, data = PlantGrowth)  # Welch
+```
+
+## Comparações múltiplas (post hoc)
+
+A ANOVA diz que **alguma** média difere. Os testes post hoc dizem **quais**. Com $k$ grupos há
+
+$$
+m = \binom{k}{2} = \frac{k(k-1)}{2}
+$$
+
+comparações par a par. Sem correção, a taxa de erro por família cresce como $1-(1-\alpha)^m$ (@eq-fwer).
+
+### Tukey HSD
+
+Compara todos os pares usando a distribuição da **amplitude studentizada** $q$. Duas médias diferem se
+
+$$
+|\bar{y}_i - \bar{y}_j| > q_{\alpha;\,k,\,N-k}\sqrt{\frac{QM_{Res}}{2}\left(\frac{1}{n_i} + \frac{1}{n_j}\right)}.
+$$ {#eq-tukey}
+
+Com grupos desbalanceados, essa é a versão de Tukey-Kramer. É o método padrão para todas as comparações par a par.
+
+```{r}
+#| label: tukey
+TukeyHSD(modelo)
+```
+
+### Bonferroni
+
+Faz um teste t para cada par usando $QM_{Res}$ como estimativa comum da variância, mas com nível $\alpha/m$ em cada comparação. Duas médias diferem se
+
+$$
+|\bar{y}_i - \bar{y}_j| > t_{N-k;\;1-\frac{\alpha}{2m}}\sqrt{QM_{Res}\left(\frac{1}{n_i}+\frac{1}{n_j}\right)}.
+$$ {#eq-bonferroni}
+
+A **desigualdade de Bonferroni**, $P\left(\bigcup A_i\right) \le \sum P(A_i)$, garante FWER $\le \alpha$ para qualquer conjunto de comparações, balanceado ou não. Por ser uma cota superior, o teste é conservador quando $m$ é grande. A correção de **Holm** tem a mesma garantia e é mais poderosa.
+
+```{r}
+#| label: bonf
+pairwise.t.test(PlantGrowth$weight, PlantGrowth$group, p.adjust.method = "bonferroni")
+pairwise.t.test(PlantGrowth$weight, PlantGrowth$group, p.adjust.method = "holm")
+```
+
+### Dunnett
+
+Quando o interesse é só comparar cada tratamento com um **controle**, há $k-1$ comparações em vez de $k(k-1)/2$. O teste de Dunnett é mais poderoso que Tukey nesse caso.
+
+### Qual usar
+
+| Objetivo | Método |
+|---|---|
+| Todos os pares | Tukey HSD |
+| Cada tratamento contra o controle | Dunnett |
+| Poucos contrastes planejados antes do estudo | Bonferroni ou Holm |
+| Contrastes quaisquer, inclusive sugeridos pelos dados | Scheffé |
+| Variâncias desiguais | Games-Howell |
+
+: Escolha do teste post hoc {#tbl-posthoc}
+
+## ANOVA de dois fatores
+
+Com dois fatores $A$ (níveis $i$) e $B$ (níveis $j$):
+
+$$
+y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}.
+$$ {#eq-anova2}
+
+O termo $(\alpha\beta)_{ij}$ é a **interação**: o efeito de $A$ depende do nível de $B$. Se a interação for significativa, interprete os efeitos de cada fator **dentro** dos níveis do outro, não isoladamente.
+
+```{r}
+#| label: anova2
+dados <- transform(ToothGrowth, dose = factor(dose))
+m2 <- aov(len ~ supp * dose, data = dados)
+summary(m2)
+```
+
+```{r}
+#| label: fig-interacao
+#| fig-cap: "Gráfico de interação: o suco de laranja só vence nas doses baixas"
+dados |>
+  group_by(supp, dose) |>
+  summarise(media = mean(len), .groups = "drop") |>
+  ggplot(aes(dose, media, group = supp, colour = supp)) +
+  geom_line(linewidth = 1) + geom_point(size = 3) +
+  scale_colour_manual(values = c(OJ = thr$branco, VC = thr$cinza), name = "suplemento") +
+  labs(title = "Linhas que se cruzam: interação.", x = "dose (mg/dia)", y = "comprimento médio")
+```
+
+Em desenhos **desbalanceados**, a ordem dos termos muda as somas de quadrados sequenciais (tipo I). Nesses casos, use somas de quadrados do tipo II ou III (pacote `car`, função `Anova`).
+
+## Delineamento em blocos
+
+Quando as unidades experimentais são heterogêneas, agrupá-las em **blocos** homogêneos remove essa variação do resíduo e aumenta o poder:
+
+$$
+y_{ij} = \mu + \tau_i + \beta_j + \varepsilon_{ij}.
+$$
+
+```{r}
+#| label: blocos
+# warpbreaks: rupturas de fios por tipo de lã (bloco) e tensão (tratamento)
+summary(aov(breaks ~ tension + wool, data = warpbreaks))
+```
+
+## ANOVA e regressão
+
+A ANOVA é um caso particular do modelo linear (@sec-regressao) com preditores categóricos. `aov(y ~ g)` e `lm(y ~ g)` ajustam o mesmo modelo; o que muda é a forma de apresentar o resultado.
+
+```{r}
+#| label: anova-lm
+anova(lm(weight ~ group, data = PlantGrowth))
+```
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Com `InsectSprays`, faça a ANOVA de um fator para `count`. Verifique os pressupostos. Eles se sustentam? Tente a transformação $\sqrt{y}$.
+2. Calcule à mão o número de comparações e a FWER sem correção para $k = 6$ grupos e $\alpha = 5\%$.
+3. Refaça a ANOVA de dois fatores com `warpbreaks` incluindo a interação `wool:tension`. Faça o gráfico de interação.
+4. Simule 4 grupos com médias iguais e $n = 10$. Repita 5.000 vezes os 6 testes t sem correção e conte em quantas repetições ao menos um tem $p < 0{,}05$.

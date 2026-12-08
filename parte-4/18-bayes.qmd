@@ -1,0 +1,217 @@
+# Inferência bayesiana e MCMC {#sec-bayes}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Na inferência clássica, o parâmetro é fixo e os dados variam. **Na bayesiana, os dados estão dados e a incerteza está no parâmetro.**
+:::
+
+## Teorema de Bayes para parâmetros
+
+Dado um modelo $p(y \mid \theta)$ e uma distribuição **a priori** $p(\theta)$, a distribuição **a posteriori** é
+
+$$
+p(\theta \mid y) = \frac{p(y \mid \theta)\,p(\theta)}{p(y)} \;\propto\; \underbrace{p(y \mid \theta)}_{\text{verossimilhança}}\;\underbrace{p(\theta)}_{\text{priori}},
+\qquad p(y) = \int p(y\mid\theta)\,p(\theta)\,d\theta.
+$$ {#eq-bayes-param}
+
+Toda a inferência sai da posteriori:
+
+- **Estimativa pontual**: média, mediana ou moda a posteriori.
+- **Intervalo de credibilidade** de 95%: região com 95% de probabilidade a posteriori. Ao contrário do intervalo de confiança, ele permite dizer "há 95% de probabilidade de $\theta$ estar aqui", dado o modelo e a priori.
+- **Distribuição preditiva a posteriori**: $p(\tilde{y}\mid y) = \int p(\tilde{y}\mid\theta)\,p(\theta\mid y)\,d\theta$.
+
+## Conjugação
+
+Quando priori e posteriori pertencem à mesma família, a atualização tem forma fechada.
+
+| Verossimilhança | Priori | Posteriori |
+|---|---|---|
+| Binomial$(n, p)$, $x$ sucessos | Beta$(a, b)$ | Beta$(a + x,\ b + n - x)$ |
+| Poisson$(\lambda)$, soma $\sum y_i$ | Gama$(a, b)$ | Gama$(a + \sum y_i,\ b + n)$ |
+| Normal$(\mu, \sigma^2)$, $\sigma^2$ conhecido | Normal$(\mu_0, \tau_0^2)$ | Normal$(\mu_n, \tau_n^2)$, com $\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}$ e $\mu_n = \tau_n^2\left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{y}}{\sigma^2}\right)$ |
+
+: Famílias conjugadas {#tbl-conjugadas}
+
+A média a posteriori é uma média ponderada entre a priori e os dados, com pesos dados pelas precisões. Com muitos dados, a verossimilhança domina e a priori perde importância.
+
+```{r}
+#| label: fig-beta
+#| fig-cap: "Teste A/B bayesiano: posteriori da conversão de cada versão"
+# A: 182/4100, B: 231/4050, priori Beta(1, 1)
+a <- c(A = 1 + 182, B = 1 + 231); b <- c(A = 1 + 4100 - 182, B = 1 + 4050 - 231)
+p <- seq(0.03, 0.07, length.out = 500)
+dens <- bind_rows(lapply(names(a), \(v) data.frame(p, d = dbeta(p, a[v], b[v]), versao = v)))
+ggplot(dens, aes(p, d, colour = versao)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(A = thr$cinza, B = thr$branco), name = NULL) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = "B converte mais, com alta probabilidade.", x = "taxa de conversão", y = "densidade a posteriori")
+
+# P(pB > pA) por simulação da posteriori
+pA <- rbeta(1e5, a["A"], b["A"]); pB <- rbeta(1e5, a["B"], b["B"])
+c(P_B_maior = mean(pB > pA), lift_mediano = median(pB / pA - 1))
+quantile(pB - pA, c(0.025, 0.975))   # intervalo de credibilidade da diferença
+```
+
+A resposta é direta: a probabilidade de B ser melhor que A é de `r br(100*mean(pB > pA),1)`%. É a pergunta que o gestor faz e que o valor-p não responde.
+
+## Escolha da priori
+
+- **Não informativa ou vaga**: Beta(1,1), Normal com variância grande. Deixa os dados falarem.
+- **Fracamente informativa**: exclui valores absurdos sem impor muito (por exemplo, $N(0, 2{,}5^2)$ para coeficientes de uma logística com preditores padronizados). É a recomendação atual.
+- **Informativa**: vem de estudos anteriores ou de especialistas.
+
+Faça sempre uma **análise de sensibilidade** à priori e uma **verificação preditiva a priori**: simule dados só da priori e veja se são plausíveis.
+
+## MCMC
+
+Fora dos casos conjugados, $p(y)$ não tem forma fechada. Os métodos de **Monte Carlo via Cadeias de Markov** (MCMC) geram uma sequência $\theta^{(1)}, \theta^{(2)}, \dots$ cuja distribuição estacionária é a posteriori, usando apenas $p(y\mid\theta)\,p(\theta)$, sem a constante.
+
+### Metropolis-Hastings
+
+1. Parta de $\theta^{(0)}$.
+2. Proponha $\theta^* \sim q(\theta^* \mid \theta^{(t)})$, por exemplo $N(\theta^{(t)}, s^2)$.
+3. Calcule a razão de aceitação
+
+$$
+r = \frac{p(y\mid\theta^*)\,p(\theta^*)\,q(\theta^{(t)}\mid\theta^*)}{p(y\mid\theta^{(t)})\,p(\theta^{(t)})\,q(\theta^*\mid\theta^{(t)})}.
+$$ {#eq-mh}
+
+4. Aceite $\theta^{(t+1)} = \theta^*$ com probabilidade $\min(1, r)$; caso contrário, $\theta^{(t+1)} = \theta^{(t)}$.
+
+Com proposta simétrica, os termos $q$ se cancelam (Metropolis original). A taxa de aceitação ideal fica entre 20% e 45%.
+
+**Exemplo:** regressão logística bayesiana com priori $N(0, 2{,}5^2)$ nos coeficientes, escrita do zero.
+
+```{r}
+#| label: mh
+X <- cbind(1, scale(mtcars$wt)); y <- mtcars$am
+log_post <- function(beta) {
+  eta <- X %*% beta
+  sum(y * eta - log1p(exp(eta))) + sum(dnorm(beta, 0, 2.5, log = TRUE))
+}
+metropolis <- function(n_iter, inicio, s = 0.6) {
+  cadeia <- matrix(NA, n_iter, length(inicio)); atual <- inicio; lp <- log_post(atual); aceitos <- 0
+  for (t in seq_len(n_iter)) {
+    prop <- atual + rnorm(length(atual), 0, s)
+    lp_prop <- log_post(prop)
+    if (log(runif(1)) < lp_prop - lp) { atual <- prop; lp <- lp_prop; aceitos <- aceitos + 1 }
+    cadeia[t, ] <- atual
+  }
+  attr(cadeia, "aceitacao") <- aceitos / n_iter
+  cadeia
+}
+cadeias <- lapply(list(c(-3, -3), c(3, 3), c(-3, 3), c(3, -3)), \(i) metropolis(6000, i))
+sapply(cadeias, attr, "aceitacao")
+```
+
+### Diagnóstico de convergência
+
+- **Traço** das cadeias: várias cadeias de pontos iniciais dispersos devem se misturar.
+- **$\hat{R}$ de Gelman-Rubin**: compara a variância entre cadeias ($B$) com a variância dentro delas ($W$). Com $m$ cadeias de tamanho $n$,
+
+$$
+\hat{R} = \sqrt{\frac{\frac{n-1}{n}W + \frac{1}{n}B}{W}}.
+$$ {#eq-rhat}
+
+  Exija $\hat{R} < 1{,}01$.
+- **Tamanho efetivo da amostra** (ESS): quantas amostras independentes a cadeia autocorrelacionada equivale. Exija ESS > 400.
+
+```{r}
+#| label: rhat
+aquecimento <- 1:1000
+pos <- lapply(cadeias, \(c) c[-aquecimento, , drop = FALSE])
+rhat <- function(lista, j) {
+  m <- sapply(lista, \(c) c[, j]); n <- nrow(m)
+  W <- mean(apply(m, 2, var)); B <- n * var(colMeans(m))
+  sqrt(((n - 1) / n * W + B / n) / W)
+}
+ess <- function(x) {                       # ESS por autocorrelação até o 1º valor negativo
+  r <- acf(x, lag.max = 500, plot = FALSE)$acf[-1]
+  k <- which(r < 0)[1]; if (is.na(k)) k <- length(r) + 1
+  length(x) / (1 + 2 * sum(r[seq_len(k - 1)]))
+}
+todas <- do.call(rbind, pos)
+data.frame(parametro = c("intercepto", "peso (padronizado)"),
+           media = colMeans(todas),
+           li = apply(todas, 2, quantile, 0.025), ls = apply(todas, 2, quantile, 0.975),
+           Rhat = sapply(1:2, \(j) rhat(pos, j)),
+           ESS = sapply(1:2, \(j) sum(sapply(pos, \(c) ess(c[, j])))))
+```
+
+```{r}
+#| label: fig-traco
+#| fig-cap: "Traço das quatro cadeias para o coeficiente do peso"
+bind_rows(lapply(seq_along(cadeias), \(i)
+  data.frame(iter = 1:6000, valor = cadeias[[i]][, 2], cadeia = factor(i)))) |>
+  ggplot(aes(iter, valor, colour = cadeia)) +
+  annotate("rect", xmin = 0, xmax = 1000, ymin = -Inf, ymax = Inf, fill = "#141414") +
+  geom_line(linewidth = 0.25, alpha = 0.9) +
+  scale_colour_manual(values = thr_cinzas[1:4], guide = "none") +
+  labs(title = "Quatro cadeias, uma distribuição.",
+       subtitle = "Faixa escura: aquecimento descartado", x = "iteração", y = "β peso")
+```
+
+### Gibbs e Hamiltonian Monte Carlo
+
+- **Gibbs**: amostra cada parâmetro de sua distribuição condicional completa, $p(\theta_j \mid \theta_{-j}, y)$. Natural em modelos hierárquicos conjugados.
+- **HMC / NUTS**: usa o gradiente da log-posteriori para propor saltos longos, simulando uma partícula em movimento. Mistura muito melhor em alta dimensão. É o algoritmo do Stan (`rstan`, `brms`, `cmdstanr`). Transições **divergentes** indicam geometria difícil; a correção usual é a **parametrização não centrada** dos efeitos hierárquicos.
+
+## Modelos hierárquicos
+
+Quando há grupos (lojas, escolas, hospitais), o modelo hierárquico deixa os parâmetros de cada grupo virem de uma distribuição comum:
+
+$$
+y_{ij} \sim N(\theta_j, \sigma^2), \qquad \theta_j \sim N(\mu, \tau^2).
+$$
+
+A estimativa de cada grupo **encolhe** em direção à média geral, mais forte quanto menos dados o grupo tem. É o meio-termo entre um modelo único para todos (*pooling* completo) e um modelo separado por grupo (nenhum *pooling*). O @sec-mistos trata a versão frequentista.
+
+```{r}
+#| label: fig-encolhimento
+#| fig-cap: "Encolhimento: taxas de conversão de 12 lojas, cruas e hierárquicas (Beta-Binomial empírico)"
+n_j <- c(15, 40, 22, 300, 8, 120, 55, 900, 30, 12, 260, 70)
+x_j <- rbinom(12, n_j, rbeta(12, 20, 180))
+# Estimação empírica de Bayes da priori Beta pelo método dos momentos
+p_cru <- x_j / n_j; m <- weighted.mean(p_cru, n_j); v <- var(p_cru)
+s <- max(m * (1 - m) / v - 1, 1); a0 <- m * s; b0 <- (1 - m) * s
+p_hier <- (a0 + x_j) / (a0 + b0 + n_j)
+data.frame(loja = factor(1:12), n = n_j, cru = p_cru, hier = p_hier) |>
+  ggplot(aes(y = reorder(loja, n))) +
+  geom_vline(xintercept = m, linetype = 2) +
+  geom_segment(aes(x = cru, xend = hier, yend = reorder(loja, n)), colour = thr$cinza_esc,
+               arrow = arrow(length = unit(0.12, "cm"))) +
+  geom_point(aes(x = cru), colour = thr$cinza) +
+  geom_point(aes(x = hier, size = n), colour = thr$branco) +
+  scale_size(range = c(1.5, 4), guide = "none") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(title = "Lojas pequenas encolhem mais.", subtitle = "Cinza: taxa crua · branco: estimativa hierárquica (tamanho = n)",
+       x = "taxa de conversão", y = "loja (ordenada por n)")
+```
+
+## Comparação de modelos
+
+- **Fator de Bayes**: razão das verossimilhanças marginais $p(y\mid M_1)/p(y\mid M_2)$. Sensível à priori.
+- **WAIC** e **LOO-CV** (validação cruzada aproximada por *Pareto-smoothed importance sampling*, pacote `loo`): estimam a capacidade preditiva fora da amostra. São os critérios recomendados hoje.
+- **Verificação preditiva a posteriori** (PPC): simule dados da preditiva a posteriori e compare com os observados. Discrepâncias sistemáticas indicam modelo mal especificado.
+
+## Inferência variacional
+
+Para modelos e bases enormes, troca-se a amostragem por otimização: escolhe-se uma família simples $q_\phi(\theta)$ e minimiza-se $\mathrm{KL}(q_\phi \,\|\, p(\theta\mid y))$, o que equivale a maximizar o **ELBO**:
+
+$$
+\mathrm{ELBO}(\phi) = \mathbb{E}_{q_\phi}[\log p(y, \theta)] - \mathbb{E}_{q_\phi}[\log q_\phi(\theta)] \le \log p(y).
+$$ {#eq-elbo}
+
+É rápido, mas tende a subestimar a variância a posteriori. O mesmo ELBO é a função objetivo dos autoencoders variacionais do @sec-deep.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Com priori Beta(2, 2), um produto teve 7 devoluções em 120 vendas. Calcule a média a posteriori e o intervalo de credibilidade de 95% para a taxa de devolução.
+2. Rode o Metropolis com $s = 0{,}05$ e $s = 5$. O que acontece com a taxa de aceitação, com o traço e com o ESS?
+3. Mostre que, na conjugação Normal-Normal, $\mu_n \to \bar{y}$ quando $n \to \infty$.
+4. Por que um intervalo de credibilidade e um de confiança podem coincidir numericamente e ainda assim ter interpretações diferentes?

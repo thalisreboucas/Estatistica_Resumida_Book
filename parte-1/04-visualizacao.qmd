@@ -1,0 +1,196 @@
+# Visualização de dados {#sec-visualizacao}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Um gráfico bom tem uma frase. **Se você não consegue dizer a frase, o gráfico ainda não está pronto.**
+:::
+
+## Escolher o gráfico pela pergunta
+
+| Pergunta | Tipo de variável | Gráfico |
+|---|---|---|
+| Como se distribui? | 1 quantitativa | histograma, densidade, boxplot |
+| Quanto há de cada? | 1 qualitativa | barras (ordenadas) |
+| Como se compara entre grupos? | quantitativa × qualitativa | boxplot, violino, pontos com média |
+| Existe relação? | 2 quantitativas | dispersão, com tendência |
+| Como evolui? | quantitativa × tempo | linhas |
+| Qual a composição? | partes de um todo | barras empilhadas a 100% |
+
+: Gráfico certo para cada pergunta {#tbl-graficos}
+
+Todos os gráficos deste livro usam `ggplot2` com o tema `theme_thr()`, definido em `R/_common.R`. A regra é a do manual de identidade: fundo preto, séries em tons de cinza e **no máximo um acento de cor por gráfico**, usado no dado que importa.
+
+## Gramática dos gráficos
+
+O `ggplot2` descreve um gráfico em camadas:
+
+1. **dados** (`data`);
+2. **mapeamentos estéticos** (`aes`): qual variável vai para x, y, cor, tamanho;
+3. **geometria** (`geom_*`): pontos, barras, linhas;
+4. **escalas, facetas e tema**.
+
+```{r}
+#| label: fig-gramatica
+#| fig-cap: "Peso e consumo de 32 carros"
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+  geom_point() +
+  labs(title = "Mais peso, menos autonomia.",
+       x = "peso (1.000 lb)", y = "milhas por galão")
+```
+
+## Distribuição de uma variável
+
+### Histograma
+
+A base de cada barra é uma classe e a altura é a frequência. O número de classes muda a leitura: poucas escondem a forma, muitas mostram ruído.
+
+```{r}
+#| label: fig-histograma
+#| fig-cap: "Duração das erupções do gêiser Old Faithful"
+ggplot(faithful, aes(eruptions)) +
+  geom_histogram(binwidth = 0.25, boundary = 0, fill = thr$cinza_claro, colour = thr$preto) +
+  labs(title = "Duas populações em uma.",
+       subtitle = "Erupções curtas (~2 min) e longas (~4,5 min)",
+       x = "duração (min)", y = "frequência")
+```
+
+### Densidade
+
+A **estimativa de densidade por kernel** suaviza o histograma:
+
+$$
+\hat{f}(x) = \frac{1}{nh}\sum_{i=1}^n K\!\left(\frac{x - x_i}{h}\right),
+$$
+
+em que $K$ é um kernel (em geral gaussiano) e $h$ é a largura de banda, que cumpre o papel da largura da classe.
+
+```{r}
+#| label: fig-densidade
+#| fig-cap: "Densidade com três larguras de banda"
+ggplot(faithful, aes(eruptions)) +
+  geom_density(adjust = 0.3, colour = thr$cinza_esc) +
+  geom_density(adjust = 1, colour = thr$branco, linewidth = 1.1) +
+  geom_density(adjust = 3, colour = thr$cinza) +
+  labs(title = "A banda decide o que se vê.",
+       subtitle = "Cinza escuro: banda estreita · branco: padrão · cinza: banda larga",
+       x = "duração (min)", y = "densidade")
+```
+
+### Boxplot e violino
+
+O boxplot mostra os cinco números e os outliers pela regra de $1{,}5 \times AIQ$ (@sec-descritiva). O violino acrescenta a densidade e revela bimodalidade, que o boxplot esconde.
+
+```{r}
+#| label: fig-boxplot
+#| fig-cap: "Comprimento dos dentes de cobaias por dose de vitamina C"
+ToothGrowth |>
+  mutate(dose = factor(dose)) |>
+  ggplot(aes(dose, len)) +
+  geom_violin(fill = "#161616", colour = thr$cinza_esc) +
+  geom_boxplot(width = 0.18, outlier.colour = thr$branco) +
+  labs(title = "Mais dose, dentes maiores.",
+       x = "dose de vitamina C (mg/dia)", y = "comprimento")
+```
+
+### Gráfico quantil-quantil
+
+O QQ-plot compara os quantis da amostra com os de uma distribuição teórica. Se os pontos seguem a reta, a distribuição é compatível. É o diagnóstico visual de normalidade mais usado em regressão (@sec-regressao).
+
+```{r}
+#| label: fig-qq
+#| fig-cap: "QQ-plot normal: dados simétricos e dados assimétricos"
+bind_rows(
+  data.frame(x = rnorm(150), dist = "Normal"),
+  data.frame(x = rexp(150), dist = "Exponencial (assimétrica)")
+) |>
+  ggplot(aes(sample = x)) +
+  stat_qq(colour = thr$branco, size = 1.2) +
+  stat_qq_line(colour = thr$cinza) +
+  facet_wrap(~dist, scales = "free") +
+  labs(title = "A curva denuncia a assimetria.", x = "quantis teóricos", y = "quantis amostrais")
+```
+
+## Variável qualitativa: barras
+
+Barras horizontais, ordenadas pelo valor, com o eixo começando em zero. O acento vai para a categoria que importa.
+
+```{r}
+#| label: fig-barras
+#| fig-cap: "Fabricantes por número de modelos em mtcars"
+mtcars |>
+  mutate(marca = sub(" .*", "", rownames(mtcars))) |>
+  count(marca) |>
+  slice_max(n, n = 8, with_ties = FALSE) |>
+  mutate(destaque = n == max(n)) |>
+  ggplot(aes(n, reorder(marca, n), fill = destaque)) +
+  geom_col(width = 0.65) +
+  scale_fill_manual(values = c(`FALSE` = thr$cinza_esc, `TRUE` = thr$brasa), guide = "none") +
+  labs(title = "Merc domina a amostra.", x = "modelos", y = NULL)
+```
+
+::: callout-note
+## E o gráfico de pizza?
+Olhos comparam comprimentos muito melhor que ângulos. Com mais de três fatias, a pizza vira adivinhação. Use barras ordenadas. Se a composição é o ponto, use uma única barra empilhada a 100%.
+:::
+
+## Relação entre duas variáveis quantitativas
+
+```{r}
+#| label: fig-dispersao
+#| fig-cap: "Temperatura e ozônio, com tendência suavizada"
+ggplot(na.omit(airquality), aes(Temp, Ozone)) +
+  geom_point(alpha = 0.8) +
+  geom_smooth(method = "loess", se = TRUE, formula = y ~ x) +
+  labs(title = "Ozônio dispara acima de 80 °F.",
+       x = "temperatura (°F)", y = "ozônio (ppb)")
+```
+
+Com muitos pontos, use transparência (`alpha`), hexágonos (`geom_hex`) ou densidade 2D para evitar sobreposição.
+
+## Evolução no tempo
+
+```{r}
+#| label: fig-linha
+#| fig-cap: "Passageiros aéreos internacionais, 1949 a 1960"
+data.frame(data = as.numeric(time(AirPassengers)), pass = as.numeric(AirPassengers)) |>
+  ggplot(aes(data, pass)) +
+  geom_line() +
+  labs(title = "Tendência e sazonalidade.",
+       subtitle = "A amplitude do ciclo cresce com o nível: sinal de modelo multiplicativo",
+       x = NULL, y = "passageiros (milhares)")
+```
+
+## Pequenos múltiplos
+
+Em vez de muitas linhas em um só gráfico, repita o mesmo gráfico por grupo com `facet_wrap()`. A escala comum permite comparar.
+
+```{r}
+#| label: fig-facetas
+#| fig-cap: "Ozônio diário por mês"
+airquality |>
+  mutate(Mes = factor(month.name[Month], levels = month.name)) |>
+  ggplot(aes(Day, Ozone)) +
+  geom_line(na.rm = TRUE) +
+  facet_wrap(~Mes, nrow = 1) +
+  labs(title = "Julho e agosto concentram os picos.", x = "dia", y = "ozônio (ppb)")
+```
+
+## Checklist antes de publicar um gráfico
+
+1. O título é uma **frase com a conclusão**, não o nome das variáveis.
+2. Eixos com unidade. Barras começam em zero.
+3. No máximo um destaque de cor, no dado que importa.
+4. Sem 3D, sem sombra, sem gradiente.
+5. Ordem das categorias pelo valor, a não ser que a ordem seja natural (meses, faixas).
+6. Fonte dos dados na legenda ou no texto.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Faça um histograma de `airquality$Wind` com três larguras de classe diferentes. Qual descreve melhor os dados?
+2. Compare `mpg` por número de cilindros em `mtcars` com boxplot e com pontos (`geom_jitter`). Qual mostra melhor o tamanho de cada grupo?
+3. Refaça o gráfico de barras destacando a marca com **menos** modelos. O título precisa mudar?
+4. Com `iris`, faça um gráfico de dispersão de `Petal.Length` × `Petal.Width` facetado por espécie.

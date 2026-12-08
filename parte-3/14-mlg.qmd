@@ -1,0 +1,185 @@
+# Modelos lineares generalizados {#sec-mlg}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Nem toda resposta é contínua e normal. **Sim ou não, contagens e tempos positivos pedem outro modelo, com a mesma lógica.**
+:::
+
+## Estrutura de um MLG
+
+Um modelo linear generalizado (Nelder e Wedderburn, 1972) tem três componentes:
+
+1. **Componente aleatório**: $Y_i$ tem distribuição da **família exponencial** (normal, binomial, Poisson, gama, normal inversa), com média $\mu_i$.
+2. **Preditor linear**: $\eta_i = \mathbf{x}_i^\top\boldsymbol{\beta}$.
+3. **Função de ligação** $g$, monótona e diferenciável: $g(\mu_i) = \eta_i$.
+
+| Resposta | Distribuição | Ligação canônica | $g(\mu)$ | Variância $V(\mu)$ |
+|---|---|---|---|---|
+| Contínua simétrica | Normal | identidade | $\mu$ | $1$ |
+| Binária / proporção | Binomial | logito | $\log\frac{\mu}{1-\mu}$ | $\mu(1-\mu)$ |
+| Contagem | Poisson | log | $\log \mu$ | $\mu$ |
+| Contínua positiva assimétrica | Gama | inversa (log é usual) | $1/\mu$ | $\mu^2$ |
+
+: Principais MLG {#tbl-mlg}
+
+A regressão linear do @sec-regressao é o MLG normal com ligação identidade. Os parâmetros são estimados por máxima verossimilhança, via **mínimos quadrados reponderados iterativamente** (IRLS).
+
+## Regressão logística
+
+Para $Y_i \in \{0,1\}$ com $P(Y_i = 1) = \pi_i$:
+
+$$
+\log\frac{\pi_i}{1-\pi_i} = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip}
+\quad\Longleftrightarrow\quad
+\pi_i = \frac{1}{1 + e^{-\eta_i}}.
+$$ {#eq-logistica}
+
+### Interpretação: razão de chances
+
+$e^{\beta_j}$ é a **razão de chances** (*odds ratio*) associada a um aumento de uma unidade em $x_j$, com as demais constantes. $e^{\beta_j} = 1{,}5$ significa chance 50% maior; não significa probabilidade 50% maior.
+
+```{r}
+#| label: logistica
+# Probabilidade de câmbio manual em função do peso e da potência
+m_log <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+summary(m_log)$coefficients |> round(4)
+
+# Razões de chances com IC de 95% (Wald)
+exp(cbind(OR = coef(m_log), confint.default(m_log)))
+```
+
+```{r}
+#| label: fig-logistica
+#| fig-cap: "Probabilidade ajustada de câmbio manual por peso (hp fixado na mediana)"
+grade <- data.frame(wt = seq(1.5, 5.5, length.out = 200), hp = median(mtcars$hp))
+pr <- predict(m_log, grade, type = "link", se.fit = TRUE)
+grade <- mutate(grade, p = plogis(pr$fit),
+                li = plogis(pr$fit - 1.96 * pr$se.fit), ls = plogis(pr$fit + 1.96 * pr$se.fit))
+ggplot(grade, aes(wt, p)) +
+  geom_ribbon(aes(ymin = li, ymax = ls), fill = "#222222") +
+  geom_line() +
+  geom_point(data = mtcars, aes(wt, am), colour = thr$cinza, position = position_jitter(height = 0.02)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Carros pesados quase nunca são manuais.", x = "peso (1.000 lb)", y = "P(manual)")
+```
+
+### Avaliação
+
+- **Deviance**: $D = 2[\ell(\text{saturado}) - \ell(\hat{\beta})]$. A diferença de deviances entre modelos aninhados segue $\chi^2$ com gl igual ao número de parâmetros a mais (**teste da razão de verossimilhanças**).
+- **Matriz de confusão**, sensibilidade e especificidade, para um ponto de corte.
+- **Curva ROC** e **AUC**: probabilidade de o modelo dar escore maior a um 1 que a um 0 sorteados ao acaso. Não depende de ponto de corte.
+
+```{r}
+#| label: avaliacao-log
+m0 <- glm(am ~ wt, data = mtcars, family = binomial)
+anova(m0, m_log, test = "LRT")
+
+p_hat <- fitted(m_log)
+table(observado = mtcars$am, previsto = as.integer(p_hat > 0.5))
+
+auc <- function(y, p) {   # AUC pela estatística de Mann-Whitney
+  r <- rank(p); n1 <- sum(y == 1); n0 <- sum(y == 0)
+  (sum(r[y == 1]) - n1 * (n1 + 1) / 2) / (n1 * n0)
+}
+auc(mtcars$am, p_hat)
+```
+
+::: callout-warning
+## Armadilha: separação perfeita
+Se uma combinação de preditores separa perfeitamente os 0 dos 1, as estimativas divergem para infinito e o R avisa que probabilidades 0 ou 1 foram ajustadas. Isso costuma acontecer com amostras pequenas e muitas variáveis. A solução é a regressão logística penalizada de Firth.
+:::
+
+## Regressão de Poisson
+
+Para contagens $Y_i \sim \text{Poisson}(\mu_i)$:
+
+$$
+\log \mu_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \log t_i.
+$$ {#eq-poisson}
+
+O termo $\log t_i$ é o **offset**: modela taxas quando as unidades têm exposições diferentes (dias de observação, população, horas de máquina). $e^{\beta_j}$ é a **razão de taxas**.
+
+```{r}
+#| label: poisson
+# Rupturas de fio por tipo de lã e tensão
+m_poi <- glm(breaks ~ wool + tension, data = warpbreaks, family = poisson)
+exp(cbind(RT = coef(m_poi), confint.default(m_poi))) |> round(3)
+```
+
+### Superdispersão
+
+A Poisson impõe $\mathrm{Var}(Y) = \mathbb{E}(Y)$. Na prática, a variância costuma ser maior. Um diagnóstico simples é a razão
+
+$$
+\hat{\phi} = \frac{\sum_i r_{P,i}^2}{n - p - 1}, \qquad r_{P,i} = \frac{y_i - \hat{\mu}_i}{\sqrt{\hat{\mu}_i}}.
+$$
+
+$\hat{\phi}$ muito acima de 1 indica superdispersão. Ignorá-la subestima os erros padrão e gera falsos positivos. Alternativas: **quase-Poisson** (mesmas estimativas, erros padrão multiplicados por $\sqrt{\hat\phi}$) ou **binomial negativa** ($\mathrm{Var}(Y) = \mu + \mu^2/\theta$).
+
+```{r}
+#| label: superdispersao
+phi <- sum(residuals(m_poi, type = "pearson")^2) / df.residual(m_poi)
+phi
+m_qp <- glm(breaks ~ wool + tension, data = warpbreaks, family = quasipoisson)
+m_nb <- MASS::glm.nb(breaks ~ wool + tension, data = warpbreaks)
+cbind(poisson = sqrt(diag(vcov(m_poi))),
+      quasi = sqrt(diag(vcov(m_qp))),
+      binom_neg = sqrt(diag(vcov(m_nb)))) |> round(4)
+AIC(m_poi, m_nb)
+```
+
+## Regressão gama
+
+Para respostas contínuas, positivas e assimétricas (custos, tempos, valores de sinistro) com variância crescendo com o quadrado da média. Com ligação log, $e^{\beta_j}$ é o efeito multiplicativo sobre a média.
+
+```{r}
+#| label: gama
+# Custo simulado de sinistros por idade do veículo e região
+n <- 400
+sin <- data.frame(idade = runif(n, 0, 15), regiao = factor(sample(c("capital", "interior"), n, TRUE)))
+mu <- exp(8 + 0.06 * sin$idade - 0.3 * (sin$regiao == "interior"))
+sin$custo <- rgamma(n, shape = 2, rate = 2 / mu)
+m_gam <- glm(custo ~ idade + regiao, data = sin, family = Gamma(link = "log"))
+exp(coef(m_gam)) |> round(3)
+```
+
+Cada ano de idade do veículo multiplica o custo médio por cerca de `r br(exp(coef(m_gam)[2]),3)`.
+
+## Resíduos em MLG
+
+Resíduos ordinários não servem, porque a variância muda com a média. Use:
+
+- **Resíduos de Pearson**: $(y_i - \hat\mu_i)/\sqrt{V(\hat\mu_i)}$.
+- **Resíduos de deviance**: $\mathrm{sinal}(y_i - \hat\mu_i)\sqrt{d_i}$, com $d_i$ a contribuição de $i$ para a deviance.
+- **Resíduos quantílicos aleatorizados** (Dunn e Smyth, 1996): exatamente normais se o modelo estiver correto, inclusive para respostas discretas. São os mais indicados para o QQ-plot.
+
+```{r}
+#| label: fig-quantilicos
+#| fig-cap: "Resíduos quantílicos: Poisson (superdisperso) contra binomial negativa"
+res_q_pois <- function(m) {
+  y <- m$y; mu <- fitted(m)
+  qnorm(runif(length(y), ppois(y - 1, mu), ppois(y, mu)))
+}
+res_q_nb <- function(m) {
+  y <- m$y; mu <- fitted(m); th <- m$theta
+  qnorm(runif(length(y), pnbinom(y - 1, size = th, mu = mu), pnbinom(y, size = th, mu = mu)))
+}
+bind_rows(data.frame(r = res_q_pois(m_poi), modelo = "Poisson"),
+          data.frame(r = res_q_nb(m_nb), modelo = "Binomial negativa")) |>
+  ggplot(aes(sample = r)) +
+  stat_qq(colour = thr$branco, size = 1.4) + stat_qq_line(colour = thr$cinza) +
+  facet_wrap(~modelo) +
+  labs(title = "A binomial negativa se ajusta.", x = "quantil normal", y = "resíduo quantílico")
+```
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Com `infert`, ajuste a logística de `case` em `spontaneous + induced + age`. Interprete as razões de chances.
+2. Calcule a AUC do modelo anterior com a função `auc` e verifique o resultado com uma curva ROC desenhada em `ggplot2`.
+3. Ajuste a Poisson de `count ~ spray` em `InsectSprays`. Há superdispersão? Compare com a binomial negativa.
+4. Explique a diferença entre "chance 2 vezes maior" e "probabilidade 2 vezes maior" para uma probabilidade-base de 40%.
+5. Por que o offset entra como $\log t_i$ e não como $t_i$?

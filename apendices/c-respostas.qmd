@@ -1,0 +1,302 @@
+# Respostas dos exercícios {#sec-respostas}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+library(survival)
+library(lme4)
+```
+
+Respostas comentadas. Quando a resposta é numérica, o código que a produz vem junto. Exercícios de simulação têm resultados que variam com a semente; o que importa é a conclusão.
+
+## Capítulo 1 {.unnumbered}
+
+1. (a) quantitativa contínua; (b) qualitativa ordinal, embora codificada com números; (c) qualitativa nominal; (d) quantitativa discreta.
+2. Estudo observacional. Possíveis confundidores: cargo, área, senioridade, distância até o escritório. O trabalho remoto pode ter sido concedido justamente a quem já era mais produtivo.
+3. A média supõe distâncias iguais entre categorias. Nada garante que a distância entre "insatisfeito" e "neutro" seja a mesma que entre "satisfeito" e "muito satisfeito". Mediana e distribuição de frequências são mais seguras.
+4. `sample(rep(c("A", "B", "C"), each = 4))`.
+
+## Capítulo 2 {.unnumbered}
+
+```{r}
+# 1. Bayes
+p_cupom_volta <- 0.30 * 0.60 / (0.30 * 0.60 + 0.70 * 0.35)
+# 2. Poisson
+c(P0 = dpois(0, 2.5), P_ge5 = 1 - ppois(4, 2.5))
+# 3. Quantil 90%
+qnorm(0.90, 170, 8)
+# 4. Exponencial
+x <- rexp(1e4, 0.2); c(media = mean(x), teorica = 5, var = var(x), var_teorica = 25)
+p_cupom_volta
+```
+
+5. $\mathrm{Var}(X) = \mathbb{E}[(X-\mu)^2] = \mathbb{E}[X^2 - 2\mu X + \mu^2] = \mathbb{E}[X^2] - 2\mu^2 + \mu^2 = \mathbb{E}[X^2] - \mu^2$.
+
+## Capítulo 3 {.unnumbered}
+
+```{r}
+x <- c(4, 8, 15, 16, 23, 42); x2 <- replace(x, 6, 420)
+rbind(original = c(media = mean(x), mediana = median(x), var = var(x), dp = sd(x)),
+      com_420 = c(mean(x2), median(x2), var(x2), sd(x2)))
+c(CV_mpg = sd(mtcars$mpg) / mean(mtcars$mpg), CV_hp = sd(mtcars$hp) / mean(mtcars$hp))
+c(nclass.Sturges(faithful$eruptions), nclass.FD(faithful$eruptions))
+```
+
+Média, variância e desvio padrão explodem com o 420; a mediana não muda, porque depende só da posição central. `hp` é relativamente mais dispersa. A assimetria de `Wind` é pequena (cerca de 0,34), então média e mediana são próximas e ambas servem. Para `eruptions`, Sturges sugere 10 classes e Freedman-Diaconis, 5. As duas revelam os dois picos; com 5 classes o vale entre eles fica raso, e Sturges mostra a bimodalidade com mais nitidez.
+
+## Capítulo 4 {.unnumbered}
+
+Exercícios de construção de gráficos. Pontos de verificação: em 2, `geom_jitter` mostra que o grupo de 6 cilindros é bem menor; em 3, o título precisa dizer a nova conclusão (por exemplo, "Poucos fabricantes têm um só modelo.").
+
+## Capítulo 5 {.unnumbered}
+
+```{r}
+# 1. Erro padrão com e sem correção para população finita
+c(com_cpf = sqrt((1 - 200/2000) * 350^2 / 200), sem_cpf = 350 / sqrt(200))
+# 4. Cobertura de Wald e Wilson para p = 0,05, n = 30
+cob <- replicate(10000, {
+  x <- rbinom(1, 30, 0.05); ph <- x / 30; z <- qnorm(0.975)
+  wald <- ph + c(-1, 1) * z * sqrt(ph * (1 - ph) / 30)
+  wil <- suppressWarnings(prop.test(x, 30, correct = FALSE)$conf.int)
+  c(wald = wald[1] <= 0.05 & 0.05 <= wald[2], wilson = wil[1] <= 0.05 & 0.05 <= wil[2])
+})
+rowMeans(cob)
+```
+
+2. A alocação proporcional fica entre as duas: melhor que a AAS (porque remove a variação entre estratos), pior que Neyman (porque não aloca mais amostra ao estrato mais variável).
+3. $\ell(p) = \sum x_i\log p + (n-\sum x_i)\log(1-p)$. Derivando: $\sum x_i/p - (n - \sum x_i)/(1-p) = 0 \Rightarrow \hat p = \bar x$.
+4. O intervalo de Wald cobre bem menos que os 95% nominais; o de Wilson fica perto do nominal.
+5. `boot(mtcars$hp, \(d, i) sd(d[i]) / mean(d[i]), R = 5000)` seguido de `boot.ci(..., type = "bca")`.
+
+## Capítulo 6 {.unnumbered}
+
+```{r}
+z <- (3.4 - 3) / (1.2 / sqrt(40)); c(z = z, p = 1 - pnorm(z))
+c(falsos_positivos_esperados = 50 * 0.05)
+p <- c(0.002, 0.009, 0.03, 0.04, 0.2)
+rbind(holm = p.adjust(p, "holm") <= 0.05, BH = p.adjust(p, "BH") <= 0.05)
+```
+
+1. $z \approx 2{,}11$, $p \approx 0{,}018$: rejeita-se $H_0$; há evidência de que a entrega média passa de 3 dias.
+2. Não rejeitar significa que os dados são compatíveis com $H_0$, não que $H_0$ foi provada. O efeito pode existir e a amostra não ter poder para detectá-lo.
+4. Holm rejeita as duas primeiras; BH rejeita as quatro primeiras.
+5. Cerca de 5% dos valores-p ficam abaixo de 0,05, e o histograma é aproximadamente uniforme: sob $H_0$, o valor-p tem distribuição uniforme.
+
+## Capítulo 7 {.unnumbered}
+
+```{r}
+tt <- t.test(mpg ~ am, data = mtcars)
+c(diferenca = unname(diff(tt$estimate)), tt$conf.int, p = tt$p.value)
+cor(sleep$extra[sleep$group == 1], sleep$extra[sleep$group == 2])
+prop.test(c(round(0.021 * 12000), round(0.018 * 11500)), c(12000, 11500), correct = FALSE)$p.value
+```
+
+2. A correlação entre as duas medidas é alta (cerca de 0,8). O pareamento remove a variação entre pacientes do erro.
+3. O valor-p fica perto de 0,09: não significativo a 5%. Ainda que fosse, 0,3 ponto percentual pode ou não ser relevante; depende do valor de cada conversão.
+4. Com o grupo menor tendo a maior variância, o teste de Student rejeita muito mais que 5%; o de Welch fica perto do nominal.
+
+## Capítulo 8 {.unnumbered}
+
+```{r}
+admit <- margin.table(UCBAdmissions, c(1, 2))
+chisq.test(admit)$p.value
+t(apply(UCBAdmissions, 3, \(t) round(prop.table(t, 2)["Admitted", ], 2)))
+tab <- matrix(c(3, 9, 10, 2), 2, byrow = TRUE)
+chisq.test(tab)$expected; fisher.test(tab)$p.value
+OR <- (3 * 2) / (9 * 10); exp(log(OR) + c(-1, 1) * 1.96 * sqrt(1/3 + 1/9 + 1/10 + 1/2))
+binom.test(14, 19)$p.value
+```
+
+1. No agregado, homens são admitidos mais. Por departamento, a diferença some ou se inverte: mulheres se candidataram mais aos departamentos com menor taxa de admissão. É o paradoxo de Simpson.
+2. Duas esperadas ficam abaixo de 5; use Fisher.
+4. Discordantes: 14 contra 5. McNemar exato com $p \approx 0{,}06$: indício, mas não significativo a 5%.
+
+## Capítulo 9 {.unnumbered}
+
+1. Postos combinados: 1(Y), 3(X), 4(Y), 5(Y), 7(X), 8(Y), 9(X) → valores $\{1,3,4,5,7,8,9\}$ recebem postos 1 a 7. $S_X = 2 + 5 + 7 = 14$, $U_X = 14 - 6 = 8$; $S_Y = 1+3+4+6 = 14$, $U_Y = 14 - 10 = 4$; $U_X + U_Y = 12 = 3 \times 4$.
+
+```{r}
+c(mw = wilcox.test(mpg ~ am, data = mtcars, exact = FALSE)$p.value,
+  welch = t.test(mpg ~ am, data = mtcars)$p.value)
+kruskal.test(count ~ spray, data = InsectSprays)$p.value
+```
+
+## Capítulo 10 {.unnumbered}
+
+```{r}
+aq <- na.omit(airquality)
+c(pearson = cor(aq$Temp, aq$Ozone), spearman = cor(aq$Temp, aq$Ozone, method = "spearman"))
+x <- runif(200, -3, 3); cor(x, x^2 + rnorm(200, sd = 0.3))
+c(cor.test(mtcars$am, mtcars$mpg)$p.value, t.test(mpg ~ am, data = mtcars, var.equal = TRUE)$p.value)
+```
+
+2. $r \approx 0$, apesar da relação quase determinística: Pearson só enxerga relação linear.
+4. Pares (1,2): $x$ e $y$ crescem → concordante; (1,3): $x$ cresce, $y$ cai → discordante; (2,3): discordante. $\tau = (1-2)/3 = -1/3$.
+
+## Capítulo 11 {.unnumbered}
+
+```{r}
+summary(aov(sqrt(count) ~ spray, data = InsectSprays))
+m <- choose(6, 2); c(comparacoes = m, FWER = 1 - 0.95^m)
+summary(aov(breaks ~ wool * tension, data = warpbreaks))
+```
+
+1. Nos dados brutos, a variância cresce com a média (contagens). A raiz quadrada estabiliza a variância.
+4. Ao menos um falso positivo em cerca de 20% das repetições, bem acima dos 5% nominais.
+
+## Capítulo 12 {.unnumbered}
+
+```{r}
+n0 <- qnorm(0.975)^2 * 0.25 / 0.04^2; ceiling(n0 / (1 + (n0 - 1) / 3500))
+power.t.test(n = 25, delta = 0.5)$power
+ceiling(power.t.test(delta = 0.5, power = 0.9)$n)
+ceiling(power.prop.test(p1 = 0.030, p2 = 0.033, power = 0.8)$n)
+```
+
+4. Com caudas pesadas, o Mann-Whitney é mais poderoso que o teste t.
+
+## Capítulo 13 {.unnumbered}
+
+```{r}
+m <- lm(dist ~ speed, data = cars)
+coef(m); predict(m, data.frame(speed = 21), interval = "prediction")
+c(coef(lm(mpg ~ wt, mtcars))[2], cor(mtcars$wt, mtcars$mpg) * sd(mtcars$mpg) / sd(mtcars$wt))
+```
+
+1. Cada mph a mais aumenta a distância de frenagem esperada em cerca de 3,9 pés. Os resíduos mostram variância crescente: considere `sqrt(dist)` ou `log(dist)`.
+3. Em geral sim: a curvatura nos resíduos diminui.
+4. `disp` e `cyl` têm os maiores VIF; remova uma delas primeiro.
+
+## Capítulo 14 {.unnumbered}
+
+```{r}
+mi <- glm(case ~ spontaneous + induced + age, data = infert, family = binomial)
+round(exp(coef(mi)), 3)
+mp <- glm(count ~ spray, data = InsectSprays, family = poisson)
+sum(residuals(mp, "pearson")^2) / df.residual(mp)
+```
+
+1. Cada aborto espontâneo prévio multiplica a chance de infertilidade por cerca de 3,3; cada aborto induzido, por cerca de 1,5.
+3. A razão de dispersão fica perto de 1,5: superdispersão moderada; a binomial negativa ou a quase-Poisson é mais segura.
+4. Com probabilidade-base de 40% (chance 0,667), chance 2 vezes maior é 1,333, ou probabilidade de 57%, e não de 80%.
+5. Porque a ligação é log: $\log(\mu/t) = \mathbf{x}^\top\beta \iff \log\mu = \mathbf{x}^\top\beta + \log t$. O coeficiente do $\log t$ é fixado em 1.
+
+## Capítulo 15 {.unnumbered}
+
+```{r}
+round(prcomp(USArrests)$rotation[, 1], 3)
+round(prcomp(USArrests, scale. = TRUE)$rotation[, 1], 3)
+km <- kmeans(scale(iris[, 1:4]), 3, nstart = 50); table(km$cluster, iris$Species)
+```
+
+1. Sem padronizar, `Assault` (variância muito maior) domina a PC1. Padronizando, as três taxas de crime entram com pesos parecidos.
+4. O perceptron converge no AND (linearmente separável) e nunca no XOR.
+
+## Capítulo 16 {.unnumbered}
+
+```{r}
+m <- arima(nottem, order = c(1, 0, 0), seasonal = list(order = c(2, 1, 0), period = 12))
+Box.test(residuals(m), lag = 24, type = "Ljung-Box", fitdf = 3)$p.value
+```
+
+2. AR(1): FAC decai geometricamente e FACP corta após a defasagem 1. MA(1): o contrário.
+
+## Capítulo 17 {.unnumbered}
+
+1. Em risco e eventos: $t=3$: $n=7$, $d=1 \Rightarrow \hat S = 6/7 = 0{,}857$. $t=6$: $n=5$ (o 5+ saiu), $d=2 \Rightarrow \hat S = 0{,}857 \times 3/5 = 0{,}514$. $t=10$: $n=2$ (o 8+ saiu), $d=1 \Rightarrow 0{,}257$. $t=12$: $n=1$, $d=1 \Rightarrow 0$.
+
+```{r}
+summary(survfit(Surv(c(3, 5, 6, 6, 8, 10, 12), c(1, 0, 1, 1, 0, 1, 1)) ~ 1))$surv
+cox_v <- coxph(Surv(time, status) ~ factor(trt) + celltype + karno, data = veteran)
+cox.zph(cox_v)
+```
+
+2. `karno` e `celltype` violam a proporcionalidade (valores-p de Schoenfeld abaixo de 0,01): o efeito do escore de Karnofsky diminui com o tempo. Estratifique por `celltype` (`strata(celltype)`) e inclua interação de `karno` com o tempo.
+3. As unidades censuradas sobreviveriam ainda mais; tratar o tempo de censura como tempo de evento puxa a média para baixo.
+
+## Capítulo 18 {.unnumbered}
+
+```{r}
+a <- 2 + 7; b <- 2 + 120 - 7
+c(media = a / (a + b), qbeta(c(0.025, 0.975), a, b))
+```
+
+2. Com $s = 0{,}05$ a aceitação passa de 90%, mas a cadeia anda devagar e o ESS despenca. Com $s = 5$ quase toda proposta é rejeitada, o traço fica em degraus e o ESS também cai. O ponto ótimo fica no meio.
+3. $1/\tau_n^2 = 1/\tau_0^2 + n/\sigma^2 \to \infty$, então $\tau_n^2 \approx \sigma^2/n$ e $\mu_n \approx \tau_n^2\, n\bar y/\sigma^2 = \bar y$. O peso da priori vai a zero.
+4. O intervalo de confiança descreve o procedimento em amostras repetidas; o de credibilidade descreve a crença sobre $\theta$ dados os dados observados. Com priori plana em modelos regulares os números coincidem, mas as afirmações são diferentes.
+
+## Capítulo 19 {.unnumbered}
+
+1. Setas: engajamento → tratamento, engajamento → gasto, renda → tratamento, renda → gasto, tratamento → gasto. O conjunto {engajamento, renda} bloqueia as duas portas dos fundos.
+2. `gasto_pos` é descendente do desfecho. Controlar por ela absorve parte do efeito e distorce a estimativa: nunca ajuste por variáveis pós-tratamento.
+
+```{r}
+n <- 4000; engaj <- rnorm(n); renda <- rnorm(n)
+trat <- rbinom(n, 1, plogis(-0.3 + 1.2 * engaj + 0.5 * renda))
+Y <- 100 + 15 * trat + 25 * engaj + 10 * renda + rnorm(n, sd = 20)
+ps <- fitted(glm(trat ~ engaj, family = binomial))           # propensão sem renda
+w <- ifelse(trat == 1, 1 / ps, 1 / (1 - ps))
+ipw <- weighted.mean(Y[trat == 1], w[trat == 1]) - weighted.mean(Y[trat == 0], w[trat == 0])
+mu1 <- predict(lm(Y ~ engaj + renda, subset = trat == 1), data.frame(engaj, renda))
+mu0 <- predict(lm(Y ~ engaj + renda, subset = trat == 0), data.frame(engaj, renda))
+aipw <- mean(mu1 - mu0 + trat * (Y - mu1) / ps - (1 - trat) * (Y - mu0) / (1 - ps))
+c(IPW = ipw, AIPW = aipw)
+c(valor_E = 1.8 + sqrt(1.8 * 0.8))
+```
+
+3. O IPW fica viesado, porque a propensão omite um confundidor. O AIPW continua perto de 15, porque o modelo de desfecho está correto: é a dupla robustez.
+4. Com coeficiente 0,05, a estatística F cai para perto de 1 a 3 (instrumento fraco) e a estimativa IV fica instável e viesada em direção ao MQO.
+5. $E = 3{,}0$: um confundidor oculto precisaria estar associado tanto ao tratamento quanto ao desfecho com razão de riscos 3 para anular o efeito observado.
+
+## Capítulo 20 {.unnumbered}
+
+```{r}
+m <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+vc <- as.data.frame(VarCorr(m))$vcov
+c(ICC = vc[1] / sum(vc))
+rbind(lm = summary(lm(Reaction ~ Days, sleepstudy))$coefficients["Days", 1:2],
+      misto = summary(lmer(Reaction ~ Days + (Days | Subject), sleepstudy))$coefficients["Days", 1:2])
+```
+
+2. O erro padrão do modelo misto é maior e honesto: as 10 medidas de cada pessoa não são 10 observações independentes, e a inclinação varia entre pessoas.
+4. O GLMM responde "para um mesmo indivíduo, quanto muda a chance"; o GEE responde "na população, quanto muda a proporção". Na escala logística, o efeito condicional é maior em módulo que o marginal.
+
+## Capítulo 21 {.unnumbered}
+
+4. Com $p = 1$ e $\mathbf{x}^\top\mathbf{x}/n = 1$, a função objetivo é $\frac{1}{2n}\lVert\mathbf{y} - \mathbf{x}\beta\rVert^2 + \frac{\lambda}{2}\beta^2$. Derivando: $-\frac{1}{n}\mathbf{x}^\top\mathbf{y} + \beta + \lambda\beta = 0$, logo $\hat\beta = \hat\beta_{MQO}/(1+\lambda)$.
+2. O Lasso tende a escolher uma das duas variáveis quase idênticas e zerar a outra, de forma instável. O elastic net mantém as duas com coeficientes parecidos.
+
+## Capítulo 22 {.unnumbered}
+
+1. Com mais dados, a variância dos polinômios de grau alto diminui e o grau ótimo tende a subir.
+3. Acurácia de 99% e sensibilidade 0. Por isso acurácia não serve para classes raras.
+4. A média da cobertura fica um pouco acima de 90%, como garante a @eq-conformal; a variação entre divisões vem do tamanho finito da calibração.
+
+## Capítulo 23 {.unnumbered}
+
+1. A primeira divisão costuma ser por `wt` ou `cyl`.
+3. Com $\nu = 0{,}01$ são necessárias muitas mais árvores, mas o erro de teste mínimo costuma ser menor que com $\nu = 0{,}5$, que sobreajusta rápido.
+4. Com $\gamma = 50$ cada ponto vira uma ilha: acurácia de treino perto de 100% e de teste bem pior. É sobreajuste.
+
+## Capítulo 24 {.unnumbered}
+
+5. Com $\hat p_k = e^{z_k}/\sum_j e^{z_j}$ e $L = -\sum_k y_k\log\hat p_k$: $\partial\log\hat p_k/\partial z_m = \mathbb{1}[k=m] - \hat p_m$. Então $\partial L/\partial z_m = -\sum_k y_k(\mathbb{1}[k=m] - \hat p_m) = \hat p_m\sum_k y_k - y_m = \hat p_m - y_m$, pois $\sum_k y_k = 1$.
+3. Com `sd = 1` as ativações crescem camada a camada, a softmax satura e a perda começa muito alta, com gradientes instáveis.
+
+## Capítulo 25 {.unnumbered}
+
+3. Se $P(w_t) = 1/V$ para todo token, $\mathrm{PP} = \exp(-\frac{1}{N}\sum\log(1/V)) = \exp(\log V) = V$.
+5. Com janela 1, os vizinhos refletem mais a função sintática (palavras que ocupam a mesma posição na frase) e menos o tema.
+
+## Capítulo 26 {.unnumbered}
+
+```{r}
+L_ch <- function(N, D) 1.69 + 406.4 / N^0.34 + 410.7 / D^0.28
+c(param_bilhoes = (12 * 32 * 4096^2 + 32000 * 4096) / 1e9,
+  perda_chinchilla = L_ch(7e10, 1.4e12))
+```
+
+1. Sem a escala, os escores têm desvio padrão perto de $\sqrt{256} = 16$; a softmax concentra quase todo o peso em um único token, e os gradientes dos demais somem.
+4. Top-p mantém poucos tokens quando o modelo está confiante e muitos quando está incerto; top-k usa sempre o mesmo número.
+5. O valor-p de McNemar cai e o intervalo bootstrap estreita na proporção de $1/\sqrt n$, cerca de metade da largura.
+6. Os dois minimizam a entropia cruzada do próximo token, isto é, maximizam a mesma verossimilhança (@eq-cadeia). O trigrama estima $P(w_t\mid w_{t-2}, w_{t-1})$ por contagens; o transformer, por uma rede que usa o contexto inteiro e compartilha parâmetros entre contextos parecidos.

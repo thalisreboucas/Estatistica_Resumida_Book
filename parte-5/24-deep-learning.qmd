@@ -1,0 +1,241 @@
+# Deep learning {#sec-deep}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+```
+
+::: thr-lead
+Uma rede profunda é uma composição de funções simples, ajustada por gradiente. **O que muda com a profundidade é a capacidade de aprender a representação, não só a previsão.**
+:::
+
+## De neurônio a rede profunda
+
+O @sec-multivariada apresentou o neurônio e o perceptron multicamadas. Uma rede com $L$ camadas é a composição
+
+$$
+f(\mathbf{x}) = f_L \circ f_{L-1} \circ \dots \circ f_1(\mathbf{x}), \qquad
+\mathbf{h}^{(\ell)} = \phi\!\left(\mathbf{W}^{(\ell)}\mathbf{h}^{(\ell-1)} + \mathbf{b}^{(\ell)}\right),\ \ \mathbf{h}^{(0)} = \mathbf{x}.
+$$ {#eq-rede}
+
+Cada camada transforma a representação anterior. As primeiras camadas de uma rede de visão aprendem bordas; as intermediárias, texturas e partes; as finais, objetos. Esse **aprendizado de representação** é o que distingue o deep learning dos métodos com variáveis construídas à mão.
+
+### Saída e perda
+
+| Tarefa | Ativação de saída | Perda | Equivalente estatístico |
+|---|---|---|---|
+| Regressão | identidade | erro quadrático | MV normal |
+| Binária | sigmoide | entropia cruzada binária | MV Bernoulli (logística) |
+| $K$ classes | softmax | entropia cruzada | MV multinomial |
+| Contagem | exponencial | deviance de Poisson | MV Poisson |
+
+: Saídas, perdas e verossimilhanças {#tbl-perdas}
+
+A **softmax** transforma escores $z_1, \dots, z_K$ em probabilidades, e a entropia cruzada é a log-verossimilhança negativa:
+
+$$
+\mathrm{softmax}(\mathbf{z})_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad
+L = -\sum_{k=1}^{K} y_k \log \hat{p}_k.
+$$ {#eq-softmax}
+
+O gradiente da perda em relação aos escores tem a forma simples $\partial L/\partial \mathbf{z} = \hat{\mathbf{p}} - \mathbf{y}$, a mesma da regressão logística.
+
+## Otimização
+
+### Gradiente descendente estocástico
+
+Com milhões de observações, calcular o gradiente na base inteira a cada passo é caro. O **SGD** usa um **minilote** $\mathcal{B}$ de exemplos sorteados:
+
+$$
+\boldsymbol\theta_{t+1} = \boldsymbol\theta_t - \eta\,\frac{1}{|\mathcal{B}|}\sum_{i \in \mathcal{B}}\nabla_{\boldsymbol\theta} L_i(\boldsymbol\theta_t).
+$$ {#eq-sgd}
+
+O ruído do minilote ajuda a escapar de regiões ruins e funciona como regularização implícita.
+
+### Momento e Adam
+
+O **Adam** (Kingma e Ba, 2015) mantém médias móveis do gradiente ($\mathbf{m}$) e do seu quadrado ($\mathbf{v}$), dando a cada parâmetro sua própria taxa de aprendizado:
+
+$$
+\begin{aligned}
+\mathbf{m}_t &= \beta_1\mathbf{m}_{t-1} + (1-\beta_1)\mathbf{g}_t, &
+\mathbf{v}_t &= \beta_2\mathbf{v}_{t-1} + (1-\beta_2)\mathbf{g}_t^2,\\
+\hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1-\beta_1^t}, \quad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1-\beta_2^t}, &
+\boldsymbol\theta_t &= \boldsymbol\theta_{t-1} - \eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
+\end{aligned}
+$$ {#eq-adam}
+
+Valores padrão: $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$, $\epsilon = 10^{-8}$. A variante **AdamW** aplica o decaimento de pesos separado do gradiente e é a usada no treino de transformers.
+
+### Inicialização
+
+Pesos todos iguais fazem todos os neurônios aprenderem a mesma coisa. Pesos grandes demais ou pequenos demais fazem o sinal explodir ou sumir ao atravessar as camadas. As regras de **Xavier/Glorot** (para tanh) e **He** (para ReLU, $\mathrm{Var}(W) = 2/n_{\text{entrada}}$) mantêm a variância estável entre camadas.
+
+## Uma rede escrita do zero
+
+Classificar três espirais entrelaçadas, que nenhum modelo linear separa. A rede tem duas camadas ocultas com ReLU, saída softmax, inicialização de He e otimizador Adam com minilotes, tudo em R base.
+
+```{r}
+#| label: espirais
+gerar_espirais <- function(n_por = 200, K = 3) {
+  bind_rows(lapply(1:K, function(k) {
+    r <- seq(0.05, 1, length.out = n_por)
+    a <- seq((k - 1) * 4, k * 4, length.out = n_por) + rnorm(n_por, sd = 0.2)
+    data.frame(x1 = r * sin(a), x2 = r * cos(a), classe = k)
+  }))
+}
+esp <- gerar_espirais()
+X <- as.matrix(esp[, 1:2]); Y <- diag(3)[esp$classe, ]       # one-hot
+```
+
+```{r}
+#| label: rede-adam
+relu <- function(z) pmax(z, 0)
+softmax <- function(Z) { E <- exp(Z - apply(Z, 1, max)); E / rowSums(E) }
+he <- function(n_in, n_out) matrix(rnorm(n_in * n_out, sd = sqrt(2 / n_in)), n_in, n_out)
+
+params <- list(W1 = he(2, 64), b1 = rep(0, 64), W2 = he(64, 64), b2 = rep(0, 64),
+               W3 = he(64, 3), b3 = rep(0, 3))
+adam_m <- lapply(params, \(p) p * 0); adam_v <- adam_m
+
+forward <- function(p, X) {
+  Z1 <- sweep(X %*% p$W1, 2, p$b1, "+");  H1 <- relu(Z1)
+  Z2 <- sweep(H1 %*% p$W2, 2, p$b2, "+"); H2 <- relu(Z2)
+  P  <- softmax(sweep(H2 %*% p$W3, 2, p$b3, "+"))
+  list(Z1 = Z1, H1 = H1, Z2 = Z2, H2 = H2, P = P)
+}
+backward <- function(p, X, Y, f, lambda = 1e-4) {
+  n <- nrow(X)
+  dZ3 <- (f$P - Y) / n                                   # softmax + entropia cruzada
+  g <- list(W3 = t(f$H2) %*% dZ3 + lambda * p$W3, b3 = colSums(dZ3))
+  dZ2 <- (dZ3 %*% t(p$W3)) * (f$Z2 > 0)
+  g$W2 <- t(f$H1) %*% dZ2 + lambda * p$W2; g$b2 <- colSums(dZ2)
+  dZ1 <- (dZ2 %*% t(p$W2)) * (f$Z1 > 0)
+  g$W1 <- t(X) %*% dZ1 + lambda * p$W1;  g$b1 <- colSums(dZ1)
+  g[names(p)]
+}
+
+eta <- 0.01; beta1 <- 0.9; beta2 <- 0.999; passo <- 0; perdas <- c()
+for (epoca in 1:300) {
+  ordem <- sample(nrow(X))
+  for (lote in split(ordem, ceiling(seq_along(ordem) / 64))) {
+    passo <- passo + 1
+    f <- forward(params, X[lote, , drop = FALSE])
+    g <- backward(params, X[lote, , drop = FALSE], Y[lote, , drop = FALSE], f)
+    for (nm in names(params)) {
+      adam_m[[nm]] <- beta1 * adam_m[[nm]] + (1 - beta1) * g[[nm]]
+      adam_v[[nm]] <- beta2 * adam_v[[nm]] + (1 - beta2) * g[[nm]]^2
+      params[[nm]] <- params[[nm]] - eta * (adam_m[[nm]] / (1 - beta1^passo)) /
+        (sqrt(adam_v[[nm]] / (1 - beta2^passo)) + 1e-8)
+    }
+  }
+  P <- forward(params, X)$P
+  perdas[epoca] <- -mean(rowSums(Y * log(P + 1e-12)))
+}
+c(perda_final = tail(perdas, 1), acuracia = mean(max.col(P) == esp$classe))
+```
+
+```{r}
+#| label: fig-espirais
+#| fig-cap: "Fronteiras de decisão aprendidas pela rede nas três espirais"
+grade <- expand.grid(x1 = seq(-1.1, 1.1, length.out = 160), x2 = seq(-1.1, 1.1, length.out = 160))
+grade$classe <- factor(max.col(forward(params, as.matrix(grade))$P))
+ggplot() +
+  geom_raster(data = grade, aes(x1, x2, fill = classe), alpha = 0.55) +
+  geom_point(data = esp, aes(x1, x2, colour = factor(classe)), size = 1) +
+  scale_fill_manual(values = c("#262626", "#141414", "#3A3A3A"), guide = "none") +
+  scale_colour_manual(values = c(thr$branco, thr$cinza, thr$cinza_claro), guide = "none") +
+  coord_equal() +
+  labs(title = "A rede desenrola as espirais.", x = expression(x[1]), y = expression(x[2]))
+```
+
+## Regularização em redes
+
+Redes têm muito mais parâmetros que observações. O que evita o sobreajuste:
+
+- **Decaimento de pesos** ($L_2$): o termo `lambda * W` do código acima.
+- **Dropout**: no treino, zera aleatoriamente uma fração $p$ dos neurônios a cada passo; equivale a treinar um conjunto enorme de sub-redes.
+- **Parada antecipada**: interrompe o treino quando o erro de validação para de cair.
+- **Normalização** em lote (*batch norm*) ou em camada (*layer norm*): padroniza as ativações e estabiliza o treino. A layer norm é a usada nos transformers.
+- **Aumento de dados**: rotações, cortes e ruído em imagens; paráfrases em texto.
+
+## Arquiteturas
+
+### Redes convolucionais (CNN)
+
+Para imagens, uma camada densa ligaria cada pixel a cada neurônio. A **convolução** aplica o mesmo filtro pequeno (por exemplo, 3×3) em todas as posições, explorando duas propriedades das imagens: **localidade** e **invariância à translação**:
+
+$$
+(\mathbf{I} * \mathbf{K})_{ij} = \sum_{u}\sum_{v} I_{i+u,\,j+v}\,K_{uv}.
+$$ {#eq-convolucao}
+
+Camadas de **pooling** reduzem a resolução. Empilhando convoluções, a rede aprende filtros cada vez mais abstratos.
+
+```{r}
+#| label: fig-convolucao
+#| fig-cap: "Convolução 2D escrita do zero: o filtro de Sobel realça bordas verticais"
+conv2d <- function(I, K) {
+  k <- nrow(K); out <- matrix(0, nrow(I) - k + 1, ncol(I) - k + 1)
+  for (i in seq_len(nrow(out))) for (j in seq_len(ncol(out)))
+    out[i, j] <- sum(I[i:(i + k - 1), j:(j + k - 1)] * K)
+  out
+}
+img <- outer(1:40, 1:40, \(i, j) as.numeric((i - 20)^2 + (j - 20)^2 < 140))   # disco
+sobel_x <- matrix(c(-1, 0, 1, -2, 0, 2, -1, 0, 1), 3, byrow = TRUE)
+saida <- conv2d(img, sobel_x)
+para_df <- function(M, rotulo) data.frame(expand.grid(i = seq_len(nrow(M)), j = seq_len(ncol(M))),
+                                          v = as.vector(M), painel = rotulo)
+bind_rows(para_df(img, "entrada"), para_df(abs(saida) / max(abs(saida)), "após o filtro")) |>
+  mutate(painel = factor(painel, c("entrada", "após o filtro"))) |>
+  ggplot(aes(j, -i, fill = v)) + geom_raster() +
+  scale_fill_gradient(low = thr$preto, high = thr$branco, guide = "none") +
+  facet_wrap(~painel) + coord_equal() +
+  labs(title = "Um filtro, uma característica.", x = NULL, y = NULL) +
+  theme_thr(grade = FALSE) + theme(axis.text = element_blank())
+```
+
+### Redes recorrentes (RNN, LSTM)
+
+Para sequências, a RNN carrega um estado oculto ao longo do tempo: $\mathbf{h}_t = \tanh(\mathbf{W}_h\mathbf{h}_{t-1} + \mathbf{W}_x\mathbf{x}_t + \mathbf{b})$. O gradiente que volta por muitos passos é um produto de muitas matrizes e tende a sumir ou explodir. A **LSTM** (Hochreiter e Schmidhuber, 1997) resolve com uma célula de memória controlada por portões de entrada, esquecimento e saída. As recorrentes processam a sequência passo a passo, o que impede paralelizar o treino. O transformer (@sec-transformers) eliminou a recorrência e as substituiu em linguagem.
+
+### Autoencoders e modelos generativos
+
+- **Autoencoder**: comprime $\mathbf{x}$ em um código de baixa dimensão $\mathbf{z}$ e reconstrói $\hat{\mathbf{x}}$. Com ativações lineares e perda quadrática, recupera o subespaço da PCA.
+- **Autoencoder variacional (VAE)**: o código é uma distribuição $q_\phi(\mathbf{z}\mid\mathbf{x})$, e o treino maximiza o ELBO (@eq-elbo). Permite gerar novos exemplos sorteando $\mathbf{z}$.
+- **GAN**: um gerador tenta enganar um discriminador; os dois treinam em um jogo de soma zero.
+- **Modelos de difusão**: corrompem os dados com ruído gaussiano em $T$ passos e treinam uma rede para desfazer cada passo. O processo direto tem forma fechada:
+
+$$
+\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon, \qquad \boldsymbol\varepsilon \sim N(\mathbf{0}, \mathbf{I}),\quad \bar\alpha_t = \prod_{s=1}^{t}(1-\beta_s).
+$$ {#eq-difusao}
+
+  A rede aprende a prever o ruído $\boldsymbol\varepsilon$ a partir de $\mathbf{x}_t$, o que equivale a estimar o *score* $\nabla_{\mathbf{x}}\log p_t(\mathbf{x})$. Gerar é resolver a equação diferencial estocástica reversa, partindo de ruído puro. É a base dos geradores de imagem atuais.
+
+```{r}
+#| label: fig-difusao
+#| fig-cap: "Processo direto de difusão: uma distribuição bimodal vira ruído gaussiano"
+x0 <- c(rnorm(3000, -2, 0.3), rnorm(3000, 2, 0.3))
+beta <- seq(1e-4, 0.05, length.out = 200); abar <- cumprod(1 - beta)
+bind_rows(lapply(c(1, 20, 60, 200), function(t)
+  data.frame(x = sqrt(abar[t]) * x0 + sqrt(1 - abar[t]) * rnorm(length(x0)), passo = paste("t =", t)))) |>
+  mutate(passo = factor(passo, paste("t =", c(1, 20, 60, 200)))) |>
+  ggplot(aes(x)) + geom_density(fill = "#1E1E1E") +
+  facet_wrap(~passo, nrow = 1) +
+  labs(title = "Os dados se dissolvem em ruído.", subtitle = "O modelo generativo aprende o caminho de volta",
+       x = NULL, y = NULL)
+```
+
+## Deep learning e estatística
+
+- Uma rede com saída sigmoide e sem camadas ocultas **é** a regressão logística.
+- Treinar com entropia cruzada **é** máxima verossimilhança; decaimento de pesos **é** uma priori gaussiana (estimador MAP).
+- Redes infinitamente largas se comportam como **processos gaussianos**, e no treino com gradiente, como regressão de kernel com o *Neural Tangent Kernel*.
+- O que a estatística acrescenta: incerteza (conjuntos de redes, dropout de Monte Carlo, predição conformal), calibração (@sec-ml) e desenho de avaliação sem vazamento.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Treine a rede das espirais com uma única camada oculta de 8 neurônios. A acurácia cai? Desenhe a fronteira.
+2. Troque Adam por SGD simples com $\eta = 0{,}5$. Quantas épocas são necessárias para a mesma perda?
+3. Altere a inicialização para `sd = 1` em todas as camadas. O que acontece com a perda nas primeiras épocas?
+4. Implemente o filtro de Sobel na direção $y$ (a transposta) e combine os dois como $\sqrt{G_x^2 + G_y^2}$.
+5. Mostre que, para a softmax com entropia cruzada, $\partial L/\partial z_k = \hat p_k - y_k$.

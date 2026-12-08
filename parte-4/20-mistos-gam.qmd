@@ -1,0 +1,148 @@
+# Modelos mistos e modelos aditivos {#sec-mistos}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+library(lme4)
+library(mgcv)
+```
+
+::: thr-lead
+Dados reais têm estrutura: medidas repetidas, grupos, curvas. **Ignorá-la deixa os erros padrão errados e esconde o padrão.**
+:::
+
+## Modelos lineares mistos
+
+Quando as observações vêm em grupos (alunos em escolas, medições no mesmo paciente, vendas da mesma loja), elas não são independentes. O **modelo linear misto** (LMM) acrescenta efeitos aleatórios por grupo:
+
+$$
+\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \mathbf{Z}\mathbf{b} + \boldsymbol{\varepsilon}, \qquad
+\mathbf{b} \sim N(\mathbf{0}, \mathbf{G}), \quad \boldsymbol{\varepsilon} \sim N(\mathbf{0}, \sigma^2\mathbf{I}).
+$$ {#eq-lmm}
+
+- $\boldsymbol{\beta}$: **efeitos fixos**, comuns a toda a população.
+- $\mathbf{b}$: **efeitos aleatórios**, desvios de cada grupo, tratados como amostra de uma distribuição.
+
+Marginalmente, $\mathbf{y} \sim N(\mathbf{X}\boldsymbol\beta,\ \mathbf{V})$ com $\mathbf{V} = \mathbf{Z}\mathbf{G}\mathbf{Z}^\top + \sigma^2\mathbf{I}$. As variâncias são estimadas por **REML** (máxima verossimilhança restrita), que corrige o viés da MV ao estimar os efeitos fixos.
+
+### Intercepto e inclinação aleatórios
+
+No conjunto `sleepstudy`, 18 pessoas foram privadas de sono por 10 dias e o tempo de reação foi medido diariamente. Cada pessoa tem seu nível e sua sensibilidade:
+
+$$
+y_{ij} = (\beta_0 + b_{0j}) + (\beta_1 + b_{1j})\,\text{dia}_{ij} + \varepsilon_{ij}.
+$$
+
+```{r}
+#| label: lmm
+m_lmm <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+summary(m_lmm)$coefficients
+VarCorr(m_lmm)
+```
+
+### Correlação intraclasse
+
+Com só intercepto aleatório, a fração da variância total que se deve aos grupos é
+
+$$
+\rho_{ICC} = \frac{\sigma^2_b}{\sigma^2_b + \sigma^2}.
+$$
+
+É o $\rho_{icc}$ do efeito do plano em amostragem por conglomerados (@sec-amostragem).
+
+```{r}
+#| label: fig-lmm
+#| fig-cap: "Retas por pessoa: separadas (cinza) e do modelo misto (branco), que encolhe para a média"
+sep <- coef(lmList(Reaction ~ Days | Subject, data = sleepstudy))
+mix <- coef(m_lmm)$Subject
+retas <- bind_rows(
+  data.frame(Subject = rownames(sep), a = sep[, 1], b = sep[, 2], tipo = "separadas"),
+  data.frame(Subject = rownames(mix), a = mix[, 1], b = mix[, 2], tipo = "misto"))
+ggplot(sleepstudy, aes(Days, Reaction)) +
+  geom_point(size = 0.9, colour = thr$cinza_esc) +
+  geom_abline(data = retas, aes(intercept = a, slope = b, colour = tipo), linewidth = 0.7) +
+  scale_colour_manual(values = c(separadas = thr$cinza_esc, misto = thr$branco), name = NULL) +
+  facet_wrap(~Subject, nrow = 3) +
+  scale_x_continuous(breaks = c(0, 5, 9)) +
+  labs(title = "Cada pessoa tem sua reta.", x = "dias sem dormir", y = "tempo de reação (ms)") +
+  theme(strip.text = element_text(size = 7))
+```
+
+### Testes e diagnóstico
+
+- Efeitos fixos: teste da razão de verossimilhanças entre modelos ajustados por **MV** (não REML), ou aproximação de Kenward-Roger / Satterthwaite (`lmerTest`).
+- Efeitos aleatórios: testar $\sigma^2_b = 0$ é um problema de fronteira; o valor-p do TRV ingênuo é conservador (use a mistura $\frac{1}{2}\chi^2_0 + \frac{1}{2}\chi^2_1$).
+- Resíduos condicionais × ajustados e QQ-plot dos efeitos aleatórios previstos (BLUPs).
+
+```{r}
+#| label: lmm-teste
+m0 <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy, REML = FALSE)
+m1 <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy, REML = FALSE)
+anova(m0, m1)
+```
+
+### GLMM
+
+O **modelo linear generalizado misto** combina os MLG (@sec-mlg) com efeitos aleatórios: $g(\mu_{ij}) = \mathbf{x}_{ij}^\top\boldsymbol\beta + \mathbf{z}_{ij}^\top\mathbf{b}_j$. A verossimilhança envolve uma integral sem forma fechada, aproximada por Laplace ou quadratura de Gauss-Hermite.
+
+```{r}
+#| label: glmm
+m_glmm <- glmer(cbind(incidence, size - incidence) ~ period + (1 | herd),
+                data = cbpp, family = binomial)
+round(exp(fixef(m_glmm)), 3)   # razões de chances por período
+```
+
+### GEE: a alternativa marginal
+
+As **equações de estimação generalizadas** (GEE) estimam o efeito médio populacional especificando só a média e uma estrutura de correlação de trabalho (independente, intercambiável, AR-1). Os erros padrão "sanduíche" são válidos mesmo se a correlação estiver errada. Em modelos não lineares (logística), o efeito marginal do GEE e o efeito condicional do GLMM são **quantidades diferentes**.
+
+## Modelos aditivos generalizados
+
+Quando a relação entre $x$ e $y$ não é linear, mas não se sabe a forma, o **GAM** (Hastie e Tibshirani, 1990; Wood, 2017) substitui termos lineares por funções suaves:
+
+$$
+g(\mu_i) = \beta_0 + f_1(x_{i1}) + f_2(x_{i2}) + \dots
+$$ {#eq-gam}
+
+Cada $f_j$ é uma combinação de funções base (splines): $f(x) = \sum_{k=1}^{K}\gamma_k B_k(x)$. Para evitar excesso de curvatura, maximiza-se a verossimilhança **penalizada**
+
+$$
+\ell_p(\boldsymbol\gamma) = \ell(\boldsymbol\gamma) - \frac{\lambda}{2}\int f''(x)^2\,dx = \ell(\boldsymbol\gamma) - \frac{\lambda}{2}\boldsymbol\gamma^\top\mathbf{S}\boldsymbol\gamma.
+$$ {#eq-gam-pen}
+
+O parâmetro de suavização $\lambda$ é escolhido por REML ou GCV. O resultado é resumido pelos **graus de liberdade efetivos** (edf): edf ≈ 1 indica relação linear.
+
+```{r}
+#| label: gam
+aq <- na.omit(airquality)
+m_gam <- gam(Ozone ~ s(Temp) + s(Wind) + s(Solar.R), data = aq,
+             family = Gamma(link = "log"), method = "REML")
+summary(m_gam)$s.table
+```
+
+```{r}
+#| label: fig-gam
+#| fig-cap: "Efeitos suaves estimados pelo GAM, na escala do preditor linear, com faixas de 95%"
+termos <- c("Temp", "Wind", "Solar.R")
+curvas <- bind_rows(lapply(termos, function(v) {
+  grade <- data.frame(Temp = median(aq$Temp), Wind = median(aq$Wind), Solar.R = median(aq$Solar.R))[rep(1, 100), ]
+  grade[[v]] <- seq(min(aq[[v]]), max(aq[[v]]), length.out = 100)
+  pr <- predict(m_gam, grade, type = "terms", se.fit = TRUE)
+  j <- paste0("s(", v, ")")
+  data.frame(x = grade[[v]], f = pr$fit[, j], se = pr$se.fit[, j], termo = v)
+}))
+ggplot(curvas, aes(x, f)) +
+  geom_ribbon(aes(ymin = f - 1.96 * se, ymax = f + 1.96 * se), fill = "#222222") +
+  geom_line() +
+  facet_wrap(~termo, scales = "free_x") +
+  labs(title = "Temperatura e vento não são lineares.", x = NULL, y = "efeito parcial (log)")
+```
+
+Diagnóstico com `gam.check()`: QQ-plot dos resíduos e um teste que indica se a base $K$ é pequena demais (valor-p baixo com edf perto de $K-1$ pede aumentar $K$).
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Ajuste o modelo só com intercepto aleatório em `sleepstudy` e calcule a correlação intraclasse.
+2. Compare os erros padrão do coeficiente de `Days` em `lm(Reaction ~ Days)` e no modelo misto. Qual é mais honesto e por quê?
+3. Ajuste `gam(mpg ~ s(hp) + s(wt), data = mtcars)`. Algum termo é praticamente linear?
+4. Explique, com suas palavras, a diferença entre efeito condicional (GLMM) e marginal (GEE) em uma regressão logística.

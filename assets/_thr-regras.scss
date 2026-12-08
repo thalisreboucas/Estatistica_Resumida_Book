@@ -1,0 +1,140 @@
+// Regras comuns às duas versões (preto e papel).
+// Cantos retos, sem sombra, sem gradiente. Texto à esquerda, nunca justificado.
+
+* { border-radius: 0 !important; box-shadow: none !important; }
+
+body { text-align: left; font-feature-settings: "lnum" 1, "tnum" 1; }
+p, li { max-width: 64ch; }
+
+// Títulos: Montserrat 900 com tracking negativo
+h1, h2, h3, h4, .h1, .h2, .h3, .title, .quarto-title .title {
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: $headings-color;
+}
+h1.title, .quarto-title h1.title {
+  font-size: clamp(2.8rem, 6.5vw, 5.4rem);
+  letter-spacing: -0.065em;
+  margin-bottom: 1.2rem;
+}
+h2 { font-size: 2.2rem; margin-top: 3.2rem; padding-bottom: 0; border-bottom: 0; }
+h3 { font-size: 1.45rem; margin-top: 2.2rem; letter-spacing: -0.03em; }
+h4 { font-size: 1.1rem; letter-spacing: -0.02em; }
+
+// Numeração de capítulo/seção: o único lugar do acento brasa
+.chapter-number, .header-section-number {
+  color: $thr-brasa;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+h1 .chapter-number { font-size: 0.32em; display: block; letter-spacing: 0.14em; margin-bottom: .8rem; }
+h2 .header-section-number, h3 .header-section-number { font-size: 0.5em; vertical-align: 0.55em; margin-right: .35em; }
+
+// Rótulos: Montserrat 600 caixa alta, tracking +0.14em
+.thr-rotulo, .quarto-title-meta-heading, .sidebar-item-section > .sidebar-item-container .sidebar-item-text,
+#toc-title, .toc-actions, .callout-title-container, figcaption, .figure-caption, caption {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  font-size: 0.72rem !important;
+}
+figcaption, .figure-caption, caption { color: $body-secondary; text-align: left; margin-top: .6rem; }
+
+// Ênfase: negrito 700 dentro de texto 400
+strong, b { font-weight: 700; }
+
+// Lead do capítulo
+.thr-lead { font-size: 1.3rem; line-height: 1.45; font-weight: 400; max-width: 46ch; margin: 1rem 0 2.2rem; }
+.thr-lead strong { font-weight: 700; }
+
+// Fio-guia: rótulo entre dois fios
+.thr-fio {
+  display: flex; align-items: center; gap: 1rem; margin: 2.6rem 0 1.4rem;
+  text-transform: uppercase; letter-spacing: .14em; font-weight: 600; font-size: .72rem;
+  color: $body-secondary;
+  &::before, &::after { content: ""; flex: 1; height: 1px; background: $border-color; }
+  &::before { flex: 0 0 2.5rem; }
+}
+
+// Números grandes (o "+30" do manual)
+.thr-numeros { display: flex; flex-wrap: wrap; gap: 0 3rem; margin: 1.6rem 0 2rem; }
+.thr-numero { border-top: 1px solid $border-color; padding-top: .7rem; min-width: 9rem; }
+.thr-numero .rot { text-transform: uppercase; letter-spacing: .14em; font-weight: 600; font-size: .7rem; color: $body-secondary; }
+.thr-numero .val { font-weight: 900; font-size: 3rem; letter-spacing: -0.06em; line-height: 1.05; }
+
+// Palavra de fundo gigante (elemento gráfico) — só na página inicial
+.thr-palavra-fundo {
+  position: absolute; right: -0.08em; top: 4rem; z-index: -1; pointer-events: none;
+  font-weight: 900; font-size: 22rem; letter-spacing: -0.07em; line-height: .8;
+  color: rgba(128,128,128,.08); white-space: nowrap; overflow: hidden;
+}
+
+// Callouts: superfície grafite, fio de 2px à esquerda, sem ícones coloridos
+.callout {
+  border: 0 !important; border-left: 2px solid $border-color !important;
+  background: rgba(128,128,128,.06) !important; margin: 1.8rem 0;
+}
+.callout .callout-header { background: transparent !important; border: 0 !important; }
+.callout .callout-icon::before { filter: grayscale(1); }
+.callout-important { border-left-color: $thr-brasa !important; }
+.callout-warning { border-left-color: $thr-rubro !important; }
+
+// Código
+div.sourceCode, pre.sourceCode { border: 0; border-left: 2px solid $border-color; }
+pre > code.sourceCode { font-size: .86rem; }
+.cell-output pre { border: 0; border-left: 2px solid transparent; opacity: .92; font-size: .84rem; }
+code { padding: .1em .3em; }
+
+// Tabelas
+table { font-variant-numeric: tabular-nums; }
+.table > :not(caption) > * > * { padding: .55rem .8rem; }
+thead th { text-transform: uppercase; letter-spacing: .1em; font-weight: 600; font-size: .72rem; border-bottom-width: 1px !important; }
+
+// Navegação: seta com a única curva permitida
+.page-navigation .nav-page a { text-decoration: none; }
+.page-navigation .nav-page-next .nav-page-text::after {
+  content: "⟶"; display: inline-block; margin-left: .8rem; padding: 0 .7rem;
+  border: 1.5px solid currentColor; border-radius: 999px !important; font-size: .9em;
+}
+.nav-page .bi { display: none; }
+.nav-page-text { font-weight: 700; }
+
+// Sidebar e TOC
+.sidebar-title { display: none; }
+.sidebar-logo { max-width: 92px !important; margin: .6rem 0 1.2rem; }
+.sidebar-item-section .sidebar-section-item .sidebar-item-text { color: inherit; }
+.sidebar nav[role="doc-toc"] ul > li > a.active, .sidebar-link.active { font-weight: 700; }
+#TOC a.active { border-left-color: $thr-brasa !important; }
+
+// Rodapé fixo da moldura
+.nav-footer { font-size: .8rem; border-top: 1px solid $border-color; }
+
+// Capa na página inicial
+.quarto-cover-image { max-width: 320px; border: 1px solid $border-color; }
+
+// Exercícios numerados
+.thr-exercicios ol > li::marker { font-weight: 900; }
+
+// KaTeX um pouco maior para leitura
+.katex { font-size: 1.08em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
+
+// Assinatura no fim de cada capítulo
+.thr-assinatura { display: flex; justify-content: flex-end; align-items: center; gap: .9rem; margin: 4rem 0 1rem; }
+.thr-assinatura .nome { text-align: right; font-weight: 600; letter-spacing: .02em; line-height: 1.15; font-size: .9rem; }
+.thr-assinatura img { width: 38px; height: 38px; }
+
+// No fundo claro a assinatura entra na versão preta
+body.quarto-light .sidebar-logo, body.quarto-light .thr-simbolo-img { filter: invert(1); }
+
+// Título do capítulo: número em cima, título embaixo
+h1.title:has(.chapter-number), h1:has(> .chapter-number) { display: flex; flex-direction: column; align-items: flex-start; }
+h1 .chapter-number { margin: 0 0 .8rem 0 !important; }
+
+// Breadcrumb discreto
+.quarto-page-breadcrumbs, nav.quarto-page-breadcrumbs, .breadcrumb { background: transparent !important; padding-left: 0 !important; }
+.breadcrumb-item, .breadcrumb-item a { color: $body-secondary !important; text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; font-weight: 600; }
+.quarto-title-meta-heading { color: $body-secondary; }
+.table caption, .quarto-float-caption, .quarto-float-caption-top { text-align: left !important; }
+h1 .chapter-title { display: block; margin: 0 !important; padding: 0 !important; }

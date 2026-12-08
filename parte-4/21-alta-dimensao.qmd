@@ -1,0 +1,151 @@
+# Alta dimensão e regularização {#sec-alta-dimensao}
+
+```{r}
+#| include: false
+source("../R/_common.R")
+library(glmnet)
+```
+
+::: thr-lead
+Com mais variáveis que observações, mínimos quadrados não têm solução única. **A saída é impor estrutura: poucos efeitos importam.**
+:::
+
+## O regime p ≫ n
+
+Em genômica, texto, marketing digital e sensores, é comum ter milhares de preditores para centenas de observações. Nesse regime:
+
+- $\mathbf{X}^\top\mathbf{X}$ é singular e $\hat{\boldsymbol\beta}_{MQO}$ não existe ou é instável;
+- o modelo interpola os dados de treino e generaliza mal;
+- a intuição assintótica clássica ($n \to \infty$ com $p$ fixo) deixa de valer.
+
+A geometria também engana: em alta dimensão, quase todo o volume de uma bola fica perto da superfície e pontos aleatórios ficam todos a distâncias parecidas uns dos outros (**concentração da medida**).
+
+```{r}
+#| label: fig-concentracao
+#| fig-cap: "Razão entre a maior e a menor distância de um ponto aos demais, conforme a dimensão cresce"
+razao <- sapply(c(2, 10, 50, 200, 1000), function(p) {
+  X <- matrix(runif(200 * p), 200); d <- as.matrix(dist(X))[1, -1]
+  max(d) / min(d)
+})
+ggplot(data.frame(p = c(2, 10, 50, 200, 1000), razao), aes(p, razao)) +
+  geom_line() + geom_point(size = 3) + scale_x_log10() +
+  labs(title = "Em alta dimensão, todos ficam igualmente longe.",
+       x = "dimensão p (escala log)", y = "distância máxima / mínima")
+```
+
+## Regularização
+
+Penaliza-se o tamanho dos coeficientes para trocar um pouco de viés por muita redução de variância:
+
+$$
+\hat{\boldsymbol\beta} = \arg\min_{\boldsymbol\beta}\ \frac{1}{2n}\lVert\mathbf{y} - \mathbf{X}\boldsymbol\beta\rVert_2^2 + \lambda\,P(\boldsymbol\beta).
+$$ {#eq-penalizada}
+
+| Método | Penalidade $P(\boldsymbol\beta)$ | Efeito |
+|---|---|---|
+| **Ridge** | $\frac{1}{2}\lVert\boldsymbol\beta\rVert_2^2 = \frac{1}{2}\sum \beta_j^2$ | encolhe todos; nenhum vira zero |
+| **Lasso** | $\lVert\boldsymbol\beta\rVert_1 = \sum \lvert\beta_j\rvert$ | zera coeficientes: seleciona variáveis |
+| **Elastic net** | $\alpha\lVert\boldsymbol\beta\rVert_1 + \frac{1-\alpha}{2}\lVert\boldsymbol\beta\rVert_2^2$ | seleciona e lida com correlação |
+
+: Penalidades usuais {#tbl-penalidades}
+
+O Ridge tem solução fechada, $\hat{\boldsymbol\beta}_{ridge} = (\mathbf{X}^\top\mathbf{X} + n\lambda\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y}$, que existe mesmo com $p > n$. O Lasso é resolvido por descida coordenada com **soft-thresholding**:
+
+$$
+\beta_j \leftarrow \frac{S\!\left(\frac{1}{n}\mathbf{x}_j^\top\mathbf{r}_{(j)},\ \lambda\right)}{\frac{1}{n}\mathbf{x}_j^\top\mathbf{x}_j}, \qquad S(z, \lambda) = \mathrm{sinal}(z)\,(|z| - \lambda)_+,
+$$ {#eq-soft}
+
+em que $\mathbf{r}_{(j)}$ é o resíduo parcial sem a variável $j$. Padronize as variáveis antes: a penalidade depende da escala.
+
+```{r}
+#| label: lasso-manual
+lasso_cd <- function(X, y, lambda, iter = 200) {
+  X <- scale(X); y <- y - mean(y); n <- nrow(X); b <- rep(0, ncol(X))
+  for (it in seq_len(iter)) for (j in seq_len(ncol(X))) {
+    r <- y - X[, -j, drop = FALSE] %*% b[-j]
+    z <- sum(X[, j] * r) / n
+    b[j] <- sign(z) * max(abs(z) - lambda, 0) / (sum(X[, j]^2) / n)
+  }
+  b
+}
+# 100 observações, 200 variáveis, só 5 importam
+n <- 100; p <- 200
+X <- matrix(rnorm(n * p), n); beta_real <- c(3, -2, 1.5, 1, -1, rep(0, p - 5))
+y <- drop(X %*% beta_real) + rnorm(n)
+b_man <- lasso_cd(X, y, lambda = 0.15)
+which(b_man != 0)
+```
+
+## Escolha de λ por validação cruzada
+
+O `glmnet` calcula o caminho completo de soluções e escolhe $\lambda$ por validação cruzada (@sec-ml). Duas escolhas usuais: `lambda.min` (menor erro) e `lambda.1se` (o maior $\lambda$ a até um erro padrão do mínimo, que dá um modelo mais enxuto).
+
+```{r}
+#| label: fig-caminho
+#| fig-cap: "Caminho do Lasso: coeficientes conforme a penalidade diminui"
+cv <- cv.glmnet(X, y, alpha = 1, nfolds = 10)
+fit <- cv$glmnet.fit
+caminho <- as.matrix(fit$beta)
+df_cam <- data.frame(loglambda = rep(log(fit$lambda), each = p),
+                     coef = as.vector(caminho), var = rep(seq_len(p), times = length(fit$lambda)),
+                     real = rep(seq_len(p) <= 5, times = length(fit$lambda)))
+ggplot(df_cam, aes(loglambda, coef, group = var, colour = real)) +
+  geom_line(linewidth = 0.4) +
+  geom_vline(xintercept = log(cv$lambda.1se), linetype = 2) +
+  scale_colour_manual(values = c(`FALSE` = "#333333", `TRUE` = thr$branco), guide = "none") +
+  scale_x_reverse() +
+  labs(title = "As cinco variáveis reais entram primeiro.",
+       subtitle = "Branco: efeitos verdadeiros · tracejado: λ escolhido (1 erro padrão)",
+       x = "log λ", y = "coeficiente")
+sel <- which(coef(cv, s = "lambda.1se")[-1] != 0)
+c(selecionadas = length(sel), verdadeiras_encontradas = sum(sel <= 5))
+```
+
+## Inferência depois da seleção
+
+Os coeficientes do Lasso são viesados para zero e não vêm com erros padrão válidos. Caminhos para inferência em alta dimensão:
+
+- **Divisão de amostra**: seleciona em metade dos dados, estima e testa na outra metade com MQO.
+- **Debiased (desenviesado) Lasso**: corrige o viés com uma estimativa da inversa da matriz de covariância e devolve intervalos assintoticamente válidos.
+- **Inferência seletiva**: valores-p condicionais ao evento de seleção (pacote `selectiveInference`).
+- **Knockoffs** (Barber e Candès): constrói cópias falsas de cada variável com a mesma estrutura de correlação. Uma variável é selecionada se for mais importante que sua cópia. Controla a **FDR** em amostras finitas.
+
+```{r}
+#| label: divisao-amostra
+metade <- sample(n, n / 2)
+cv1 <- cv.glmnet(X[metade, ], y[metade])
+S <- which(coef(cv1, s = "lambda.1se")[-1] != 0)
+ajuste <- lm(y[-metade] ~ X[-metade, S])
+data.frame(variavel = S, estimativa = coef(ajuste)[-1],
+           p_holm = p.adjust(summary(ajuste)$coefficients[-1, 4], "holm"), row.names = NULL) |>
+  mutate(across(where(is.numeric), \(x) round(x, 4)))
+```
+
+## Matriz de covariância em alta dimensão
+
+Quando $p$ é comparável a $n$, a matriz de covariância amostral é ruim: seus autovalores se espalham muito mais que os verdadeiros. A **lei de Marchenko-Pastur** descreve esse espalhamento para dados sem estrutura: com $\gamma = p/n$, os autovalores ficam em $[(1-\sqrt\gamma)^2,\ (1+\sqrt\gamma)^2]$ mesmo quando todos os verdadeiros valem 1.
+
+```{r}
+#| label: fig-mp
+#| fig-cap: "Autovalores da covariância amostral de dados com covariância identidade (n = 500, p = 250)"
+n <- 500; p <- 250; g <- p / n
+ev <- eigen(crossprod(matrix(rnorm(n * p), n)) / n, symmetric = TRUE, only.values = TRUE)$values
+lim <- c((1 - sqrt(g))^2, (1 + sqrt(g))^2)
+x <- seq(lim[1], lim[2], length.out = 300)
+mp <- sqrt((lim[2] - x) * (x - lim[1])) / (2 * pi * g * x)
+ggplot(data.frame(ev), aes(ev)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 40, fill = thr$cinza_esc, colour = thr$preto) +
+  geom_line(data = data.frame(x, mp), aes(x, mp), colour = thr$branco, linewidth = 1) +
+  geom_vline(xintercept = 1, linetype = 2) +
+  labs(title = "Todos valem 1; a amostra espalha de 0,1 a 2,9.",
+       subtitle = "Curva: densidade de Marchenko-Pastur", x = "autovalor", y = "densidade")
+```
+
+Saídas: **encolhimento** da covariância (Ledoit-Wolf), estimação esparsa da matriz de precisão (**graphical lasso**) e limiar dos autovalores.
+
+## Exercícios {.unnumbered .thr-exercicios}
+
+1. Compare, no exemplo simulado, o erro de teste do Ridge (`alpha = 0`), do Lasso e do elastic net com `alpha = 0,5`.
+2. Gere duas variáveis reais quase idênticas (correlação 0,99). Como Lasso e elastic net as tratam?
+3. Use `cv.glmnet` com `family = "binomial"` para prever `am` em `mtcars` a partir das demais variáveis. Quais são selecionadas?
+4. Mostre que a solução do Ridge para $p = 1$ e $\mathbf{x}$ padronizado é $\hat\beta = \hat\beta_{MQO}/(1 + \lambda)$.
